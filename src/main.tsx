@@ -9,6 +9,7 @@ import i18n from './i18n'
 import { restoreWorkspace, useWorkspace } from './application/useWorkspace'
 import { accents, themes } from './domain/workspace'
 import { Categories } from './components/Categories'
+import { Goals } from './components/Goals'
 import { PeriodPicker } from './components/PeriodPicker'
 import './style.css'
 
@@ -44,7 +45,8 @@ function Dashboard() {
 
 function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspace>> }) {
   const { t } = useTranslation()
-  const { mode, preferences, update, switchMode, error, busy, resetDemo, categories } = useWorkspace(initial)
+  const { mode, preferences, update, switchMode, error, busy, resetDemo, categories, goals } = useWorkspace(initial)
+  const scope = preferences.period === 'current' ? new Date().getFullYear() : preferences.period
   const { theme, accent, language } = preferences
   const { pathname } = useLocation()
   const page = pages.find(p => '/' + p.id === pathname.toLowerCase().replace(/\/+$/, ''))
@@ -76,7 +78,8 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
       {error && <p role="alert" className="panel mb-4">{t(error)}</p>}
       <Routes>
         <Route path="/dashboard" element={<Dashboard/>}/>
-        {modules.map(({id, icon: Icon, hint}) => <Route key={id} path={'/' + id} element={
+        <Route path="/goals" element={<Goals key={mode + scope} scope={scope} store={goals} categories={categories}/>}/>
+        {modules.filter(m => m.id !== 'goals').map(({id, icon: Icon, hint}) => <Route key={id} path={'/' + id} element={
           <section className="panel empty">
             <span className="tile"><Icon/></span><h2>{t(hint)}</h2>
             <p>{t('empty')}</p><Link to="/dashboard">{t('back')}</Link>

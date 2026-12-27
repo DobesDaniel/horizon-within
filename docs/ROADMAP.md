@@ -16,4 +16,4 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M9 | Landing and polish | Accessibility, responsiveness and performance review |
 | M10 | Release readiness | CI, security checks, licensing and approved deployment |
 
-M1 and M2 are complete through M2.2. M3a (Completion and Count goals) awaits approval. PWA and additional layouts follow the first release.
+M1, M2 and M3a (Completion and Count goals) are complete. M3b (Numeric and Threshold) awaits approval. M3c adds Milestone and Consistency. M3d covers further history and UX refinements. PWA and additional layouts follow the first release.

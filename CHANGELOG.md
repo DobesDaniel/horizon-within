@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- M3a introduces Completion and Count goals, dated progress history, period-specific lists, stale edit protection and safe category removal in Demo and Local.
+
 - M2.2 adds global annual and long-term selection, shared category management and an IndexedDB upgrade preserving prior preferences.
 
 - M2.1 adds independent Demo and Local preferences, explicit switching, confirmed Demo reset and IndexedDB persistence for language, theme and accent.

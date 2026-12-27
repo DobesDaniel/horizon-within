@@ -1,5 +1,11 @@
 # Decisions
 
+## M3a
+
+- Keep goal type and period fixed to preserve history semantics. Accept backdated entries through the browser's current local day. Period groups goals without restricting entry dates.
+- Completion has at most one unit entry. Count sums positive integer increments and preserves excess above target. Correct mistakes by editing or deleting entries.
+- Active tracking derives Not started, In progress or Completed. On hold and Cancelled override derived status until reactivated. Overdue applies after the deadline except for completed or cancelled goals.
+
 ## M2.2
 
 - Represent periods as a shared selection. Distinguish a pinned year from following the current calendar year.

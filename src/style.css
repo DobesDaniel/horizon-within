@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+.goals {display: grid; gap: 18px; grid-template-columns: minmax(0,1fr)}
+.goal {display: grid; gap: 12px; overflow-wrap: anywhere}
+.goal h2 {font-size: 22px; font-weight: 650}
+.goal p {white-space: pre-wrap}
+.goal progress {flex: 1; width: 0; accent-color: var(--accent)}
+.goal summary {cursor: pointer; padding: 12px 0; color: var(--accent); font-weight: 600}
+.goal .entry {display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 6px; border-top: 1px solid var(--line); padding-block: 10px}
+.category-label {color: var(--accent); font-size: 14px; font-weight: 600}
+.goals .action {background: var(--accent); color: var(--surface); font-weight: 600}
+.goal-editor {width: min(490px,94vw)}
+.goal-editor form {grid-template-columns: minmax(0,1fr)}
+.goal-editor select, .goal-editor textarea {display: block; width: 100%; background: var(--surface); padding: 10px; border: 1px solid var(--muted); border-radius: 10px; margin-top: 6px}
+.goal-editor textarea {resize: vertical}
+
 .editor {margin: auto; width: min(390px, 94vw); max-height: 92dvh; padding: 22px; background: var(--surface); color: var(--ink); border-radius: 20px}
 .editor::backdrop {background: #09192888}
 .editor form {display: grid; gap: 14px}

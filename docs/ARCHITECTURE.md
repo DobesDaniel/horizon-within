@@ -6,6 +6,8 @@ The workspace hook coordinates mode changes and preference updates through Prefe
 
 PeriodPicker updates the shared period preference. Categories uses the active CategoryStore through the workspace hook. The two adapters isolate in-memory and IndexedDB records. Category editing is shared across periods.
 
+Goal Tracker receives a GoalStore and CategoryStore scoped to the active mode. Changing the mode or resolved period remounts the view. The shared goals domain validates entries and computes progress without React or Dexie. Both adapters enforce revisions before mutation.
+
 ## Planned boundaries
 
 - Feature components render views and invoke application operations.

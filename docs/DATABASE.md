@@ -1,12 +1,18 @@
 # Browser storage
 
+## M3a
+
+Dexie schema 3 adds goals keyed by UUID with indexes on scope and category. Scope is a fixed year or longTerm. The current-year preference resolves before querying. Each goal embeds entries with independent UUIDs, calendar dates, amounts and notes. Progress is derived on read. No existing records need conversion.
+
+Both adapters reject stale edits and deletes using a revision counter. Local writes check revision and category existence in a transaction. Category deletion clears the category and increments the revision of each affected goal across periods within the same transaction. Goal deletion removes its embedded history. Demo reset replaces both in-memory collections.
+
 ## M2.2
 
 Dexie schema 2 adds the categories store keyed by id. Fresh databases and upgrades from version 1 seed eight rows once. The upgrade adds period=current to existing preferences inside the upgrade transaction. Raw IndexedDB versions for Dexie 1 and 2 are 10 and 20.
 
 Period is current (resolve the browser calendar year at render), longTerm or a fixed integer year from 1 through 9999. No rows are needed for empty years. Categories are scoped to a mode across all periods. A null name resolves the original seed ID through translation resources. Custom names are literal. The icon can change independently of the ID. New categories use random UUIDs.
 
-Confirmed deletion removes the category from the entire active workspace. No linked content exists yet. Before introducing linked records, implement explicit handling of references in the same transaction. Demo reset restores both default categories and preferences. The following notes describe the original schema.
+Confirmed deletion removes the category from the entire active workspace. See M3a for linked goals. The following notes describe the original schema.
 
 ## M2.1
 

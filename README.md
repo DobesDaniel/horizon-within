@@ -6,7 +6,11 @@ A free, source-available personal development workspace by Daniel Dobeš.
 
 ## Foundation preview
 
-Explore five screens and switch between English and Czech. In Settings, choose System, Light or Dark and one of six accent colors. Use Tab to move between groups and arrow keys to select an option. Dashboard links open preview screens. Goal tracking, challenges and board editing are planned.
+Explore five screens and switch between English and Czech. In Settings, choose System, Light or Dark and one of six accent colors. Use Tab to move between groups and arrow keys to select an option. Challenges and board editing are planned.
+
+Open Goal Tracker in the desired year or Long-term. Add a Completion goal for a single result or a Count goal for a cumulative positive integer target. Use Mark complete or Log progress to add a dated record with an optional note. Expand Progress history to correct or delete records. Editing a target recalculates the result. The type and period are fixed at creation.
+
+Local goals remain in this browser profile. Demo goals disappear on reload or reset. There is no backup yet. Avoid relying on this preview as the only copy of important information.
 
 Open Settings or select the mode badge. The first visit starts in Demo. Switch to Local to save language, theme and accent in this browser profile. Each mode has independent settings. Returning to Demo in the same page session restores its temporary preferences. Reloading or confirming Reset Demo resets them. The last selected mode is remembered when browser storage is available.
 

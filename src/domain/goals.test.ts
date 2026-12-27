@@ -1,0 +1,40 @@
+import { expect, test } from 'vitest'
+import { progress, validGoal, type Goal } from './goals'
+import { createDemoContent } from '../data/preferences'
+
+const today = '2028-03-01'
+const entry = { id:'1', date:'2024-02-29', amount:1, note:'' }
+const goal: Goal = {
+  id:'g', scope:2024, title:'Test', revision:0, state:'active', category:'book',
+  description:'', motivation:'', priority:'', deadline:'2028-02-29',
+  type:'count', target:3, entries:[entry],
+}
+
+test('count is derived from history and overdue excludes completed and cancelled goals', () => {
+  expect(progress(goal,today)).toEqual({status:'inProgress',total:1,overdue:true})
+  expect(progress(goal,goal.deadline).overdue).toBe(false)
+  expect(progress({...goal,entries:[]},today).status).toBe('notStarted')
+  expect(progress({...goal,entries:[entry,{...entry,id:'2',amount:3}]},today))
+    .toEqual({status:'completed',total:4,overdue:false})
+  expect(progress({...goal,state:'cancelled'},today).overdue).toBe(false)
+  expect(progress({...goal,state:'paused'},today).status).toBe('paused')
+})
+
+test('completion has one dated entry and invalid counts or dates are rejected', () => {
+  const completed: Goal = {...goal,type:'completion',target:1}
+  expect(validGoal(completed,today)).toBe(true)
+  expect(validGoal({...completed,entries:[entry,entry]},today)).toBe(false)
+  for (const change of [{amount:0},{amount:-1},{amount:1.5},{date:'2027-02-29'},{date:'2028-03-02'}]) {
+    expect(validGoal({...goal,entries:[{...entry,...change}]},today)).toBe(false)
+  }
+})
+
+test('category removal detaches goals and rejects stale updates', async () => {
+  const {categories,goals} = createDemoContent()
+  await goals.save(goal)
+  const [snapshot] = await goals.list(goal.scope)
+  await categories.remove('book')
+  expect(await goals.list(goal.scope)).toMatchObject([{category:'',entries:[entry]}])
+  await expect(goals.save({...snapshot, category:''})).rejects.toThrow()
+  expect(await goals.list('longTerm')).toEqual([])
+})
