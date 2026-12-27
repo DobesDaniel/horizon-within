@@ -10,6 +10,8 @@ Explore five screens and switch between English and Czech. In Settings, choose S
 
 Open Settings or select the mode badge. The first visit starts in Demo. Switch to Local to save language, theme and accent in this browser profile. Each mode has independent settings. Returning to Demo in the same page session restores its temporary preferences. Reloading or confirming Reset Demo resets them. The last selected mode is remembered when browser storage is available.
 
+Use the header to follow the current calendar year, pin a past or future year or select Long-term. This selection applies across screens. In Settings, add, edit or delete categories shared across periods. Eight defaults follow the interface language until renamed. Local stores your selection and categories in IndexedDB. Reset Demo also restores its original categories.
+
 ## Local development
 
 Use Node.js 24 and npm. No environment file or cloud account is required.

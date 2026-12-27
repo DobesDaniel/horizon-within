@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { createDemoStore, localStore } from '../data/preferences'
+import { createDemoCategories, createDemoStore, localCategories, localStore } from '../data/preferences'
 import { defaults, type Mode, type Preferences, type Workspace } from '../domain/workspace'
 import i18n from '../i18n'
 
 const modeKey = 'horizon-within:mode'
 const stores = { demo: createDemoStore(), local: localStore }
+const categories = { demo: createDemoCategories(), local: localCategories }
 
 export async function restoreWorkspace() {
   const demo: Workspace = { mode: 'demo', preferences: defaults() }
@@ -47,6 +48,12 @@ export function useWorkspace(initial: Awaited<ReturnType<typeof restoreWorkspace
       setBusy(false)
     }
   }
-  return { ...workspace, error, busy, switchMode: (mode: Mode) => apply(mode),
+  function resetDemo() {
+    if (busy || workspace.mode !== 'demo') return
+    categories.demo = createDemoCategories()
+    void apply('demo', defaults())
+  }
+  return { ...workspace, error, busy, resetDemo, categories: categories[workspace.mode],
+    switchMode: (mode: Mode) => apply(mode),
     update: (changes: Partial<Preferences>) => apply(workspace.mode, changes) }
 }

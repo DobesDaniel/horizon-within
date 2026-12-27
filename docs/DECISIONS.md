@@ -1,5 +1,10 @@
 # Decisions
 
+## M2.2
+
+- Represent periods as a shared selection. Distinguish a pinned year from following the current calendar year.
+- Seed categories once per store. Keep localized defaults and custom names independent of icons. Confirm deletion across all periods.
+
 ## M2.1
 
 - Start in Demo and remember explicit mode choices separately from workspace preferences.

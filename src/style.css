@@ -1,5 +1,26 @@
 @import "tailwindcss";
 
+.editor {margin: auto; width: min(390px, 94vw); max-height: 92dvh; padding: 22px; background: var(--surface); color: var(--ink); border-radius: 20px}
+.editor::backdrop {background: #09192888}
+.editor form {display: grid; gap: 14px}
+.editor h2 {font-size: 20px; font-weight: 650}
+.editor input {display: block; width: 100%; padding: 10px; border: 1px solid var(--muted); border-radius: 10px; margin-top: 6px}
+.editor button, .period, .category-row button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 44px; min-height: 44px; border-radius: 12px; cursor: pointer
+}
+.period, .editor button {border: 1px solid var(--line); background: var(--surface); padding: 6px 10px}
+.editor .primary, .period:hover, .category-row button:hover {color: var(--accent); background: var(--wash)}
+.editor .primary {border-color: currentColor; font-weight: 600}
+.pick {display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px}
+.pick button[aria-pressed=true] {outline: 2px solid currentColor; outline-offset: -3px}
+.pick button:focus-visible {box-shadow: 0 0 0 3px var(--accent)}
+.categories {border-top: 1px solid var(--line); padding-top: 20px; min-width: 0}
+.categories p {margin: 6px 0 12px}
+.category-row {display: grid; grid-template-columns: 30px 1fr 44px 44px; align-items: center; border-bottom: 1px solid var(--line); padding: 5px 0; overflow-wrap: anywhere}
+.category-row > svg {color: var(--accent)}
+@media(max-width: 520px) {header h1 {width: 100%}}
+
 .shell {
   color-scheme: light;
   --bg: light-dark(#f7f8fa,#101318);

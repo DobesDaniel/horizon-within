@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- M2.2 adds global annual and long-term selection, shared category management and an IndexedDB upgrade preserving prior preferences.
+
 - M2.1 adds independent Demo and Local preferences, explicit switching, confirmed Demo reset and IndexedDB persistence for language, theme and accent.
 
 - Added six accent presets, keyboard-operated choice groups and a compact tablet sidebar in M1.2.

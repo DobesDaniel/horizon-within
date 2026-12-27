@@ -7,7 +7,9 @@ import { branding } from './config/branding'
 import { ChoiceGroup } from './components/ChoiceGroup'
 import i18n from './i18n'
 import { restoreWorkspace, useWorkspace } from './application/useWorkspace'
-import { accents, defaults, themes } from './domain/workspace'
+import { accents, themes } from './domain/workspace'
+import { Categories } from './components/Categories'
+import { PeriodPicker } from './components/PeriodPicker'
 import './style.css'
 
 const modules = [
@@ -42,7 +44,7 @@ function Dashboard() {
 
 function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspace>> }) {
   const { t } = useTranslation()
-  const { mode, preferences, update, switchMode, error, busy } = useWorkspace(initial)
+  const { mode, preferences, update, switchMode, error, busy, resetDemo, categories } = useWorkspace(initial)
   const { theme, accent, language } = preferences
   const { pathname } = useLocation()
   const page = pages.find(p => '/' + p.id === pathname.toLowerCase().replace(/\/+$/, ''))
@@ -66,8 +68,10 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
       </nav>
     </aside>
     <main id="content" tabIndex={-1}>
-      <header className="flex items-center justify-between gap-2">
-        <h1>{page && t(page.id)}</h1><Link className="badge" to="/settings">{t(mode)}</Link>
+      <header className="flex flex-wrap items-center gap-2">
+        <h1 className="mr-auto">{page && t(page.id)}</h1>
+        <PeriodPicker key={mode} period={preferences.period} busy={busy} select={period => update({period})}/>
+        <Link className="badge" to="/settings">{t(mode)}</Link>
       </header>
       {error && <p role="alert" className="panel mb-4">{t(error)}</p>}
       <Routes>
@@ -87,7 +91,7 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
                 {t(mode === 'demo' ? 'useLocal' : 'useDemo')}
               </button>
               {mode === 'demo' && <button disabled={busy} onClick={() => {
-                if (window.confirm(t('confirmReset'))) void update(defaults())
+                if (window.confirm(t('confirmReset'))) resetDemo()
               }}>{t('resetDemo')}</button>}
             </div>
           </div>
@@ -105,6 +109,7 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
             options={accents.map(id => ({
               id, label: t(id), icon: <span className="swatch" data-accent={id}/>,
             }))}/>
+          <Categories key={mode} store={categories}/>
         </section>}/>
         <Route path="*" element={<Navigate to="/dashboard" replace/>}/>
       </Routes>

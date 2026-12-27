@@ -1,5 +1,13 @@
 # Browser storage
 
+## M2.2
+
+Dexie schema 2 adds the categories store keyed by id. Fresh databases and upgrades from version 1 seed eight rows once. The upgrade adds period=current to existing preferences inside the upgrade transaction. Raw IndexedDB versions for Dexie 1 and 2 are 10 and 20.
+
+Period is current (resolve the browser calendar year at render), longTerm or a fixed integer year from 1 through 9999. No rows are needed for empty years. Categories are scoped to a mode across all periods. A null name resolves the original seed ID through translation resources. Custom names are literal. The icon can change independently of the ID. New categories use random UUIDs.
+
+Confirmed deletion removes the category from the entire active workspace. No linked content exists yet. Before introducing linked records, implement explicit handling of references in the same transaction. Demo reset restores both default categories and preferences. The following notes describe the original schema.
+
 ## M2.1
 
 Demo uses an in-memory preference store for the current page lifetime. Switching modes does not copy preferences. Reset Demo replaces only its in-memory preferences after confirmation.

@@ -4,6 +4,8 @@ The Vite entry point loads the React shell, i18next resources and Tailwind style
 
 The workspace hook coordinates mode changes and preference updates through PreferenceStore. Demo uses memory and Local uses Dexie. The domain validates preferences independently of React. On startup the selected workspace supplies language, theme and accent before rendering. ChoiceGroup renders controlled native radio groups. See [browser storage](DATABASE.md).
 
+PeriodPicker updates the shared period preference. Categories uses the active CategoryStore through the workspace hook. The two adapters isolate in-memory and IndexedDB records. Category editing is shared across periods.
+
 ## Planned boundaries
 
 - Feature components render views and invoke application operations.
