@@ -1,0 +1,103 @@
+import { StrictMode, useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { HashRouter, Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router'
+import { ArrowUpRight, Flag, Images, LayoutGrid, Monitor, Moon, Settings, Sunrise, Sun, Target } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { branding } from './config/branding'
+import { ChoiceGroup } from './components/ChoiceGroup'
+import './i18n'
+import './style.css'
+
+const modules = [
+  { id: 'vision-board', short: 'board', icon: Images, hint: 'visionHint' },
+  { id: 'goals', short: 'targets', icon: Target, hint: 'goalHint' },
+  { id: 'challenges', short: 'trials', icon: Flag, hint: 'challengeHint' },
+]
+const pages = [
+  { id: 'dashboard', short: 'home', icon: LayoutGrid },
+  ...modules,
+  { id: 'settings', short: 'settings', icon: Settings },
+]
+const themes = { system: Monitor, light: Sun, dark: Moon }
+const accents = ['teal', 'blue', 'violet', 'green', 'amber', 'rose']
+
+function Dashboard() {
+  const { t } = useTranslation()
+  return <>
+    <section className="hero">
+      <p>{t('intro')}</p>
+      <h2>{branding.tagline}</h2>
+    </section>
+    <h2 className="section-title">{t('explore')}</h2>
+    <div className="cards">
+      {modules.map(({ id, icon: Icon, hint }) =>
+        <Link key={id} to={'/' + id} className="panel card">
+          <div className="flex items-center justify-between"><span className="tile"><Icon /></span><ArrowUpRight size={19}/></div>
+          <h3>{t(id)}</h3><p>{t(hint)}</p>
+        </Link>)}
+    </div>
+  </>
+}
+
+function Shell() {
+  const { t, i18n } = useTranslation()
+  const [theme, setTheme] = useState('system')
+  const [accent, setAccent] = useState('teal')
+  const { pathname } = useLocation()
+  const page = pages.find(p => '/' + p.id === pathname.toLowerCase().replace(/\/+$/, ''))
+  useEffect(() => {
+    document.documentElement.lang = i18n.language
+    document.title = page ? t(page.id) + ' · ' + branding.name : branding.name
+  }, [page, t, i18n.language])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    document.getElementById('content')?.focus({ preventScroll: true })
+  }, [pathname])
+  return <div className="shell" data-theme={theme} data-accent={accent}>
+    <button className="skip" onClick={() => document.getElementById('content')?.focus()}>{t('skip')}</button>
+    <aside>
+      <Link to="/dashboard" className="brand" aria-label={branding.name}><Sunrise size={30}/><span>{branding.name}</span></Link>
+      <nav aria-label={t('navigation')}>
+        {pages.map(({id, short, icon: Icon}) =>
+          <NavLink key={id} to={'/' + id}>
+            <Icon size={20}/><span className="full">{t(id)}</span><span className="brief">{t(short)}</span>
+          </NavLink>)}
+      </nav>
+    </aside>
+    <main id="content" tabIndex={-1}>
+      <header className="flex items-center justify-between gap-2">
+        <h1>{page && t(page.id)}</h1><span className="badge">{t('preview')}</span>
+      </header>
+      <Routes>
+        <Route path="/dashboard" element={<Dashboard/>}/>
+        {modules.map(({id, icon: Icon, hint}) => <Route key={id} path={'/' + id} element={
+          <section className="panel empty">
+            <span className="tile"><Icon/></span><h2>{t(hint)}</h2>
+            <p>{t('empty')}</p><Link to="/dashboard">{t('back')}</Link>
+          </section>
+        }/>)}
+        <Route path="/settings" element={<section className="panel preferences">
+          <label>{t('language')}
+            <select value={i18n.language} onChange={event => void i18n.changeLanguage(event.target.value)}>
+              <option value="en">English</option><option value="cs">Čeština</option>
+            </select>
+          </label>
+          <ChoiceGroup name="theme" legend={t('theme')} value={theme} onChange={setTheme}
+            options={Object.entries(themes).map(([id, Icon]) => ({
+              id, label: t(id), icon: <Icon size={19} aria-hidden/>,
+            }))}/>
+          <ChoiceGroup name="accent" legend={t('accent')} value={accent} onChange={setAccent}
+            options={accents.map(id => ({
+              id, label: t(id), icon: <span className="swatch" data-accent={id}/>,
+            }))}/>
+          <p>{t('temporary')}</p>
+        </section>}/>
+        <Route path="*" element={<Navigate to="/dashboard" replace/>}/>
+      </Routes>
+    </main>
+  </div>
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode><HashRouter><Shell/></HashRouter></StrictMode>,
+)

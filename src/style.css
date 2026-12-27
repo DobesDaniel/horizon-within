@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+.shell {
+  color-scheme: light;
+  --bg: light-dark(#f7f8fa,#101318);
+  --surface: light-dark(white,#191e26);
+  --ink: light-dark(#18212f,#f1f5f9);
+  --muted: light-dark(#526174,#abb9cc);
+  --line: light-dark(#e2e8f0,#323c4b);
+  --wash: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  background: var(--bg); color: var(--ink);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  min-height: 100dvh;
+  display: grid; grid-template-columns: 248px 1fr;
+}
+[data-accent=teal] {--accent: light-dark(#08685f,#5eead4)}
+[data-accent=blue] {--accent: light-dark(#1d50b3,#93c5fd)}
+[data-accent=violet] {--accent: light-dark(#6832ae,#c4b5fd)}
+[data-accent=green] {--accent: light-dark(#216334,#86efac)}
+[data-accent=amber] {--accent: light-dark(#914409,#fcd34d)}
+[data-accent=rose] {--accent: light-dark(#ac174c,#fda4af)}
+.shell[data-theme=dark] {color-scheme: dark}
+@media (prefers-color-scheme: dark) {
+  .shell[data-theme=system] {color-scheme: dark}
+}
+:focus-visible {outline: 3px solid var(--accent); outline-offset: 3px}
+.skip {position: fixed; top: -100px; background: var(--surface); padding: 12px}
+.skip:focus {top: 10px; left: 10px; z-index: 3}
+aside {background: var(--surface); border-right: 1px solid var(--line); padding: 36px 16px}
+.brand, nav a {display: flex; align-items: center; gap: 12px}
+.brand {min-height: 44px}
+.brand {font-weight: 720; letter-spacing: -.6px; font-size: 20px; padding-left: 10px; color: var(--accent)}
+nav {margin-top: 44px; display: grid; gap: 6px}
+nav a {color: var(--muted); padding: 13px 15px; border-radius: 12px; font-weight: 550; font-size: 15px}
+nav a:hover {background: var(--bg)}
+nav a.active, .badge, .tile {color: var(--accent); background: var(--wash)}
+nav a.active {font-weight: 700; box-shadow: inset 3px 0 var(--accent)}
+nav a.active svg {stroke-width: 2.5}
+.brief {display: none}
+main {width: 100%; max-width: 1240px; margin: 0 auto; padding: 36px 5%; outline: none; min-width: 0}
+h1 {font-size: clamp(24px, 3vw, 32px); font-weight: 700; letter-spacing: -.04em}
+.badge {font-size: 13px; font-weight: 600; padding: 5px 13px; border-radius: 30px}
+header {margin-bottom: 30px}
+.hero {padding: 48px 6%; background: #dceddf url("./horizon.svg") center/100% 100%; border-radius: 24px; color: #113d3d}
+.hero p {letter-spacing: .14em; text-transform: uppercase; font-size: 12px; font-weight: 700}
+.hero h2 {max-width: 6em; font: 500 clamp(40px, 5vw, 66px)/1.07 Georgia, serif; letter-spacing: -.045em; margin-top: 14px}
+.section-title, .empty h2 {font-size: 21px; font-weight: 650; margin: 36px 0 17px; letter-spacing: -.025em}
+.cards {display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px}
+.panel {background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 24px}
+.card:hover {border-color: var(--accent)}
+.card {box-shadow: 0 4px 14px #132e4506}
+@media (prefers-reduced-motion: no-preference) {
+  .card {transition: transform .18s, border-color .18s}
+  .card:hover {transform: translateY(-3px)}
+}
+.tile {display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 15px}
+.card:nth-child(2) .tile {color: #5943a0; background: #ede8fc}
+.card:nth-child(3) .tile {color: #924313; background: #fcead9}
+.card h3 {margin: 22px 0 6px; font-size: 18px; font-weight: 650}
+.panel p {color: var(--muted); font-size: 15px}
+.empty {text-align: center; padding: 60px 24px}
+.empty a {display: inline-block; color: var(--accent); margin-top: 22px; text-decoration: underline}
+.preferences {display: grid; gap: 24px; max-width: 760px}
+.preferences > label, legend {font-weight: 600}
+.preferences select, .choice {
+  display: flex; align-items: center; gap: 8px; min-height: 48px;
+  padding: 10px; border: 1px solid var(--muted); border-radius: 12px;
+  cursor: pointer; font-weight: 500; background-color: var(--surface)
+}
+.preferences select {margin-top: 10px; width: min(100%, 220px)}
+.preferences fieldset {min-width: 0; border-top: 1px solid var(--line)}
+.preferences legend {float: left; width: 100%; padding: 20px 0 10px}
+.choices {clear: both; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px}
+.choice {position: relative}
+.choice input {position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer}
+.choice:has(:checked) {background: var(--wash); color: var(--accent); border-color: currentColor; box-shadow: inset 0 0 0 1px}
+.choice:has(:focus-visible) {outline: 3px solid var(--accent); outline-offset: 3px}
+.choice:hover {border-color: var(--accent)}
+.swatch {width: 18px; height: 18px; border-radius: 50%; background: var(--accent)}
+@media(min-width: 761px) {
+  aside {position: sticky; top: 0; height: 100dvh; overflow-y: auto}
+  nav a:last-child {margin-top: 16px}
+}
+@media(min-width: 761px) and (max-width: 980px) {
+  .shell {grid-template-columns: 114px 1fr}
+  aside {padding-inline: 8px}
+  .brand {justify-content: center; padding: 0}
+  .brand span, .full {display: none}
+  .brief {display: inline}
+  nav a {flex-direction: column; font-size: 13px; gap: 6px; padding: 12px 0}
+}
+@media(max-width: 980px) {
+  .cards {grid-template-columns: 1fr}
+  .card h3 {margin-top: 10px}
+}
+@media(max-width: 760px) {
+  .shell {display: block}
+  aside {padding: 14px; border: 0; border-bottom: 1px solid var(--line)}
+  nav {position: fixed; inset: auto 0 0; background: var(--surface); border-top: 1px solid var(--line); grid-template-columns: repeat(5,1fr); gap: 0; padding: 6px 0 calc(6px + env(safe-area-inset-bottom))}
+  nav {z-index: 1; margin: 0; box-shadow: 0 -4px 16px #132e4508}
+  nav a {flex-direction: column; padding: 8px 0; gap: 4px; font-size: clamp(10px, 2.9vw, 13px); outline-offset: -3px}
+  nav a.active {box-shadow: inset 0 3px var(--accent)}
+  main * {scroll-margin-bottom: calc(90px + env(safe-area-inset-bottom))}
+  .brief {display: inline}
+  .full {display: none}
+  main {padding: 20px 5% calc(100px + env(safe-area-inset-bottom))}
+  header {margin-bottom: 18px}
+  .hero {padding: 24px 6% 82px}
+  .hero h2 {font-size: 34px}
+  .section-title {margin-top: 22px}
+  .panel {padding: 18px}
+  .cards {gap: 12px}
+}
+@media(max-width: 580px) {
+  .hero {
+    padding-bottom: 116px;
+    background: linear-gradient(#e2f2eb calc(100% - 140px), transparent calc(100% - 87px)),
+      url("./horizon.svg") right bottom / 514px 140px no-repeat, #e2f2eb;
+  }
+  .choices {grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px}
+  .choice {font-size: 13px; padding: 8px 5px; gap: 4px}
+  .choice svg, .swatch {width: 15px; height: 15px; flex-shrink: 0}
+}

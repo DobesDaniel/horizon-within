@@ -1,0 +1,67 @@
+import { test, expect } from '@playwright/test'
+
+for (const width of [320, 768, 1366]) {
+  test('navigation, settings and reload at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('./')
+    const links = page.locator('nav a')
+    await expect(links).toHaveCount(5)
+    const headings = ['Dashboard', 'Vision Board', 'Goal Tracker', 'Challenge Tracker', 'Settings']
+    for (const [index, link] of (await links.all()).entries()) {
+      await link.click()
+      await expect(link).toHaveAttribute('aria-current', 'page')
+      await expect(page.locator('h1')).toHaveText(headings[index])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    }
+    await page.getByRole('combobox').selectOption('cs')
+    await expect(page.locator('h1')).toHaveText('Nastavení')
+    await page.emulateMedia({ colorScheme: 'dark' })
+    const shell = page.locator('.shell')
+    await expect(shell).toHaveCSS('color-scheme', 'dark')
+    await page.getByRole('radio', { name: 'Tyrkysová' }).focus()
+    await page.keyboard.press('ArrowRight')
+    await expect(page.getByRole('radio', { name: 'Modrá' })).toBeFocused()
+    await expect(page.getByRole('radio', { name: 'Modrá' })).toBeChecked()
+    await expect(shell).toHaveAttribute('data-accent', 'blue')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    await page.screenshot({path: 'test-results/settings-' + width + '.png', fullPage: true})
+    await page.getByText('Světlý').click()
+    await expect(shell).toHaveCSS('color-scheme', 'light')
+    await page.getByText('Tmavý').click()
+    await expect(shell).toHaveCSS('color-scheme', 'dark')
+    await links.nth(1).click()
+    await page.reload()
+    await expect(page.locator('h1')).toHaveText('Vision Board')
+    await expect(shell).toHaveAttribute('data-accent', 'teal')
+    await links.first().click()
+    await page.screenshot({path: 'test-results/home-' + width + '.png', fullPage: true})
+  })
+}
+
+test('all accent labels meet 4.5:1 on the active background', async ({page}) => {
+  await page.goto('./#/settings')
+  const options = page.locator('input[name=accent]')
+  await expect(options).toHaveCount(6)
+  for (const theme of ['Light', 'Dark']) {
+    await page.getByRole('radio', {name: theme}).check()
+    for (const option of await options.all()) {
+      await option.check()
+      const ratio = await page.locator('nav .active').evaluate(element => {
+        const ctx = document.createElement('canvas').getContext('2d')!
+        function luminance(color: string) {
+          ctx.fillStyle = color
+          ctx.fillRect(0, 0, 1, 1)
+          const [r,g,b] = Array.from(ctx.getImageData(0,0,1,1).data, byte => {
+            const v = byte / 255
+            return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+          })
+          return 0.2126*r + 0.7152*g + 0.0722*b
+        }
+        const style = getComputedStyle(element)
+        const a = luminance(style.color), b = luminance(style.backgroundColor)
+        return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)
+      })
+      expect(ratio).toBeGreaterThanOrEqual(4.5)
+    }
+  }
+})

@@ -1,0 +1,10 @@
+# Changelog
+
+## Unreleased
+
+- Added six accent presets, keyboard-operated choice groups and a compact tablet sidebar in M1.2.
+- Improved mobile navigation, responsive artwork and active link contrast tests.
+
+- Added the M1.1 responsive application shell, five routes, dashboard shortcuts and preview states.
+- Added English and Czech navigation, three appearance modes and a central brand configuration.
+- Added local quality checks and browser tests for the production subpath.
