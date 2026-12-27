@@ -1,5 +1,53 @@
 import { test, expect } from '@playwright/test'
 
+test('local preferences survive reload, mode changes and demo reset', async ({page}) => {
+  await page.goto('./#/settings')
+  const shell = page.locator('.shell')
+  await page.getByRole('radio', {name:'Green'}).check()
+  expect(await page.evaluate(() => indexedDB.databases())).toEqual([])
+  await page.getByText('Switch to Local').click()
+  await expect(shell).toHaveAttribute('data-accent','teal')
+  await page.getByRole('radio', {name:'Rose'}).check()
+  await expect(page.locator('.preferences')).toHaveAttribute('aria-busy','false')
+  await page.getByRole('radio', {name:'Dark'}).check()
+  await expect(page.locator('.preferences')).toHaveAttribute('aria-busy','false')
+  await page.getByRole('combobox').selectOption('cs')
+  await expect(page.locator('h1')).toHaveText('Nastavení')
+  await page.reload()
+  await expect(shell).toHaveAttribute('data-theme','dark')
+  await expect(shell).toHaveAttribute('data-accent','rose')
+  await page.getByText('Přejít do dema').click()
+  await page.getByRole('radio', {name:'Blue'}).check()
+  page.once('dialog', dialog => dialog.accept())
+  await page.getByText('Reset Demo').click()
+  await expect(shell).toHaveAttribute('data-accent','teal')
+  await page.reload()
+  await page.getByText('Switch to Local').click()
+  await expect(page.locator('h1')).toHaveText('Nastavení')
+  await expect(shell).toHaveAttribute('data-accent','rose')
+})
+
+test('a failed write restores the previous accent', async ({page}) => {
+  await page.goto('./#/settings')
+  await page.getByText('Switch to Local').click()
+  await expect(page.locator('.badge')).toHaveText('Local')
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => { throw new DOMException('Full', 'QuotaExceededError') }
+  })
+  await page.getByRole('radio', {name:'Rose'}).click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page.getByRole('radio', {name:'Teal'})).toBeChecked()
+})
+
+test('blocked IndexedDB leaves demo usable', async ({page}) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'indexedDB', {value: undefined}))
+  await page.goto('./#/settings')
+  await page.getByText('Switch to Local').click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await page.getByRole('radio', {name:'Blue'}).check()
+  await expect(page.locator('.badge')).toHaveText('Demo')
+})
+
 for (const width of [320, 768, 1366]) {
   test('navigation, settings and reload at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })

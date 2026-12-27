@@ -1,11 +1,13 @@
-import { StrictMode, useEffect, useState } from 'react'
+import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router'
 import { ArrowUpRight, Flag, Images, LayoutGrid, Monitor, Moon, Settings, Sunrise, Sun, Target } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { branding } from './config/branding'
 import { ChoiceGroup } from './components/ChoiceGroup'
-import './i18n'
+import i18n from './i18n'
+import { restoreWorkspace, useWorkspace } from './application/useWorkspace'
+import { accents, defaults, themes } from './domain/workspace'
 import './style.css'
 
 const modules = [
@@ -18,8 +20,7 @@ const pages = [
   ...modules,
   { id: 'settings', short: 'settings', icon: Settings },
 ]
-const themes = { system: Monitor, light: Sun, dark: Moon }
-const accents = ['teal', 'blue', 'violet', 'green', 'amber', 'rose']
+const themeIcons = { system: Monitor, light: Sun, dark: Moon }
 
 function Dashboard() {
   const { t } = useTranslation()
@@ -39,10 +40,10 @@ function Dashboard() {
   </>
 }
 
-function Shell() {
-  const { t, i18n } = useTranslation()
-  const [theme, setTheme] = useState('system')
-  const [accent, setAccent] = useState('teal')
+function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspace>> }) {
+  const { t } = useTranslation()
+  const { mode, preferences, update, switchMode, error, busy } = useWorkspace(initial)
+  const { theme, accent, language } = preferences
   const { pathname } = useLocation()
   const page = pages.find(p => '/' + p.id === pathname.toLowerCase().replace(/\/+$/, ''))
   useEffect(() => {
@@ -66,8 +67,9 @@ function Shell() {
     </aside>
     <main id="content" tabIndex={-1}>
       <header className="flex items-center justify-between gap-2">
-        <h1>{page && t(page.id)}</h1><span className="badge">{t('preview')}</span>
+        <h1>{page && t(page.id)}</h1><Link className="badge" to="/settings">{t(mode)}</Link>
       </header>
+      {error && <p role="alert" className="panel mb-4">{t(error)}</p>}
       <Routes>
         <Route path="/dashboard" element={<Dashboard/>}/>
         {modules.map(({id, icon: Icon, hint}) => <Route key={id} path={'/' + id} element={
@@ -76,21 +78,33 @@ function Shell() {
             <p>{t('empty')}</p><Link to="/dashboard">{t('back')}</Link>
           </section>
         }/>)}
-        <Route path="/settings" element={<section className="panel preferences">
+        <Route path="/settings" element={<section className="panel preferences" aria-busy={busy}>
+          <div className="workspace">
+            <h2 className="font-semibold">{t('workspace')} · {t(mode)}</h2>
+            <p>{t(mode === 'demo' ? 'temporary' : 'localInfo')}</p>
+            <div className="flex flex-wrap gap-2">
+              <button disabled={busy} onClick={() => switchMode(mode === 'demo' ? 'local' : 'demo')}>
+                {t(mode === 'demo' ? 'useLocal' : 'useDemo')}
+              </button>
+              {mode === 'demo' && <button disabled={busy} onClick={() => {
+                if (window.confirm(t('confirmReset'))) void update(defaults())
+              }}>{t('resetDemo')}</button>}
+            </div>
+          </div>
           <label>{t('language')}
-            <select value={i18n.language} onChange={event => void i18n.changeLanguage(event.target.value)}>
+            <select value={language} onChange={event => void update({language: event.target.value === 'cs' ? 'cs' : 'en'})}>
               <option value="en">English</option><option value="cs">Čeština</option>
             </select>
           </label>
-          <ChoiceGroup name="theme" legend={t('theme')} value={theme} onChange={setTheme}
-            options={Object.entries(themes).map(([id, Icon]) => ({
-              id, label: t(id), icon: <Icon size={19} aria-hidden/>,
-            }))}/>
-          <ChoiceGroup name="accent" legend={t('accent')} value={accent} onChange={setAccent}
+          <ChoiceGroup name="theme" legend={t('theme')} value={theme} onChange={theme => update({theme})}
+            options={themes.map(id => {
+              const Icon = themeIcons[id]
+              return { id, label: t(id), icon: <Icon size={19} aria-hidden/> }
+            })}/>
+          <ChoiceGroup name="accent" legend={t('accent')} value={accent} onChange={accent => update({accent})}
             options={accents.map(id => ({
               id, label: t(id), icon: <span className="swatch" data-accent={id}/>,
             }))}/>
-          <p>{t('temporary')}</p>
         </section>}/>
         <Route path="*" element={<Navigate to="/dashboard" replace/>}/>
       </Routes>
@@ -98,6 +112,9 @@ function Shell() {
   </div>
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode><HashRouter><Shell/></HashRouter></StrictMode>,
-)
+void restoreWorkspace().then(async initial => {
+  await i18n.changeLanguage(initial.workspace.preferences.language)
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode><HashRouter><Shell initial={initial}/></HashRouter></StrictMode>,
+  )
+})

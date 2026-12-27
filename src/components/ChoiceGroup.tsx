@@ -1,15 +1,15 @@
 import { Check } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-type Props = {
+type Props<T extends string> = {
   name: string
   legend: string
-  value: string
-  onChange: (value: string) => void
-  options: { id: string, label: string, icon: ReactNode }[]
+  value: T
+  onChange: (value: T) => void
+  options: { id: T, label: string, icon: ReactNode }[]
 }
 
-export function ChoiceGroup({ name, legend, value, onChange, options }: Props) {
+export function ChoiceGroup<T extends string>({ name, legend, value, onChange, options }: Props<T>) {
   return <fieldset>
     <legend>{legend}</legend>
     <div className="choices">

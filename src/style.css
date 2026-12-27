@@ -61,6 +61,9 @@ header {margin-bottom: 30px}
 .empty {text-align: center; padding: 60px 24px}
 .empty a {display: inline-block; color: var(--accent); margin-top: 22px; text-decoration: underline}
 .preferences {display: grid; gap: 24px; max-width: 760px}
+.workspace {display: grid; gap: 12px}
+.workspace button {padding: 10px 14px; color: var(--accent); background: var(--wash); border: 1px solid currentColor; border-radius: 12px; cursor: pointer}
+.badge {display: inline-flex; align-items: center; min-height: 44px}
 .preferences > label, legend {font-weight: 600}
 .preferences select, .choice {
   display: flex; align-items: center; gap: 8px; min-height: 48px;

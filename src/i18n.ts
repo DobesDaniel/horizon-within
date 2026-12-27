@@ -14,7 +14,14 @@ const en = {
   theme: 'Appearance', light: 'Light', dark: 'Dark', system: 'System',
   accent: 'Accent color', teal: 'Teal', blue: 'Blue', violet: 'Violet',
   green: 'Green', amber: 'Amber', rose: 'Rose',
-  temporary: 'Preview settings reset when you reload the page.',
+  workspace: 'Workspace', demo: 'Demo', local: 'Local',
+  temporary: 'Demo settings reset on reload. Switching modes keeps each set of preferences separate.',
+  localInfo: 'Settings are saved in this browser profile. Clearing site data removes them.',
+  useLocal: 'Switch to Local', useDemo: 'Switch to Demo', resetDemo: 'Reset Demo',
+  confirmReset: 'Reset Demo settings to English, System and Teal?',
+  storageError: 'Local storage failed. Your previous settings are still active. Check browser permissions and try again.',
+  restoreError: 'Could not restore the workspace. Demo is active. Check site permissions and reload to retry.',
+  modeError: 'This browser could not remember your mode. Check site permissions.',
   navigation: 'Main navigation', skip: 'Skip to content',
 }
 const cs: typeof en = {
@@ -30,7 +37,14 @@ const cs: typeof en = {
   theme: 'Vzhled', light: 'Světlý', dark: 'Tmavý', system: 'Systémový',
   accent: 'Barva zvýraznění', teal: 'Tyrkysová', blue: 'Modrá', violet: 'Fialová',
   green: 'Zelená', amber: 'Jantarová', rose: 'Růžová',
-  temporary: 'Po obnovení stránky se nastavení náhledu vrátí na výchozí hodnoty.',
+  workspace: 'Pracovní prostor', demo: 'Demo', local: 'Místní',
+  temporary: 'Nastavení dema se po obnovení stránky resetuje. Každý režim má vlastní nastavení.',
+  localInfo: 'Nastavení se ukládá v tomto profilu prohlížeče. Vymazáním dat webu o něj přijdeš.',
+  useLocal: 'Přejít do místního režimu', useDemo: 'Přejít do dema', resetDemo: 'Obnovit demo',
+  confirmReset: 'Obnovit angličtinu, systémový vzhled a tyrkysovou barvu v demu?',
+  storageError: 'Místní úložiště selhalo. Původní nastavení zůstává aktivní. Zkontroluj oprávnění a zkus to znovu.',
+  restoreError: 'Pracovní prostor se nepodařilo načíst. Je aktivní demo. Zkontroluj oprávnění webu a obnov stránku.',
+  modeError: 'Prohlížeč si nemohl zapamatovat režim. Zkontroluj oprávnění webu.',
   navigation: 'Hlavní navigace', skip: 'Přejít na obsah',
 }
 void i18n.use(initReactI18next).init({

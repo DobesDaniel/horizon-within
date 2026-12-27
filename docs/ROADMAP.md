@@ -16,4 +16,4 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M9 | Landing and polish | Accessibility, responsiveness and performance review |
 | M10 | Release readiness | CI, security checks, licensing and approved deployment |
 
-M1.1 and M1.2 are complete. M2 awaits approval. PWA and additional layouts follow the first release.
+M1.1, M1.2 and M2.1 are complete. M2.1 covers modes and preferences only. Periods and shared categories await approval for M2.2. PWA and additional layouts follow the first release.

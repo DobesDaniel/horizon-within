@@ -1,5 +1,10 @@
 # Decisions
 
+## M2.1
+
+- Start in Demo and remember explicit mode choices separately from workspace preferences.
+- Keep Demo preferences in memory across switches until reset or reload. Use Dexie for Local only. Read and validate before writing changes. Keep invalid stored data intact.
+
 ## M1.2
 
 - Use native radio groups for mutually exclusive preferences. Arrow keys move the selection and a checkmark identifies it without relying on color.

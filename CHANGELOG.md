@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- M2.1 adds independent Demo and Local preferences, explicit switching, confirmed Demo reset and IndexedDB persistence for language, theme and accent.
+
 - Added six accent presets, keyboard-operated choice groups and a compact tablet sidebar in M1.2.
 - Improved mobile navigation, responsive artwork and active link contrast tests.
 

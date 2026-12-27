@@ -6,7 +6,9 @@ A free, source-available personal development workspace by Daniel Dobeš.
 
 ## Foundation preview
 
-Explore five screens and switch between English and Czech. In Settings, choose System, Light or Dark and one of six accent colors. Use Tab to move between groups and arrow keys to select an option. Preferences reset on reload. Dashboard links open preview screens. Goal tracking, challenges, board editing and personal data storage are planned.
+Explore five screens and switch between English and Czech. In Settings, choose System, Light or Dark and one of six accent colors. Use Tab to move between groups and arrow keys to select an option. Dashboard links open preview screens. Goal tracking, challenges and board editing are planned.
+
+Open Settings or select the mode badge. The first visit starts in Demo. Switch to Local to save language, theme and accent in this browser profile. Each mode has independent settings. Returning to Demo in the same page session restores its temporary preferences. Reloading or confirming Reset Demo resets them. The last selected mode is remembered when browser storage is available.
 
 ## Local development
 
@@ -31,7 +33,7 @@ Browser tests require Microsoft Edge and an available port 4173. They serve the 
 
 ## Privacy and deployment
 
-The preview uses no backend. Future modes include temporary Demo data, browser-local IndexedDB with explicit backups, and invite-only Supabase storage. Local data can be lost when browser storage is cleared. Cloud hosting and authentication require separate approval.
+The preview uses no backend. Local preferences belong to the current browser profile and origin, including the port. Clearing site data can remove them. There is no backup or cross-device sync yet. If storage is unavailable, check site permissions and retry. See [storage details](docs/DATABASE.md). Invite-only cloud hosting and authentication require separate approval.
 
 Vite builds static files in `dist/` for the GitHub Pages project path with hash routing. No deployment is configured. Client environment variables are public. Never put secrets in them.
 

@@ -1,8 +1,8 @@
 # Architecture
 
-The Vite entry point loads the React shell, i18next resources and Tailwind styles. HashRouter serves five screens under the repository base path. The root and unknown paths lead to the dashboard. The shell owns temporary theme state. i18next owns language state. Neither survives a full reload yet.
+The Vite entry point loads the React shell, i18next resources and Tailwind styles. HashRouter serves five screens under the repository base path. The root and unknown paths lead to the dashboard.
 
-The shell also owns the temporary accent selection. ChoiceGroup renders controlled native radio groups for themes and accents. CSS resolves the palette from the shell attributes and the current color scheme.
+The workspace hook coordinates mode changes and preference updates through PreferenceStore. Demo uses memory and Local uses Dexie. The domain validates preferences independently of React. On startup the selected workspace supplies language, theme and accent before rendering. ChoiceGroup renders controlled native radio groups. See [browser storage](DATABASE.md).
 
 ## Planned boundaries
 
