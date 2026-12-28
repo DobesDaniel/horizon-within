@@ -1,3 +1,4 @@
+import {Detail,SortHeader,Views,type Display} from './Tracker'
 import {ask,notify,useDismiss} from './Feedback'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,7 +15,7 @@ import type { GoalStore } from '../application/GoalStore'
 import { progress, type Goal } from '../domain/goals'
 import { comparisons, decimal, localDay, type Comparison, type Scope } from '../domain/goals'
 
-type Props = { weekStart:0|1,store: ChallengeStore, categories: CategoryStore, scope: Scope, goals: GoalStore }
+type Props = Display & { weekStart:0|1,store: ChallengeStore, categories: CategoryStore, scope: Scope, goals: GoalStore }
 type Editor = { item: Challenge, date?: string, logId?: string }
 
 function logLabel(item: Challenge) {
@@ -57,7 +58,7 @@ function blank(start = ''): Challenge {
 
 const normalize = (text:string) => text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim()
 
-export function Challenges({weekStart,store,categories,scope,goals}: Props) {
+export function Challenges({view,changeView,weekStart,store,categories,scope,goals}: Props) {
   const [filters,setFilters] = useState({...defaults,group:typeof scope==="number"&&scope<new Date().getFullYear()?"archive":"now"})
   const [targets,setTargets] = useState<Goal[]>([])
   const {t,i18n} = useTranslation()
@@ -168,13 +169,16 @@ export function Challenges({weekStart,store,categories,scope,goals}: Props) {
   const goalLabel = (goal:Goal) => (goal.scope === 'longTerm' ? t('longTerm') : goal.scope)+' · '+goal.title
   const actionsDisabled = busy || loading
   return <section className="goals">
-    <div className="flex flex-wrap gap-2">
+    <div className="track-toolbar"><div className="track-heading">
+      <Views view={view} changeView={changeView}/>
       <button className="period action" disabled={actionsDisabled} onClick={() => setEditor({item:blank(start)})}>
         <Plus size={18}/>{t('newChallenge')}</button>
       <button className="period" disabled={actionsDisabled} onClick={() => setEditor({item:blank()})}>{t('newIdea')}</button>
     </div>
-    {scope === 'longTerm' && <p>{t('allChallenges')}</p>}
+
     {!!scoped.length && <ChallengeBrowser filters={filters} change={setFilters} labels={labels} count={visible.length}/>}
+    </div>
+    {scope === 'longTerm' && <p>{t('allChallenges')}</p>}
     {!!scoped.length && !visible.length && <p className="panel">{t('noChallengeMatches')}</p>}
     {outside && <p role="status">{t('outsideYear',{date:outside})}</p>}
     {!editor && problem}
@@ -191,6 +195,8 @@ export function Challenges({weekStart,store,categories,scope,goals}: Props) {
       if (!items.length) return null
       return <section key={status} className="goals">
         <h2 className="text-xl font-semibold">{t(status)} · {items.length}</h2>
+        <div className={'track-'+view}>
+        {view==='table'&&<SortHeader challenge sort={filters.sort} change={sort=>setFilters({...filters,sort})}/>}
         {items.map(({item,result}) => {
           const {weekly,cumulative} = result
           const goal = targets.find(g => g.id === item.goalId)
@@ -201,7 +207,16 @@ export function Challenges({weekStart,store,categories,scope,goals}: Props) {
           return <article className="panel goal" key={item.id}>
             <div className="flex flex-wrap gap-2 items-center"><Flag size={18}/>{t(item.type)}
               {label && <span className="category-label" data-accent={label.color}>{categoryName(label,t)}</span>}</div>
-            <h3 className="text-xl font-semibold">{item.title}</h3>
+            <Detail title={item.title} calendar={item.start && <ChallengeCalendar weekStart={weekStart} item={item} today={today} scope={scope} busy={busy} edit={(date,logId) => setEditor({item,date,logId})}/>} count={item.logs.length} actions={<>
+              {isToday&&!item.cancelled&&<button className="period" onClick={()=>setEditor({item,date:today})}>{t('fullLog')}</button>}
+              <button className="period" disabled={busy} onClick={() => setEditor({item})}>{t('edit')}</button>
+              {item.start && <button className="period" disabled={busy} onClick={async()=>{
+                if (item.cancelled || await ask(t('confirmCancel'),'cancelChallenge')) void commit({...item,cancelled:!item.cancelled})
+              }}>{t(item.cancelled ? 'resumeChallenge' : 'cancelChallenge')}</button>}
+              <button className="period" aria-label={t('remove')+' '+item.title} disabled={busy} onClick={async()=>{
+                if (await ask(t('deleteChallenge',{name:item.title}))) void commit(item,true)
+              }}><Trash2 size={17}/></button>
+            </>} overview={<><p>{t(item.type)} · {t(result.status)}</p>
             {goal && <div className="related-goals"><strong>{t('linkedGoal')}</strong>
               <p>{goalLabel(goal)} · {t(progress(goal,today).status)}</p></div>}
             {item.description && <p>{item.description}</p>}
@@ -233,22 +248,9 @@ export function Challenges({weekStart,store,categories,scope,goals}: Props) {
                   value={weekly ? weekly.closed ? 100*weekly.successful/weekly.closed : 0 : Math.min(result.required,result.successes)}/>
                 <small>{weekly ? t('successRate') : t('remainingDays',{count:Math.max(0,result.required-result.successes)})}</small>
               </div>}
-              {!individualLogs(item) && isToday && !item.cancelled && <strong>{t('todayCheck')} · {t(resultLabel(item,item.logs.find(l => l.date === today)))}</strong>}
+
             </>}
-            <div className="flex flex-wrap gap-2">
-              {!item.cancelled && item.start && item.start <= last && <button className="period action" disabled={busy}
-                onClick={() => setEditor({item,date:last})}>{t(logLabel(item))}</button>}
-              {!item.cancelled && !item.start && <button className="period action" onClick={() => setEditor({item:{...item,start,end:endDate(start,30)}})}>{t('scheduleIdea')}</button>}
-              <button className="period" disabled={busy} onClick={() => setEditor({item})}>{t('edit')}</button>
-              {item.start && <button className="period" disabled={busy} onClick={async()=>{
-                if (item.cancelled || await ask(t('confirmCancel'),'cancelChallenge')) void commit({...item,cancelled:!item.cancelled})
-              }}>{t(item.cancelled ? 'resumeChallenge' : 'cancelChallenge')}</button>}
-              <button className="period" aria-label={t('remove')+' '+item.title} disabled={busy} onClick={async()=>{
-                if (await ask(t('deleteChallenge',{name:item.title}))) void commit(item,true)
-              }}><Trash2 size={17}/></button>
-            </div>
-            {item.start && <ChallengeCalendar weekStart={weekStart} item={item} today={today} scope={scope} busy={busy} edit={(date,logId) => setEditor({item,date,logId})}/>}
-            {item.start && <details><summary>{t('history')} ({item.logs.length})</summary>
+            </>} history={item.start&&<>
               {weekly && <WeekResults weekly={weekly} format={dateText}/>}
               {!item.logs.length && <p>{t('noEntries')}</p>}
               {[...item.logs].sort((a,b) => b.date.localeCompare(a.date)).map(log =>
@@ -262,9 +264,27 @@ export function Challenges({weekStart,store,categories,scope,goals}: Props) {
                     }}><Trash2 size={16}/></button>
                   </>}
                 </div>)}
-            </details>}
+            </>}>
+            <div className="track-summary">
+              {!individualLogs(item) && isToday && !item.cancelled && <strong>{t('todayCheck')} · {t(resultLabel(item,item.logs.find(l => l.date === today)))}</strong>}
+              {item.start&&<><small>{dateText(item.start)} – {dateText(item.end)}</small>
+              <p>{weekly?t('thisWeek')+' · '+(weekly.current?.count??0)+' / '+(weekly.current?.required??item.target):
+                cumulative?number.format(cumulative.total)+' / '+item.target+' '+item.unit:t('daysMet')+' · '+result.successes+' / '+result.days}</p></>}
+            </div>
+            <div className="track-actions">
+              {!item.cancelled && item.start && item.start <= last && <button className="period action" disabled={busy}
+                onClick={()=>{
+                  if(isToday&&(item.type==='frequency'||(item.type==='dailyCompletion'&&!item.logs.some(l=>l.date===today)))){
+                    const log={date:today,value:true,note:'',...(item.type==='frequency'?{id:crypto.randomUUID()}:{})}
+                    void commit({...item,logs:[...item.logs,log]})
+                  }else setEditor({item,date:last})
+                }}>{t(logLabel(item))}</button>}
+              {!item.cancelled && !item.start && <button className="period action" onClick={() => setEditor({item:{...item,start,end:endDate(start,30)}})}>{t('scheduleIdea')}</button>}
+            </div>
+            </Detail>
           </article>
         })}
+        </div>
       </section>
     })}
     <dialog onCancel={close.cancel} className="editor goal-editor" ref={dialog} aria-labelledby="challenge-title" onClose={() => {setEditor(undefined);setError('')}}>

@@ -102,3 +102,7 @@
 - Use English and system appearance by default. Keep the product tagline unchanged in both locales.
 - Build Demo and Local first. Verify backup before provisioning Cloud.
 - Defer deployment. Review GitHub Pages password guidance, shared-origin storage, Supabase email delivery and free limits before approving Cloud. No paid services are authorized.
+
+## M7.13–M7.20
+
+Use installed fonts to keep the board offline and avoid external requests. Share tracker controls across goals and challenges while preserving separate domain rules. The owner deferred logo approval to M9 (Landing and polish).

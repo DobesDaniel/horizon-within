@@ -22,6 +22,8 @@ export type Widget = typeof widgets[number]
 export type Preferences = {
   palette:keyof typeof palettes|'custom'
   custom:Colors
+  goalView:'grid'|'table'
+  challengeView:'grid'|'table'
   lastYear:number|'current'
   weekStart:0|1
   startup: typeof startPages[number]
@@ -35,7 +37,7 @@ export type Preferences = {
 export type Workspace = { mode: Mode, preferences: Preferences }
 
 export function defaults(): Preferences {
-  return { palette:'horizon',custom:{...palettes.horizon},lastYear:'current',weekStart:1, startup:'dashboard', order:[...widgets], hidden:[], accent: 'teal', theme: 'system', language: 'en', period: 'current' }
+  return { goalView:'grid',challengeView:'grid',palette:'horizon',custom:{...palettes.horizon},lastYear:'current',weekStart:1, startup:'dashboard', order:[...widgets], hidden:[], accent: 'teal', theme: 'system', language: 'en', period: 'current' }
 }
 
 export function readPreferences(value: unknown): Preferences {
@@ -59,6 +61,6 @@ export function readPreferences(value: unknown): Preferences {
     else if(colors.includes(source.custom?.[key]))custom[key]=source.custom[key]
   }
   const lastYear=period!=='longTerm'?period:typeof source.lastYear==='number'&&validYear(source.lastYear)?source.lastYear:'current'
-  return {palette,custom,lastYear, accent, theme, language, period, weekStart:weekStart===0?0:1, startup:startPages.includes(startup)?startup:'dashboard',
+  return {goalView:source.goalView==='table'?'table':'grid',challengeView:source.challengeView==='table'?'table':'grid',palette,custom,lastYear, accent, theme, language, period, weekStart:weekStart===0?0:1, startup:startPages.includes(startup)?startup:'dashboard',
     order:[...new Set([...known(order),...widgets])], hidden:known(hidden) }
 }

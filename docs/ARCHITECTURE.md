@@ -48,3 +48,7 @@ ChallengeBrowser provides temporary filters and sorting. ChallengeCalendar reuse
 - Keep vision content separate from placement metadata. Reuse calculated goal progress across views.
 
 Introduce these modules when the corresponding feature arrives. Document database constraints and migrations in DATABASE.md during M2.
+
+## M7.13–M7.20
+
+Tracker provides shared layout controls and native detail dialogs. Domain progress calculations supply compact and detailed views. Board content stores typography and paper separately from freeform geometry.

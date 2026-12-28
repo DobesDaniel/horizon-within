@@ -115,3 +115,7 @@ Codex first analyzes and proposes plan; implementation only after explicit appro
 
 ## 14. Decisions to resolve before implementation
 Exact schema and validation/progress formulas; canvas library and touch interactions; routing; demo edit persistence; backup format and import conflict handling; image quota enforcement and remote URL policy; cloud auth/recovery/email limits and current free-tier quotas; account deletion process; precise visual tokens; copyright holder; dependency compatibility. Proposed details above are not irrevocable requirements. Name has known similar brand My Horizon Within; user accepts working identity for personal noncommercial use, but trademark clearance remains incomplete. Slogan uniqueness not verified. No application implementation or infrastructure provisioning has been performed.
+
+## M7.13–M7.20
+
+The period switch starts with Long-term. Both trackers support compact grid and table views, detail panels and history. Vision Board supports standalone text, preset typography, text color and colored cards. Demo content can be restored or cleared independently of preferences. Final logo approval is deferred to M9 (Landing and polish).

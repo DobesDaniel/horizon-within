@@ -1,3 +1,4 @@
+import {studioEn,studioCs} from './studioLabels'
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
@@ -6,7 +7,7 @@ import {backupEn,backupCs} from './backupLabels'
 import {dashEn,dashCs} from './dashboardLabels'
 import {boardEn,boardCs} from './visionLabels'
 const en = {
-  ...uxEn,...backupEn,...boardEn,...dashEn,
+  ...studioEn,...uxEn,...backupEn,...boardEn,...dashEn,
   calendar: 'Calendar', prevMonth: 'Previous month', nextMonth: 'Next month', futureDay: 'Future',
   recorded: 'Entries', linkedGoal: 'Linked goal', linkedChallenges: 'Linked challenges',
   keepChallenges: 'Linked challenges and their history will be kept.',
@@ -76,8 +77,8 @@ const en = {
   workspace: 'Workspace', demo: 'Demo', local: 'Local',
   temporary: 'Demo settings reset on reload. Switching modes keeps each set of preferences separate.',
   localInfo: 'Settings are saved in this browser profile. Clearing site data removes them.',
-  useLocal: 'Switch to Local', useDemo: 'Switch to Demo', resetDemo: 'Reset Demo',
-  confirmReset: 'Reset Demo? All Demo boards, images, goals, challenges, history, categories and preferences will be reset.',
+  useLocal: 'Switch to Local', useDemo: 'Switch to Demo', resetDemo: 'Restore sample data',
+  confirmReset: "Replace all demo content and categories with fresh examples? Your settings will stay.",
   addGoal: 'Add goal', editGoal: 'Edit goal', noGoals: 'No goals for this period yet',
   goalType: 'Goal type', completion: 'Completion', count: 'Count', targetAmount: 'Target count',
   category: 'Category', priority: 'Priority', low: 'Low', medium: 'Medium', high: 'High',
@@ -106,7 +107,7 @@ const en = {
   navigation: 'Main navigation', skip: 'Skip to content',
 }
 const cs: typeof en = {
-  ...uxCs,...backupCs,...boardCs,...dashCs,
+  ...studioCs,...uxCs,...backupCs,...boardCs,...dashCs,
   calendar: 'Kalendář', prevMonth: 'Předchozí měsíc', nextMonth: 'Další měsíc', futureDay: 'Budoucí den',
   recorded: 'Počet záznamů', linkedGoal: 'Propojený cíl', linkedChallenges: 'Propojené výzvy',
   keepChallenges: 'Propojené výzvy a jejich historie zůstanou zachované.',
@@ -176,8 +177,8 @@ const cs: typeof en = {
   workspace: 'Pracovní prostor', demo: 'Demo', local: 'Místní',
   temporary: 'Nastavení dema se po obnovení stránky resetuje. Každý režim má vlastní nastavení.',
   localInfo: 'Nastavení se ukládá v tomto profilu prohlížeče. Vymazáním dat webu o něj přijdeš.',
-  useLocal: 'Přejít do místního režimu', useDemo: 'Přejít do dema', resetDemo: 'Obnovit demo',
-  confirmReset: 'Obnovit demo? Smažou se nástěnky, obrázky, cíle, výzvy a jejich historie v demu a obnoví se výchozí kategorie a nastavení.',
+  useLocal: 'Přejít do místního režimu', useDemo: 'Přejít do dema', resetDemo: 'Obnovit ukázková data',
+  confirmReset: "Nahradit obsah a kategorie dema novými ukázkami? Nastavení zůstane zachováno.",
   addGoal: 'Přidat cíl', editGoal: 'Upravit cíl', noGoals: 'Pro toto období zatím nemáš žádné cíle',
   goalType: 'Typ cíle', completion: 'Jednorázové splnění', count: 'Počet', targetAmount: 'Cílový počet',
   category: 'Kategorie', priority: 'Priorita', low: 'Nízká', medium: 'Střední', high: 'Vysoká',

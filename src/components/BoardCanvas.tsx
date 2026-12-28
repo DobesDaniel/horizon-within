@@ -4,7 +4,7 @@ import {bound,clamp,type Box} from '../domain/vision'
 
 type Point={x:number,y:number}
 type View=Point & {z:number}
-type Drag={view:View,start:Point,id:string,resize:boolean,distance:number,box?:Box}
+type Drag={view:View,start:Point,id:string,rotate:boolean,resize:boolean,distance:number,box?:Box}
 function gesture(points:Map<number,Point>) {
   const [a,b]=points.values()
   return b ? {start:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
@@ -63,7 +63,7 @@ export function BoardCanvas({canvas,ids,boxes,selected,busy,select,save,render,e
     const id=points.current.size ? '' : target.closest<HTMLElement>('[data-item]')?.dataset.item ?? ''
     e.currentTarget.setPointerCapture(e.pointerId)
     setPreview(undefined)
-    drag.current={view,id,resize:target.hasAttribute('data-resize'),...track(e)}
+    drag.current={view,id,rotate:target.hasAttribute('data-rotate'),resize:target.hasAttribute('data-resize'),...track(e)}
     if (points.current.size===1) select(id)
   }
   function move(e:PointerEvent<HTMLDivElement>) {
@@ -74,6 +74,14 @@ export function BoardCanvas({canvas,ids,boxes,selected,busy,select,save,render,e
     const dx=(a.x-d.start.x)/d.view.z,dy=(a.y-d.start.y)/d.view.z
     const box=boxes[d.id]
     if (!box || (!d.box && Math.hypot(dx,dy)*d.view.z<3)) return
+    if(d.rotate){
+      const theta=(p:Point)=>Math.atan2(p.y-d.view.y-(box.y+box.height/2)*d.view.z,p.x-d.view.x-(box.x+box.width/2)*d.view.z)
+      const angle=box.angle+(theta(a)-theta(d.start))*180/Math.PI
+      const step=e.shiftKey?15:1
+      d.box={...box,angle:(Math.round(angle/step)*step+540)%360-180}
+      setPreview({id:d.id,box:d.box})
+      return
+    }
     const r=box.angle*Math.PI/180,c=Math.cos(r),s=Math.sin(r)
     const width=clamp(box.width+dx*c+dy*s,160,1600)
     const height=clamp(box.height+dy*c-dx*s,120,1600)
@@ -82,11 +90,18 @@ export function BoardCanvas({canvas,ids,boxes,selected,busy,select,save,render,e
       : {...box,x:box.x+dx,y:box.y+dy})
     setPreview({id:d.id,box:d.box})
   }
+  const lastTap=useRef({id:'',time:0})
   function finish(e:PointerEvent<HTMLDivElement>) {
     if (!points.current.delete(e.pointerId)) return
     const d=drag.current
     drag.current=undefined
     setPreview(undefined)
+    if(d?.rotate&&!d.box&&e.type==='pointerup'){
+      if(lastTap.current.id===d.id&&e.timeStamp-lastTap.current.time<450){
+        save(d.id,{...boxes[d.id],angle:0})
+        lastTap.current={id:'',time:0}
+      }else lastTap.current={id:d.id,time:e.timeStamp}
+    }
     if (d?.box && e.type==='pointerup') save(d.id,d.box)
   }
   return <>
@@ -109,6 +124,7 @@ export function BoardCanvas({canvas,ids,boxes,selected,busy,select,save,render,e
               save(id,bound({...box,x:box.x+x*step,y:box.y+y*step}))
             }}>
             {render(id)}
+            {selected===id&&<span data-rotate="" aria-hidden="true" title={t('angle')} style={{transform:'translateX(-50%) scale('+clamp(1/view.z,.5,3)+')'}}>↻</span>}
             {selected===id && <span data-resize="" aria-hidden="true" style={{transform:'scale('+clamp(1/view.z,.5,3)+')'}}>↘</span>}
           </button>
         })}

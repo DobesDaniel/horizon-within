@@ -1,3 +1,4 @@
+import {Detail,SortHeader,Views,type Display} from './Tracker'
 import {ask,notify,useDismiss} from './Feedback'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -17,10 +18,10 @@ import { comparisons, decimal, localDay, measured, progress, validGoal, type Ent
 import type { ChallengeStore } from '../application/ChallengeStore'
 import { challengeProgress, type Challenge } from '../domain/challenges'
 
-type Props = { selectScope:(value:Scope)=>void, weekStart:0|1,boards:BoardStore, store: GoalStore, categories: CategoryStore, scope: Scope, challenges: ChallengeStore }
+type Props = Display & { selectScope:(value:Scope)=>void, weekStart:0|1,boards:BoardStore, store: GoalStore, categories: CategoryStore, scope: Scope, challenges: ChallengeStore }
 type Editor = { kind: 'goal', goal?: Goal } | { kind: 'entry', goal: Goal, entry?: Entry }
 
-export function Goals({selectScope,weekStart,boards,store, categories, scope, challenges}: Props) {
+export function Goals({view,changeView,selectScope,weekStart,boards,store, categories, scope, challenges}: Props) {
   const [linkedChallenges,setLinkedChallenges] = useState<Challenge[]>([])
   const {t, i18n} = useTranslation()
   const [rows, setRows] = useState<Goal[]>([])
@@ -55,7 +56,7 @@ export function Goals({selectScope,weekStart,boards,store, categories, scope, ch
     if (action==='addGoal') open({kind:'goal'})
     const goal=rows.find(g=>g.id===id)
     if (action==='record' && goal && canRecord(goal,today)) {
-      if (goal.steps) document.getElementById('goal-'+id)?.focus()
+      if (goal.steps) document.getElementById('goal-'+id)?.querySelector<HTMLButtonElement>('.detail-title')?.click()
       else open({kind:'entry',goal})
     }
   })
@@ -81,11 +82,16 @@ export function Goals({selectScope,weekStart,boards,store, categories, scope, ch
         const upload = file?.name ? await encodeImage(file) : undefined
         await store.save(upload ? {...goal,cover:upload.picture} : goal,upload)
       }
+      // Keep the detail dialog mounted while a checklist moves between groups.
+      if(goal.scope===scope)setRows(await store.list(scope))
       if (!goal.revision) setFilters(initialFilters)
+      if(!remove&&group!=='allOptions'){
+        const nextGroup=groupOf(progress(goal,today).status)
+        if(group!==nextGroup)setGroup(nextGroup)
+      }
       notify()
       dialog.current?.close()
       if(goal.scope!==scope)selectScope(goal.scope)
-      else setRows(await store.list(scope))
     } catch (error) { setError(error instanceof Error && error.message === 'imageError' ? 'imageError' : 'goalError') }
     finally { setBusy(false) }
   }
@@ -129,9 +135,13 @@ export function Goals({selectScope,weekStart,boards,store, categories, scope, ch
   const problem = error && <p role="alert">{t(error)}</p>
   const goal = editor?.goal
   const entry = editor?.kind === 'entry' ? editor.entry : undefined
-  const visible = goalList(rows,filters,today,i18n.language)
+  const [group,setGroup]=useState('active')
+  const groupOf=(status:string)=>status==='completed'?'completed':['notStarted','inProgress'].includes(status)?'active':'archive'
+  const matches=goalList(rows,filters,today,i18n.language)
+  const visible=matches.filter(row=>group==='allOptions'||groupOf(row.result.status)===group)
   return <section className="goals">
     <div className="flex items-center justify-between gap-2 flex-wrap">
+      <Views view={view} changeView={changeView}/>
       <strong>{t('completed')} · {rows.filter(g => progress(g,today).status === 'completed').length} / {rows.length}</strong>
       <button className="period action" disabled={loading || busy} onClick={() => open({kind:'goal'})}><Plus size={18}/>{t('addGoal')}</button>
     </div>
@@ -140,10 +150,16 @@ export function Goals({selectScope,weekStart,boards,store, categories, scope, ch
       setLoading(true); setError(''); setRetry(retry+1)
     }}>{t('retryGoals')}</button>}
     {loading && !error && <p role="status">{t('loadingGoals')}</p>}
-    {!!rows.length && <GoalBrowser filters={filters} change={setFilters} labels={labels} count={visible.length}/>}
+    {!!rows.length&&<div className="groups track-heading">
+      {['active','completed','archive','allOptions'].map(key=><button className="period" key={key} aria-pressed={group===key}
+        onClick={()=>{setGroup(key);setFilters({...filters,status:''})}}>{t(key)} · {matches.filter(row=>key==='allOptions'||groupOf(row.result.status)===key).length}</button>)}
+    </div>}
+    {!!rows.length && <GoalBrowser filters={filters} change={next=>{setFilters(next);if(next.status)setGroup('allOptions')}} labels={labels} count={visible.length}/>}
     {!!rows.length && !visible.length && <p className="panel">{t('noMatches')}</p>}
     {!loading && !rows.length && <div className="panel empty"><span className="tile"><Target/></span>
       <h2>{t('noGoals')}</h2><p>{t('goalHint')}</p></div>}
+    <div className={'track-'+view}>
+        {view==='table'&&<SortHeader sort={filters.sort} change={sort=>setFilters({...filters,sort})}/>}
     {visible.map(({item,result}) => {
       const {status, total, overdue, measurement, weekly} = result
       const links = related.filter(other => scope === 'longTerm' ? other.longTermId === item.id : item.longTermId === other.id)
@@ -159,8 +175,13 @@ export function Goals({selectScope,weekStart,boards,store, categories, scope, ch
           {category && <span className="category-label" data-accent={category.color}>{categoryName(category,t)}</span>}
           <span className="badge ml-auto">{t(status)}</span>
         </div>
-        <h2>{item.title}</h2>
-        {!!linked.length && <div className="related-goals">
+        <Detail title={item.title} count={item.entries.length} actions={<>
+          <button className="period" onClick={() => open({kind:'goal',goal:item})}><Pencil size={16}/>{t('edit')}</button>
+          <button className="period" disabled={busy} aria-label={t('remove')+' '+item.title} onClick={async()=>{
+            if (await ask(t('deleteGoal',{name:item.title}) + (scope === 'longTerm' ? ' '+t('unlinkNotice') : '')
+              + (linked.length ? ' '+t('keepChallenges') : ''))) void commit(item,true)
+          }}><Trash2 size={17}/></button>
+        </>} related={links.length||linked.length?<>        {!!linked.length && <div className="related-goals">
           <strong>{t('linkedChallenges')}</strong>
           {linked.map(c => <p key={c.id}>{c.title} · {t(challengeProgress(c,today).status)}</p>)}
         </div>}
@@ -168,13 +189,11 @@ export function Goals({selectScope,weekStart,boards,store, categories, scope, ch
           <strong>{t(scope === 'longTerm' ? 'annualLinks' : 'longTermLink')}</strong>
           {links.map(link => <p key={link.id}>{typeof link.scope === 'number' && link.scope+' · '}{link.title} · {t(progress(link,today).status)}</p>)}
         </div>}
+</>:null}
+        overview={<><p>{t(item.type)} · {t(status)}</p>
         {item.criteria && <p><b>{t("criteria")}</b> · {item.criteria}</p>}
         {item.description && <p>{item.description}</p>}
         {item.motivation && <p><b>{t('motivation')} · </b>{item.motivation}</p>}
-        <div className="flex flex-wrap gap-3 text-sm">
-          {item.priority && <span>{t('priority')} · {t(item.priority)}</span>}
-          {item.deadline && <span>{t(overdue ? 'overdue' : 'deadline')} · {format(item.deadline)}</span>}
-        </div>
         {measurement && <dl className="measurements">
           <div><dt>{t('measureTarget')}</dt><dd>{measurement.op} {value(item.target)}</dd></div>
           {item.baseline !== undefined && <div><dt>{t('baseline')}</dt><dd>{value(item.baseline)}</dd></div>}
@@ -191,10 +210,6 @@ export function Goals({selectScope,weekStart,boards,store, categories, scope, ch
             <div><dt>{t('requiredRate')}</dt><dd>{schedule.successPercent} %</dd></div>
           </dl>
         </>}
-        {(item.type === 'count' || item.type === 'milestone') && <div className="flex items-center gap-3">
-          <progress aria-label={item.title} value={Math.min(total,item.target)} max={item.target}/>
-          <strong>{total} / {item.target}</strong>
-        </div>}
         {item.steps?.map(step => {
           const done = item.entries.find(e => e.stepId === step.id)
           return <label className="goal-step" key={step.id}>
@@ -206,17 +221,7 @@ export function Goals({selectScope,weekStart,boards,store, categories, scope, ch
             }}/><span>{step.title}</span>
           </label>
         })}
-        <div className="flex flex-wrap gap-2">
-          {canRecord(item,today) && !item.steps &&
-            <button disabled={busy} className="period action" onClick={() => open({kind:'entry',goal:item})}>
-              {t(weekly ? 'addActivity' : measurement ? 'logMeasurement' : item.type === 'count' ? 'logProgress' : 'finishGoal')}</button>}
-          <button className="period" onClick={() => open({kind:'goal',goal:item})}><Pencil size={16}/>{t('edit')}</button>
-          <button className="period" disabled={busy} aria-label={t('remove')+' '+item.title} onClick={async()=>{
-            if (await ask(t('deleteGoal',{name:item.title}) + (scope === 'longTerm' ? ' '+t('unlinkNotice') : '')
-              + (linked.length ? ' '+t('keepChallenges') : ''))) void commit(item,true)
-          }}><Trash2 size={17}/></button>
-        </div>
-        <details><summary>{t('history')} ({item.entries.length})</summary>
+        </>} history={<>
           {weekly && <WeekResults weekly={weekly} format={format}/>}
           {!item.entries.length && <p>{t('noEntries')}</p>}
           {[...item.entries].reverse().sort((a,b) => b.date.localeCompare(a.date)).map(e =>
@@ -228,9 +233,29 @@ export function Goals({selectScope,weekStart,boards,store, categories, scope, ch
                 if (await ask(t('removeEntry')+'?')) void commit({...item, entries:item.entries.filter(x => x.id !== e.id)})
               }}><Trash2 size={16}/></button>
             </div>)}
-        </details>
+        </>}>
+        <div className="track-summary">
+        <div className="flex flex-wrap gap-3 text-sm">
+          {item.priority && <span>{t('priority')} · {t(item.priority)}</span>}
+          {item.deadline && <span>{t(overdue ? 'overdue' : 'deadline')} · {format(item.deadline)}</span>}
+        </div>
+        {measurement&&<strong>{value(measurement.current)} / {value(item.target)}</strong>}
+        {weekly&&<strong>{t('thisWeek')} · {weekly.current?.count??0} / {weekly.current?.required??item.target}</strong>}
+        {(item.type === 'count' || item.type === 'milestone') && <div className="flex items-center gap-3">
+          <progress aria-label={item.title} value={Math.min(total,item.target)} max={item.target}/>
+          <strong>{total} / {item.target}</strong>
+        </div>}
+        </div>
+        <div className="track-actions">
+          {canRecord(item,today) && !item.steps &&
+            <button disabled={busy} className="period action" onClick={() => open({kind:'entry',goal:item})}>
+              {t(weekly ? 'addActivity' : measurement ? 'logMeasurement' : item.type === 'count' ? 'logProgress' : 'finishGoal')}</button>}
+          {item.steps&&<button className="period action" onClick={e=>e.currentTarget.closest('article')?.querySelector<HTMLButtonElement>('.detail-title')?.click()}>{t('milestone')}</button>}
+        </div>
+        </Detail>
       </article>
     })}
+    </div>
     <dialog onCancel={close.cancel} className="editor goal-editor" ref={dialog} aria-labelledby="goal-dialog"
       onClose={() => {setEditor(undefined); setError('')}}>
       {editor && <form onSubmit={submit}>

@@ -52,7 +52,7 @@ export function useWorkspace(initial: Awaited<ReturnType<typeof restoreWorkspace
   function resetDemo(empty=false) {
     if (busy || workspace.mode !== 'demo') return
     content.demo = createDemoContent(empty)
-    void apply('demo', defaults())
+    void apply('demo')
   }
   return { ...workspace, error, busy, resetDemo, ...content[workspace.mode],
     switchMode: (mode: Mode) => apply(mode),

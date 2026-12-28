@@ -5,6 +5,14 @@ import {demoBoardStorage,detachItemLinks} from '../data/boards'
 const note:VisionItem={id:'a',kind:'note',title:'',body:'Read',alt:'',category:'',description:'',goalId:''}
 const box={x:2,y:4,width:200,height:200,angle:0}
 const board=place({...emptyBoard(2026),items:[note]},note.id,box)
+test('only allow preset styles and validated text colors on standalone text',()=>{
+  const heading:VisionItem={...note,kind:'freeText',font:'Georgia',size:24,ink:'#123aBc'}
+  expect(validateBoard({...board,items:[heading]})).toBe(true)
+  for(const change of [{body:' '},{font:'other'},{ink:'red'},{size:99},{paper:'url(example)'}]){
+    expect(validateBoard({...board,items:[{...heading,...change}]})).toBe(false)
+  }
+})
+
 test('new cards avoid covering an existing card',()=>{
   expect(availableBox(box,[])).toEqual(box)
   const next=availableBox(box,[box])

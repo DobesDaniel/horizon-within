@@ -11,3 +11,7 @@ Export a consistent Local snapshot across all periods. Validate the entire file 
 - Validation checks version, preferences, unique IDs, periods, category and goal links, dates, progress rules, board geometry, asset ownership, checksums and decoded image dimensions. Unsupported versions are rejected. A valid checksum alone does not establish trust.
 - If the preview becomes stale, reopen Settings and select the file again. If storage is full, keep the backup, free space outside the workspace and retry. Never clear site data to troubleshoot without a verified copy.
 - Local deletion clears the application stores and recreates initial preferences and categories. It does not erase the browser profile, downloaded files or unrelated applications on the same origin.
+
+## M7.13–M7.20
+
+Version 1 accepts older boards without typography and older preferences without tracker views. Missing views default to grid. Newer backups can include freeText and styling, so restore with this version or later.

@@ -9,7 +9,7 @@ test('Czech local threshold keeps best result until corrected', async ({page}) =
   await expect(page.locator('h1')).toHaveText('Nastavení')
   await page.locator('nav a').nth(3).click()
   await page.getByText('Přidat cíl').click()
-  const d = page.getByRole('dialog')
+  const d = page.locator('.goal-editor')
   const save = async () => {
     await d.getByText('Uložit').click()
     await expect(d).toBeHidden()
@@ -29,10 +29,13 @@ test('Czech local threshold keeps best result until corrected', async ({page}) =
     await expect(status).toHaveText(value === '90' ? 'Probíhá' : 'Splněno')
   }
   await page.reload()
+  await page.locator('.track-heading button').nth(1).click()
+  await page.locator('.detail-title').click()
   await expect(status).toHaveText('Splněno')
   await expect(page.locator('dd')).toHaveText(['< 90 kg','95,6 kg','91,2 kg','89,9 kg','1,2 kg'])
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
-  await page.locator('summary').click()
+  await page.keyboard.press('Escape')
+  await page.locator('.history-open').click()
   await page.getByLabel('Upravit záznam').nth(1).click()
   await d.getByLabel(/Naměřená hodnota/).fill('90,1')
   await save()
@@ -41,11 +44,11 @@ test('Czech local threshold keeps best result until corrected', async ({page}) =
 
 test('numeric performance in Demo is never cumulative', async ({page}) => {
   await page.goto('./#/settings')
-  await page.getByText('Start with empty demo').click()
+  await page.getByText('Clear demo data').click()
   await page.locator('.confirm .accept').click()
   await page.locator('nav a[href$="/goals"]').click()
   await page.getByText('Add goal').click()
-  const d = page.getByRole('dialog')
+  const d = page.locator('.goal-editor')
   await d.getByLabel('Name').fill('Run')
   await d.getByLabel('Goal type').selectOption('numeric')
   await d.getByLabel('Target value').fill('10')

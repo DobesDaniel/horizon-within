@@ -48,17 +48,24 @@ export function samples(goals:Map<string,Goal>,daily:Map<string,Challenge>,board
     if(i===6)g.entries=[{date:day(-3),id:'e',note:'',amount:1}]
     goals.set(id,g)
   }
+  for(const offset of [-1,1]){
+    const id='goal-year-'+offset
+    const scope=year+offset
+    goals.set(id,{...base,id,scope,title:titles[offset<0?5:7][0],type:'completion',state:'active',priority:'medium',
+      deadline:scope+'-09-10',entries:offset<0?[{date:scope+'-09-01',amount:1,id:'done',note:''}]:[]})
+  }
   for(let i=0;i<13;i++){
     const id='challenge-'+i
     const type:Challenge['type']=(['dailyCompletion','avoidance','frequency','dailyNumeric','cumulative','threshold'] as const)[i]??'dailyCompletion'
     const c:Challenge={...base,id,title:titles[i+12][0],type,percent:100,cancelled:false,unit:'',logs:[],
-      start:i>=10?'':day(i<6?-31:i<8?i: -60),end:i>=10?'':day(i<8?14+i:-31)}
+      start:i>=10?'':day(i<6?-31-i:i<8?i: -60),end:i>=10?'':day(i<8?14+i:-31)}
     if(i===0)c.goalId='goal-0'
     if(i===2)Object.assign(c,{weekStart:1,target:3})
     if(i===3)c.target=8000
     if(i===4)Object.assign(c,{unit:'km',target:200})
     if(i===5)Object.assign(c,{readingType:'time',comparison:'<=',target:1380})
     if(i<6||i===8)for(let n=1;n<=30;n+=i===2?2:1){
+      if(i>0&&i<6&&(n+i)%11===0)continue
       c.logs.push({date:day(i===8?-30-n:-n),note:'',...(i===2||i===4?{id:'log'+n}:{}),
         value:i===3?7500+n*80:i===4?3:i===5?1370:true})
     }
@@ -75,6 +82,9 @@ export function samples(goals:Map<string,Goal>,daily:Map<string,Challenge>,board
         images.set(key,blob)
         Object.assign(item,{kind:'image',alt:titles[i===0?27:29][0],goalId:'',picture:{id:key,mime:blob.type,bytes:blob.size,width:720,height:480}})
       }else if([1,5,10].includes(i))Object.assign(item,{kind:i===5?'note':'quote',body:titles[i===1?25:i===5?26:28][0],goalId:''})
+      if(i===5)item.paper='#fff3cc'
+      if(i===3)item.paper='#ddeeff'
+      if(i===10)Object.assign(item,{kind:'freeText',font:'Georgia',size:24,italic:true,align:'center'})
       board.items.push(item)
       board=place(board,id,{x:(i%4)*264,y:Math.floor(i/4)*205,width:246,height:185,angle:i%3-1})
     }

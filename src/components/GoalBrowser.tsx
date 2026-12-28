@@ -33,9 +33,9 @@ export function GoalBrowser({filters, change, labels, count}: Props) {
       {select('type','goalType',['completion','count','numeric','threshold','milestone','consistency'])}
       {select('priority','priority',['high','medium','low','none'])}
       {select('status','statusLabel',['notStarted','inProgress','completed','paused','cancelled','overdue','endedBelowTarget'])}
-      {select('sort','sortGoals',['title','deadline','priority'])}
+      {select('sort','sortGoals',['smart','title','deadline','priority'])}
     </div>}
-    {(active > 0 || filters.search || filters.sort !== 'title') && <div className="flex items-center justify-between">
+    {(active > 0 || filters.search || filters.sort !== 'smart') && <div className="flex items-center justify-between">
       <span role="status">{t('matches')} · {count}</span>
       <button className="period" onClick={() => change(initialFilters)}>{t('clearFilters')}</button>
     </div>}

@@ -1,13 +1,13 @@
 import {ask,notify,useDismiss} from './Feedback'
 import {useEffect,useRef,useState,type FormEvent} from 'react'
 import {useTranslation} from 'react-i18next'
-import {ImagePlus,Quote,StickyNote,Target,ArrowUp,ArrowDown} from 'lucide-react'
+import {Type,ImagePlus,Quote,StickyNote,Target,ArrowUp,ArrowDown} from 'lucide-react'
 import type {BoardStore} from '../application/BoardStore'
 import type {GoalStore} from '../application/GoalStore'
 import type {CategoryStore} from '../application/PreferenceStore'
 import {categoryName,type Category} from '../domain/categories'
 import {localDay,progress,type Goal,type Scope} from '../domain/goals'
-import {availableBox,kinds,place,reorder,withoutItem,type VisionItem,type Board,type Box} from '../domain/vision'
+import {papers,fonts,sizes,aligns,availableBox,kinds,place,reorder,withoutItem,type VisionItem,type Board,type Box} from '../domain/vision'
 import {PictureView,encodeImage,formats} from './PictureView'
 import {useQuickAction} from '../application/useQuickAction'
 import {ExportBoard} from './ExportBoard'
@@ -15,7 +15,7 @@ import {BoardCanvas,useCanvas} from './BoardCanvas'
 import './vision.css'
 
 type Props={store:BoardStore,goals:GoalStore,categories:CategoryStore,scope:Scope}
-const icons={image:ImagePlus,quote:Quote,note:StickyNote,goalCard:Target}
+const icons={freeText:Type,image:ImagePlus,quote:Quote,note:StickyNote,goalCard:Target}
 function GoalSummary({goal}:{goal:Goal}) {
   const {t,i18n}=useTranslation()
   const number=new Intl.NumberFormat(i18n.language,{maximumFractionDigits:6})
@@ -91,10 +91,12 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
     if (!editor || !board) return
     const data=new FormData(e.currentTarget)
     const field=(key:string)=>String(data.get(key)??'').trim()
-    const item={...editor,title:field('title'),description:field('description'),category:field('category'),
+    const item={...editor,paper:field('paper'),ink:data.has('customInk')?field('ink'):undefined,
+      font:field('font')||undefined,size:Number(field('size'))||undefined,align:field('align') as VisionItem['align'],
+      bold:data.has('bold'),italic:data.has('italic'),title:field('title'),description:field('description'),category:field('category'),
       goalId:field('goalId'),alt:field('alt'),body:field('body')}
     if (item.kind==='goalCard' && !item.goalId && !item.title) return setError('needGoal')
-    if ((item.kind==='note'||item.kind==='quote')&&!item.body) return setError('blankCard')
+    if ((item.kind==='note'||item.kind==='freeText'||item.kind==='quote')&&!item.body) return setError('blankCard')
     const box={x:+field('x'),y:+field('y'),width:+field('width'),height:+field('height'),angle:+field('angle')}
     const items=board.items.filter(i=>i.id!==item.id)
     void commit(place({...board,items:[...items,item]},item.id,box),data.get('file') as File,item.id)
@@ -112,7 +114,9 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
     const goal=links.get(item.goalId)
     const picture=item.picture ?? (item.kind==='goalCard'?goal?.cover:undefined)
     const category=labels.find(c=>c.id===item.category)
-    return <span className={'vision-content '+item.kind}>
+    return <span className={'vision-content '+item.kind+(item.paper||item.ink?' tinted':'')} style={{
+      backgroundColor:item.paper||undefined,color:item.ink||(item.paper?'#18212f':undefined),fontFamily:item.font,
+      fontSize:item.size,textAlign:item.align,fontStyle:item.italic?'italic':undefined,fontWeight:item.bold?700:undefined}}>
       {picture && <PictureView store={store} picture={picture} alt={item.alt || goal?.title || ''}/>}
       {category && <small>{categoryName(category,t)}</small>}
       {item.title && <b>{item.title}</b>}
@@ -169,8 +173,30 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
           <label>{t('image')}<input type="file" name="file" accept={formats} required={!editor.picture}/></label>
           <label>{t('altText')}<input name="alt" required pattern=".*\S.*" defaultValue={editor.alt}/></label>
         </>}
-        {(editor.kind==='note'||editor.kind==='quote') && <label>{t('cardText')}<textarea required name="body" defaultValue={editor.body}/></label>}
+        {(editor.kind==='note'||editor.kind==='freeText'||editor.kind==='quote') && <label>{t('cardText')}<textarea required name="body" defaultValue={editor.body}/></label>}
         <label>{t('title')}<input name="title" maxLength={120} defaultValue={editor.title}/></label>
+        {editor.kind!=='freeText'&&<fieldset className="papers"><legend>{t('paper')}</legend>{papers.map((color,i)=>
+          <label key={color} style={{backgroundColor:color||'var(--surface)'}}><input type="radio" name="paper" value={color}
+          aria-label={t('paper'+i)} defaultChecked={color===(editor.paper||'')}/></label>)}</fieldset>}
+        <details className="more typography" open={editor.kind==='freeText'}><summary>{t('typography')}</summary>
+          <div className="horizon-row">
+            <label>{t('font')}<select name="font" defaultValue={editor.font??(editor.kind==='quote'?'Georgia':'Segoe UI')}>
+              {fonts.map(f=><option key={f} style={{fontFamily:f}}>{f}</option>)}</select></label>
+            <label>{t('textSize')}<select name="size" defaultValue={editor.size??(editor.kind==='freeText'?36:editor.kind==='quote'?24:16)}>
+              {sizes.map((n,i)=><option key={n} value={n}>{['S','M','L','XL'][i]}</option>)}</select></label>
+            <label>{t('align')}<select name="align" defaultValue={editor.align??(editor.kind==='quote'?'center':'left')}>
+              {aligns.map(value=><option value={value} key={value}>{t(value)}</option>)}</select></label>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <label><input type="checkbox" name="bold" defaultChecked={editor.bold}/>{t('bold')}</label>
+            <label><input type="checkbox" name="italic" defaultChecked={editor.italic??editor.kind==='quote'}/>{t('italic')}</label>
+            <label><input type="checkbox" name="customInk" defaultChecked={!!editor.ink}/>{t('ink')}</label>
+            <input aria-label={t('ink')} type="color" name="ink" defaultValue={editor.ink||'#142d38'} onInput={e=>{
+              const toggle=e.currentTarget.form?.elements.namedItem('customInk') as HTMLInputElement
+              toggle.checked=true
+            }}/>
+          </div>
+        </details>
         <label>{t('description')}<textarea name="description" defaultValue={editor.description}/></label>
         <label>{t('category')}<select name="category" defaultValue={editor.category}><option value="">{t('none')}</option>{options}</select></label>
         <label>{t('linkedGoal')}<select name="goalId" defaultValue={editor.goalId} required={editor.kind==='goalCard' && (!items.has(editor.id)||!!editor.goalId)}>

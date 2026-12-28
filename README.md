@@ -1,14 +1,20 @@
 # HorizonWithin
 
+![Provisional HorizonWithin wordmark](public/brand/logo.svg)
+
 *See beyond. Grow within.*
 
 A free, source-available personal development workspace by Daniel Dobeš.
 
 ## Workspace preview
 
-Explore the linked sample workspace in English or Czech. Settings → Reset Demo regenerates it relative to today. Start with empty demo clears the temporary workspace instead. Reloading starts a fresh sample session. Local stays separate.
+Explore the linked sample workspace in English or Czech. Settings → Restore sample data regenerates examples relative to today. Clear demo data removes demo records. Both actions reset categories and keep your session preferences. Reloading starts a fresh sample session. Local stays separate.
 
-Use the year and Long-term buttons to switch quickly. The arrow selects a different year or follows the current year. Calendar is a placeholder between Dashboard and Challenge Tracker. On mobile, use the gear at the top to open Settings.
+Choose Long-term or the remembered year. Open the arrow to browse five years at a time, type a year and press Enter, or follow the current year.
+
+Goal Tracker starts with active goals. Recommended order puts overdue goals first, then considers priority, due date, progress and name. Use the group buttons to see completed or archived goals. Each tracker remembers its grid or table view independently. Open the title for details, the history button for dated entries and the ellipsis for editing and deletion. Check in records a new daily completion directly. Log activity adds one frequency entry. Use Log with details for a note or Calendar for a different date.
+
+On Vision Board choose Free text for a heading without a card. Text style offers five system fonts, four sizes, alignment, bold, italic and text color. Availability depends on your device. Check contrast against the canvas and export background. Drag the top handle to rotate, hold Shift for 15-degree increments or double-tap the handle to reset. Exact rotation remains available in the editor. Calendar is a placeholder between Dashboard and Challenge Tracker. On mobile, use the gear at the top to open Settings.
 
 Choose System, Light or Dark and one of three palettes (Horizon, Ocean or Sunset). Custom assigns colors independently to each module. Settings uses the Dashboard color.
 
@@ -54,21 +60,21 @@ For daily challenges, all dates from start through end count toward the required
 
 Open Goal Tracker in the desired year or Long-term. Use Completion for a single result and Count for a cumulative positive integer target. Numeric tracks a personal best in either direction. Threshold supports strict and inclusive boundaries. For example, two runs of 6 km and 5 km do not meet a 10 km Numeric goal.
 
-Use Add measurement for dated readings. Enter a comma or decimal point without thousands separators. The optional baseline is shown for reference. The unit is fixed while readings exist. Latest and best can differ. The distance shown is the absolute gap between the latest reading and the target, so zero does not imply success for strict comparisons. Expand Progress history to correct or delete records. Editing a target recalculates the result. The type and period are fixed at creation.
+Use Add measurement for dated readings. Enter a comma or decimal point without thousands separators. The optional baseline is shown for reference. The unit is fixed while readings exist. Latest and best can differ. The distance shown is the absolute gap between the latest reading and the target, so zero does not imply success for strict comparisons. Open Progress history to correct or delete records. Editing a target recalculates the result. The type and period are fixed at creation.
 
 Choose Milestone for a checklist. Check a step to record completion today. Edit its date and note in Progress history. Unchecking removes the record after confirmation. Rename or add steps in Edit.
 
 Choose Consistency for weekly activity tracking. Set a start, optional inclusive end, weekly frequency, week start and required percentage of successful weeks. Log one entry per activity. The current week is displayed separately. A fixed period is evaluated after its last day. Leave the end empty to keep tracking indefinitely.
 
-Search goal names with or without accents. Open Filters and sorting to combine category, type, priority and status or to order by title, deadline or priority. Reset filters restores the full list. The completion counter always covers the entire period. Expand Progress history on a Consistency goal to review weekly results in groups of eight.
+Search goal names with or without accents. Open Filters and sorting to combine category, type, priority and status or to order by title, deadline or priority. Reset filters clears the search and filter fields. The completion counter always covers the entire period. Expand Progress history on a Consistency goal to review weekly results in groups of eight.
 
 Create a Long-term goal first, then select it when creating or editing an annual goal. Each side shows the other goal's title and status. Progress stays independent. Deleting the long-term goal removes the links while keeping annual goals and their entries.
 
 Local goals remain in this browser profile. Demo goals disappear on reload or reset. Use Settings to export a Local backup. Avoid relying on this preview as the only copy of important information.
 
-Open Settings or select the mode badge. The first visit starts in Demo. Switch to Local to save language, theme and accent in this browser profile. Each mode has independent settings. Returning to Demo in the same page session restores its temporary preferences. Reloading or confirming Reset Demo resets them. The last selected mode is remembered when browser storage is available.
+Open Settings or select the mode badge. The first visit starts in Demo. Switch to Local to save language, theme and accent in this browser profile. Each mode has independent settings. Returning to Demo in the same page session restores its temporary preferences. Reloading resets them. The last selected mode is remembered when browser storage is available.
 
-Use the header to follow the current calendar year, pin a past or future year or select Long-term. This selection applies across screens. In Settings, add, edit or delete categories shared across periods. Eight defaults follow the interface language until renamed. Local stores your selection and categories in IndexedDB. Reset Demo also restores its original categories.
+Use the header to follow the current calendar year, pin a past or future year or select Long-term. This selection applies across screens. In Settings, add, edit or delete categories shared across periods. Eight defaults follow the interface language until renamed. Local stores your selection and categories in IndexedDB. Both demo reset actions restore the original categories.
 
 For Weekly frequency, set activities per week, a Monday or Sunday start and the required percentage of successful weeks. Log each activity separately. Expand Progress history to review closed and current weeks. The first and last partial weeks use proportional targets rounded up.
 

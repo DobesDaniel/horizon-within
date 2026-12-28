@@ -41,7 +41,7 @@ test('layout persists in Local, explicit links override startup and Demo is sepa
   await home(page)
   await expect(tiles).toHaveCount(11)
   await expect(tiles.first()).toHaveAttribute('data-widget','overview')
-  await page.locator('.period-switch button').last().click()
+  await page.locator('.period-switch > button').first().click()
   await expect(page.getByText('Long-term overview',{exact:true})).toBeVisible()
   await expect(tiles).toHaveCount(10)
   await expect(page.locator('[data-widget=yearProgress]')).toHaveCount(0)
@@ -75,7 +75,7 @@ test('dashboard opens the goal editor once and derives results from saved progre
 
 test('idea, challenge check-in and board creation use their existing dialogs',async({page})=>{
   await page.goto('./#/settings')
-  await page.getByText('Start with empty demo').click()
+  await page.getByText('Clear demo data').click()
   await page.locator('.confirm .accept').click()
   await home(page)
   const actions=page.locator('.dash-actions')
@@ -96,7 +96,7 @@ test('idea, challenge check-in and board creation use their existing dialogs',as
   await expect(today).toContainText('Completed')
   await actions.getByText('Add vision item').click()
   await actions.getByText('Quote',{exact:true}).click()
-  await d.getByLabel('Text').fill('Look ahead')
+  await d.getByLabel('Text',{exact:true}).fill('Look ahead')
   await save(page)
   await home(page)
   await expect(page.locator('[data-widget=boardPreview]')).toContainText('Look ahead')

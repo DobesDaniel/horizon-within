@@ -2,8 +2,13 @@ import type { Scope } from './goals'
 
 export type Picture = { id: string, width: number, height: number, bytes: number, mime: string }
 export type Upload = { picture: Picture, blob: Blob }
-export const kinds = ['image','quote','note','goalCard'] as const
+export const papers=['','#fff3cc','#ffe2d1','#fce0e8','#ede3ff','#ddeeff','#d9f3e5','#e4ebd8','#e8e8e8']
+export const fonts=['Segoe UI','Georgia','Verdana','Trebuchet MS','Courier New']
+export const sizes=[16,24,36,52]
+export const aligns=['left','center','right']
+export const kinds = ['image','quote','note','goalCard','freeText'] as const
 export type VisionItem = {
+  paper?:string,ink?:string,font?:string,size?:number,align?:'left'|'center'|'right',bold?:boolean,italic?:boolean
   id: string, kind: typeof kinds[number], title: string, body: string, description: string,
   category: string, goalId: string, picture?: Picture, alt: string
 }
@@ -64,6 +69,11 @@ export function validateBoard(board:Board) {
   if (new Set(order).size !== order.length || order.length !== board.items.length ||
     new Set(board.items.map(i => i.id)).size !== order.length || Object.keys(boxes).length !== order.length) return false
   return board.items.every(item => {
+    if((item.paper!==undefined&&!papers.includes(item.paper))||
+      (item.ink!==undefined&&(typeof item.ink!=='string'||!/^#[0-9a-f]{6}$/i.test(item.ink)))||
+      (item.font!==undefined&&!fonts.includes(item.font))||(item.size!==undefined&&!sizes.includes(item.size))||
+      (item.align!==undefined&&!aligns.includes(item.align))||
+      [item.bold,item.italic].some(value=>value!==undefined&&typeof value!=='boolean'))return false
     const box = boxes[item.id]
     if (!box || !order.includes(item.id) || !kinds.includes(item.kind)) return false
     const normalized = bound(box)

@@ -16,6 +16,7 @@ test('combined search, filters and ordering respect accents and missing dates', 
   const list = (change: Partial<typeof initialFilters>) => goalList(rows,{...initialFilters,...change},today,'cs').map(row => row.item.title)
   expect(list({search:'CTENI',priority:'high',category:'book',status:'inProgress',type:'count'})).toEqual(['Čtení'])
   expect(list({search:'CTENI',status:'overdue'})).toEqual([])
+  expect(list({})).toEqual(['Běh','Čtení'])
   expect(list({sort:'deadline'})).toEqual(['Běh','Čtení'])
   expect(list({sort:'priority'})).toEqual(['Čtení','Běh'])
   expect(list({type:'threshold'})).toEqual([])

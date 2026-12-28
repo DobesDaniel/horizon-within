@@ -31,7 +31,7 @@ export function ChallengeBrowser({filters,change,labels,count}: {
     <div className="flex flex-wrap gap-2">
       <input type="search" aria-label={t('searchChallenges')} placeholder={t('searchChallenges')}
         value={filters.search} onChange={e => change({...filters,search:e.target.value})}/>
-      <button className="period" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+      <button className="period" aria-label={t('filters')+(active?' ('+active+')':'')} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
         <SlidersHorizontal size={17}/>{t('filters')}{active > 0 && ' ('+active+')'}
       </button>
     </div>

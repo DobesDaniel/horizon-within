@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### M7.13–M7.20
+
+- Added provisional brand assets and a Long-term first period selector.
+- Added board text styling, card colors, standalone text and direct rotation.
+- Added compact tracker layouts, goal groups, details, history and quick challenge logging.
+- Separated restoring sample data from clearing demo content. Both preserve session preferences.
+- Deferred final logo design to M9 (Landing and polish).
+
 ### M7.5–M7.12
 
 - Added module palettes, remembered annual selection and Calendar placeholder.

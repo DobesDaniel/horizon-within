@@ -37,11 +37,19 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M7.10 | Demo experience | Linked bilingual samples with relative dates and empty mode |
 | M7.11 | Vision Board export | A4 PDF, desktop, phone, custom, framing and preview |
 | M7.12 | UX stabilization | Verify migration, mobile layouts, exports and recovery |
+| M7.13 | Provisional branding | Shared mark, favicon and exportable assets. Final design deferred to M9 (Landing and polish) |
+| M7.14 | Period controls | Long-term first, remembered year and compact year selection |
+| M7.15 | Vision Board styling | Card colors, free text, five font choices, text color, rotation and export |
+| M7.16 | Goal browsing | Status groups, recommended ordering and compact views |
+| M7.17 | Challenge browsing | Primary check-in, calendar and secondary actions |
+| M7.18 | Tracker details | Shared detail panel, history and independent display preferences |
+| M7.19 | Demo refresh | Relative dates, adjacent years, restore or clear while preserving preferences |
+| M7.20 | Regression review | Check mobile, keyboard, backup compatibility and production build |
 | M8 | Cloud | Approved hosting, email recovery, RLS, quotas and account isolation |
-| M9 | Landing and polish | Accessibility, responsiveness and performance review |
+| M9 | Landing and polish | Review accessibility, responsiveness and performance. Revisit the logo after feature development and obtain approval before replacing the provisional mark |
 | M10 | Release readiness | CI, security checks, licensing and approved deployment |
 
-M1 through M7.12 are complete. M8 (Cloud) awaits approval. PWA and additional layouts follow the first release.
+M1 through M7.20 are complete with provisional branding. The owner deferred final logo selection to M9 (Landing and polish). M8 (Cloud) awaits approval. PWA and additional layouts follow the first release.
 
 ## Ideas for later review
 

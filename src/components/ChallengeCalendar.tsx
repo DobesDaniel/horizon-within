@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { dayResult, individualLogs, type Challenge } from '../domain/challenges'
 import type { Scope } from '../domain/goals'
@@ -17,7 +17,6 @@ const marks = {completed:'✓',missed:'×',noEntry:'–',futureDay:'○',recorde
 
 export function ChallengeCalendar({weekStart,item,today,scope,busy,edit}: Props) {
   const {t,i18n} = useTranslation()
-  const [open,setOpen] = useState(false)
   const [view,setView] = useState('')
   const [selected,setSelected] = useState('')
   const multiple = individualLogs(item)
@@ -37,11 +36,7 @@ export function ChallengeCalendar({weekStart,item,today,scope,busy,edit}: Props)
     setView(date.toISOString().slice(0,7))
     setSelected('')
   }
-  return <div>
-    <button className="period" aria-expanded={open} onClick={() => setOpen(!open)}>
-      <CalendarDays size={18}/>{t('calendar')}
-    </button>
-    {open && <section className="calendar" aria-label={t('calendar')}>
+  return <section className="calendar" aria-label={t('calendar')}>
       <div className="flex items-center justify-between">
         <button className="period" aria-label={t('prevMonth')} disabled={month === first} onClick={() => move(-1)}><ChevronLeft/></button>
         <strong aria-live="polite">{monthTitle}</strong>
@@ -81,6 +76,5 @@ export function ChallengeCalendar({weekStart,item,today,scope,busy,edit}: Props)
           </button>)}
         </div>
       </>}
-    </section>}
-  </div>
+    </section>
 }

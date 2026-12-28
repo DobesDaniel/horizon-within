@@ -25,3 +25,7 @@ Use surface and background tokens for hierarchy, ink for titles, muted for suppo
 Choose Teal, Blue, Violet, Green, Amber or Rose. Each preset defines a light and dark foreground. The selected background mixes 9% of the foreground into the surface. Browser tests measure a minimum contrast ratio of 4.5:1 for active navigation text in both schemes.
 
 Use the full sidebar above 980 CSS pixels, a compact rail with short labels from 761 through 980 and bottom navigation below that. Cards stack at 980 pixels. Keep controls keyboard accessible with visible focus. Use ChoiceGroup for labeled, mutually exclusive settings. Verify Czech labels, zoom and physical touch targets before release.
+
+## M7.13–M7.20
+
+The provisional mark uses deep teal #0F766E, sunrise gold #F2B84B and mist #E5F3EF. Keep branding independent of module accents. Assets in public/brand are provisional until the M9 design review. Board text uses Segoe UI, Georgia, Verdana, Trebuchet MS or Courier New.

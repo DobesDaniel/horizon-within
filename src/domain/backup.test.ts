@@ -25,11 +25,22 @@ function sample(){
 
 test('round trip preserves Unicode, multiple periods, references and complete preferences',async()=>{
   const data=sample()
+  Object.assign(data.boards[0].items[0],{kind:'freeText',font:'Georgia',ink:'#144477',size:36,bold:true,align:'center'})
+  data.preferences.goalView='table'
   data.preferences.hidden=['recentActivity']
   data.preferences.weekStart=0
   data.preferences.language='cs'
   expect(await decodeBackup(await encodeBackup(data))).toEqual(data)
 })
+test('legacy tracker settings are optional and invalid view names are rejected',()=>{
+  const data=sample()
+  Reflect.deleteProperty(data.preferences,'goalView')
+  Reflect.deleteProperty(data.preferences,'challengeView')
+  expect(()=>validateData(data)).not.toThrow()
+  Object.assign(data.preferences,{goalView:'unknown'})
+  expect(()=>validateData(data)).toThrow()
+})
+
 test('all rule types survive a backup without recalculating schedules',async()=>{
   const data=sample()
   const schedule={start:'2024-01-01',end:'2024-01-07',weekStart:0 as const,successPercent:75}

@@ -36,12 +36,23 @@ export async function render(cards:Card[],store:BoardStore,width:number,height:n
     ctx.translate(b.x+b.width/2,b.y+b.height/2);ctx.rotate(b.angle*Math.PI/180)
     ctx.translate(-b.width/2,-b.height/2)
     ctx.beginPath();ctx.roundRect(0,0,b.width,b.height,16)
-    ctx.fillStyle=item.kind==='quote'?'#dcefe9':'#ffffff';ctx.fill()
-    ctx.strokeStyle='#c9d8d6';ctx.stroke();ctx.clip()
+    if(item.kind!=='freeText'){
+      ctx.fillStyle=item.paper||(item.kind==='quote'?'#dcefe9':'#ffffff');ctx.fill()
+      ctx.strokeStyle='#c9d8d6';ctx.stroke()
+    }
+    ctx.clip()
     if(item.kind==='note'){ctx.fillStyle='#136e67';ctx.fillRect(0,0,b.width,6)}
     const lines:{text:string,font:string,color:string,height:number}[]=[]
     function add(value:string|undefined,font:string,color:string,lineHeight:number){
       if(!value)return
+      color=item.ink||color
+      if(item.font&&item.size){
+        const small=lineHeight<=20
+        const size=small?Math.round(item.size*.83):item.size
+        const bold=item.bold||font.startsWith('bold')
+        font=(item.italic?'italic ':'')+(bold?'bold ':'')+size+'px "'+item.font+'"'
+        lineHeight=size*1.35
+      }
       ctx.font=font
       for(const paragraph of value.split('\n')){
         let line=''
@@ -64,7 +75,9 @@ export async function render(cards:Card[],store:BoardStore,width:number,height:n
       add(goal.title+(results?' · '+t(p.status)+' · '+amount:''),'bold 16px Segoe UI',accent,22)
     }
     const quote=item.kind==='quote'
-    add(quote?'“'+item.body+'”':item.body,quote?'italic 22px Georgia':'16px Segoe UI',ink,quote?28:22)
+    const size=item.size??(quote?22:16)
+    const font=((item.italic??quote)?'italic ':'')+(item.bold?'bold ':'')+size+'px "'+(item.font||(quote?'Georgia':'Segoe UI'))+'"'
+    add(quote?'“'+item.body+'”':item.body,font,ink,size*1.35)
     add(item.description,'14px Segoe UI','#475569',20)
     const total=lines.reduce((n,l)=>n+l.height,0)
     let top=Math.max(12,(b.height-total)/2)
@@ -81,10 +94,10 @@ export async function render(cards:Card[],store:BoardStore,width:number,height:n
       bitmap.close()
       top=ih+24
     }
-    ctx.textBaseline='top';ctx.textAlign=quote?'center':'left'
+    ctx.textBaseline='top';ctx.textAlign=item.align??(quote?'center':'left')
     for(const line of lines){
       ctx.font=line.font;ctx.fillStyle=line.color
-      ctx.fillText(line.text,quote?b.width/2:16,top,b.width-32)
+      ctx.fillText(line.text,ctx.textAlign==='center'?b.width/2:ctx.textAlign==='right'?b.width-16:16,top,b.width-32)
       top+=line.height
     }
     ctx.restore()

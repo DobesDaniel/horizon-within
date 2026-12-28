@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { HashRouter, Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router'
 import {Palette} from "./components/Palette"
 import {Feedback,ask,notify} from "./components/Feedback"
-import { CalendarDays,Flag, Images, LayoutGrid, Monitor, Moon, Settings, Sunrise, Sun, Target } from 'lucide-react'
+import { CalendarDays,Flag, Images, LayoutGrid, Monitor, Moon, Settings, Sun, Target } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {localDay} from './domain/goals'
 import { branding } from './config/branding'
@@ -15,6 +15,7 @@ import { Categories } from './components/Categories'
 import { PeriodPicker } from './components/PeriodPicker'
 import './style.css'
 import './refinement.css'
+import './studio.css'
 
 const Goals = lazy(async () => ({default:(await import('./components/Goals')).Goals}))
 const VisionBoard = lazy(() => import('./components/VisionBoard'))
@@ -64,7 +65,7 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
     <Feedback/>
     <button className="skip" onClick={() => document.getElementById('content')?.focus()}>{t('skip')}</button>
     <aside>
-      <Link to="/dashboard" className="brand" aria-label={branding.name}><Sunrise size={30}/><span>{branding.name}</span></Link>
+      <Link to="/dashboard" className="brand" aria-label={branding.name}><img width={34} height={34} src={branding.symbol} alt=""/><span>{branding.name}</span></Link>
       <nav aria-label={t('navigation')}>
         {pages.map(({id, short, icon: Icon}) =>
           <NavLink aria-label={t(id)} key={id} to={'/' + id}>
@@ -82,8 +83,8 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
       <Routes>
         <Route path="/calendar" element={<section className="panel empty"><span className="tile"><CalendarDays/></span><h2>{t('soon')}</h2></section>}/>
         <Route path="/dashboard" element={<Suspense fallback={<p role="status">…</p>}><Dashboard today={today} {...workspace} scope={scope} key={mode+scope}/></Suspense>}/>
-        <Route path="/goals" element={<Suspense fallback={<p role="status">…</p>}><Goals selectScope={period=>update({period})} weekStart={preferences.weekStart} boards={boards} key={mode + scope} scope={scope} store={goals} categories={categories} challenges={challenges}/></Suspense>}/>
-        <Route path="/challenges" element={<Suspense fallback={<p role="status">…</p>}><Challenges weekStart={preferences.weekStart} key={mode + scope} scope={scope} store={challenges} categories={categories} goals={goals}/></Suspense>}/>
+        <Route path="/goals" element={<Suspense fallback={<p role="status">…</p>}><Goals view={preferences.goalView} changeView={goalView=>update({goalView})} selectScope={period=>update({period})} weekStart={preferences.weekStart} boards={boards} key={mode + scope} scope={scope} store={goals} categories={categories} challenges={challenges}/></Suspense>}/>
+        <Route path="/challenges" element={<Suspense fallback={<p role="status">…</p>}><Challenges view={preferences.challengeView} changeView={challengeView=>update({challengeView})} weekStart={preferences.weekStart} key={mode + scope} scope={scope} store={challenges} categories={categories} goals={goals}/></Suspense>}/>
         <Route path="/vision-board" element={<Suspense fallback={<p role="status">…</p>}>
           <VisionBoard key={mode + scope} scope={scope} store={boards} categories={categories} goals={goals}/>
         </Suspense>}/>
@@ -98,7 +99,7 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
               {mode === 'demo' && <button disabled={busy} onClick={async() => {
                 if (await ask(t('confirmReset'),'resetDemo')) {resetDemo();notify()}
               }}>{t('resetDemo')}</button>}
-              {mode==='demo'&&<button disabled={busy} onClick={async()=>{if(await ask(t('confirmReset'),'emptyDemo'))resetDemo(true)}}>{t('emptyDemo')}</button>}
+              {mode==='demo'&&<button disabled={busy} onClick={async()=>{if(await ask(t('confirmEmpty'),'emptyDemo'))resetDemo(true)}}>{t('emptyDemo')}</button>}
             </div>
           </div>
           <h2 className="settings-title">{t('generalSettings')}</h2>
