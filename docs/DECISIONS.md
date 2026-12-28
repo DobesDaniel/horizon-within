@@ -1,25 +1,25 @@
 # Decisions
 
-## M3d
+## M3.4 — Goal History and Refinement
 
 - Keep filters temporary and scoped to the current view. Search titles without case or accent sensitivity. Use localized title ordering by default and for ties. Deadline sorting uses the weekly end date for Consistency, earliest first and undated last. Priority sorting places high first and unassigned last.
 - Allow one optional long-term reference per annual goal. Display related statuses without automatic progress propagation.
 - Show up to eight weeks per page, newest first. Show empty closed weeks as missed and keep open weeks separate from final results.
 
-## M3c
+## M3.3 — Milestone and Consistency
 
 - Require at least one equally weighted step. Retain the step ID on rename. Require explicit removal of its completion before deleting a completed step.
 - Each dated activity counts once, including multiple activities on the same day. Default to Monday, three weekly activities and 100% of weeks. Store week start per goal.
 - Include both dates. For partial weeks require ceil(frequency × eligible days / 7). Count empty closed weeks as unsuccessful. Exclude open weeks. Compare exact fractions to the selected percentage.
 - Fixed schedules finish after the last day. Open schedules have no automatic completion. Corrections and rule changes recalculate all weeks. Reject dates that would orphan existing activities. Pausing stops new logging but does not shift calendar boundaries.
 
-## M3b
+## M3.2 — Numeric and Threshold
 
 - Numeric uses inclusive maximum or minimum performance. Threshold also supports strict comparisons. A qualifying historical reading keeps the goal achieved unless edits invalidate it. Baseline is reference only.
 - Latest means greatest calendar date, with insertion order breaking same-day ties. Distance is the absolute difference from the latest reading to the boundary.
 - Accept decimal comma or point and up to six fractional digits within ±1 billion. This keeps scaled differences inside the safe integer range. Lock the unit while history exists to avoid reinterpreting measurements.
 
-## M3a
+## M3.1 — Completion and Count
 
 - Keep goal type and period fixed to preserve history semantics. Accept backdated entries through the browser's current local day. Period groups goals without restricting entry dates.
 - Completion has at most one unit entry. Count sums positive integer increments and preserves excess above target. Correct mistakes by editing or deleting entries.

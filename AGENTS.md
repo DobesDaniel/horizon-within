@@ -8,3 +8,4 @@
 - Keep shared business rules independent of React, layouts and persistence. Add dependencies only when needed and review licenses.
 - Keep credentials, personal records and private assets out of source, logs, fixtures and builds. Use synthetic demo data.
 - Run the checks in README.md, update relevant docs and roadmap, report changed files, results and unresolved issues, then wait for the next instruction.
+- Use decimal milestone IDs consistently in documentation, tests, reports and suggested commit messages. Use M3 for a phase, M3.1 for a milestone and M3.1.1 for a follow-up. Keep release versions separate. Use former IDs only in the roadmap cross-reference.

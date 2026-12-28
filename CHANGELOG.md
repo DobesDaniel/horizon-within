@@ -2,21 +2,37 @@
 
 ## Unreleased
 
+### M3.4
+
 - Added goal search, combined filters, sorting, weekly history, annual-to-long-term links and mobile form refinements.
+
+### M3.3
 
 - Added Milestone checklists and Consistency goals with weekly activity tracking, proportional partial weeks and historical recalculation.
 
+### M3.2
+
 - Added Numeric and Threshold goals with localized decimal input, dated measurements, comparison rules and recalculation after history changes.
 
-- M3a introduces Completion and Count goals, dated progress history, period-specific lists, stale edit protection and safe category removal in Demo and Local.
+### M3.1
 
-- M2.2 adds global annual and long-term selection, shared category management and an IndexedDB upgrade preserving prior preferences.
+- Added Completion and Count goals, dated progress history, period-specific lists, stale edit protection and safe category removal in Demo and Local.
 
-- M2.1 adds independent Demo and Local preferences, explicit switching, confirmed Demo reset and IndexedDB persistence for language, theme and accent.
+### M2.2
 
-- Added six accent presets, keyboard-operated choice groups and a compact tablet sidebar in M1.2.
+- Added global annual and long-term selection, shared category management and an IndexedDB upgrade preserving prior preferences.
+
+### M2.1
+
+- Added independent Demo and Local preferences, explicit switching, confirmed Demo reset and IndexedDB persistence for language, theme and accent.
+
+### M1.2
+
+- Added six accent presets, keyboard-operated choice groups and a compact tablet sidebar.
 - Improved mobile navigation, responsive artwork and active link contrast tests.
 
-- Added the M1.1 responsive application shell, five routes, dashboard shortcuts and preview states.
+### M1.1
+
+- Added the responsive application shell, five routes, dashboard shortcuts and preview states.
 - Added English and Czech navigation, three appearance modes and a central brand configuration.
 - Added local quality checks and browser tests for the production subpath.

@@ -1,18 +1,18 @@
 # Browser storage
 
-## M3d
+## M3.4 — Goal History and Refinement
 
 The optional longTermId field references one long-term goal in the same store. Only annual records may hold it. Schema 3 is unchanged. The Local adapter checks the target inside the write transaction. Deleting a long-term goal clears matching references and advances affected annual revisions atomically. Reverse links are queried from goals without a duplicate relationship table.
 
-## M3c
+## M3.3 — Milestone and Consistency
 
 Schema 3 remains unchanged. Milestone goals embed ordered steps with stable UUIDs and titles. Each completed step has one entry linked by stepId. Target is the number of steps. Consistency goals store weekly frequency in target and an embedded schedule with start, optional end (empty string when open), weekStart (0 Sunday or 1 Monday) and successPercent. Each activity entry has amount 1. Aggregates are calculated on read.
 
-## M3b
+## M3.2 — Numeric and Threshold
 
 Schema 3 remains compatible. Numeric and Threshold goals add comparison, optional baseline and unit to existing goal records. Each entry amount represents a single measurement. No new indexes or data migration are required. Completion and Count records retain their existing fields.
 
-## M3a
+## M3.1 — Completion and Count
 
 Dexie schema 3 adds goals keyed by UUID with indexes on scope and category. Scope is a fixed year or longTerm. The current-year preference resolves before querying. Each goal embeds entries with independent UUIDs, calendar dates, amounts and notes. Progress is derived on read. No existing records need conversion.
 
@@ -24,7 +24,7 @@ Dexie schema 2 adds the categories store keyed by id. Fresh databases and upgrad
 
 Period is current (resolve the browser calendar year at render), longTerm or a fixed integer year from 1 through 9999. No rows are needed for empty years. Categories are scoped to a mode across all periods. A null name resolves the original seed ID through translation resources. Custom names are literal. The icon can change independently of the ID. New categories use random UUIDs.
 
-Confirmed deletion removes the category from the entire active workspace. See M3a for linked goals. The following notes describe the original schema.
+Confirmed deletion removes the category from the entire active workspace. See M3.1 for linked goals. The following notes describe the original schema.
 
 ## M2.1
 
