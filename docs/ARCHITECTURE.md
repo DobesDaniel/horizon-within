@@ -1,12 +1,18 @@
 # Architecture
 
+## Dashboard (M6.1–M6.4)
+
+Dashboard reads goals, challenges and the selected board in parallel on mount and window focus. A failed read offers a retry. The shell checks local date changes on focus and every 30 seconds. Pure dashboard selectors reuse goal and challenge progress rules. Widgets have stable IDs independent of layout. The board preview uses the existing image resolver.
+
+Quick actions pass a transient action and optional record ID via router state. The destination loads its own records, checks eligibility, opens the existing editor or focuses a milestone checklist and consumes the action via history replacement. No form values or images are embedded in URLs.
+
 ## Vision Board (M5.1–M5.5)
 
 BoardStore reads a period snapshot, saves a revision with an optional upload and resolves image IDs. VisionItem holds content. Freeform order lists IDs from back to front and boxes map IDs to geometry. New layouts can reuse items without changing these maps. The canvas previews gestures locally and submits one change on release. Goal summaries reuse domain progress on board load. PictureView releases object URLs when the source changes or unmounts.
 
 ## Shell
 
-The Vite entry point loads the React shell, i18next resources and Tailwind styles. HashRouter serves five screens under the repository base path. The root and unknown paths lead to the dashboard.
+The Vite entry point loads the React shell, i18next resources and Tailwind styles. HashRouter serves five screens under the repository base path. The root opens the preferred startup screen. Unknown paths fall back to Dashboard.
 
 The workspace hook coordinates mode changes and preference updates through PreferenceStore. Demo uses memory and Local uses Dexie. The domain validates preferences independently of React. On startup the selected workspace supplies language, theme and accent before rendering. ChoiceGroup renders controlled native radio groups. See [browser storage](DATABASE.md).
 

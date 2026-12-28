@@ -1,5 +1,9 @@
 # Browser storage
 
+## M6.4
+
+The existing preferences row now includes startup, order and hidden. No new indexes or database version are required. On read, missing or unsupported startup values fall back to Dashboard. Widget IDs are deduplicated and unknown IDs discarded. Missing widgets append in default order. Demo returns independent arrays. Local writes use the existing transactional preference merge and restore the previous UI on failure. Dashboard counts and activity are derived and never persisted.
+
 ## M5.1–M5.5
 
 Dexie version 5 adds boards keyed by numeric year or longTerm and images keyed by random IDs. Existing records remain valid without covers. A missing board starts at revision zero. Items and optional goal covers own image metadata. The images store contains blobs only. Every replacement uses a new ID.

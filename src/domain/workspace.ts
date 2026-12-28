@@ -7,7 +7,14 @@ export function validYear(year: number) {
   return Number.isInteger(year) && year >= 1 && year <= 9999
 }
 
+export const startPages = ['dashboard','vision-board','goals','challenges','settings'] as const
+export const widgets = ['overview','quickActions','todayList','priorityGoals','activeList','upcomingList',
+  'boardPreview','recentActivity','deadlines','yearProgress','lifeGoals'] as const
+export type Widget = typeof widgets[number]
 export type Preferences = {
+  startup: typeof startPages[number]
+  order: Widget[]
+  hidden: Widget[]
   period: Period
   accent: typeof accents[number]
   theme: typeof themes[number]
@@ -16,7 +23,7 @@ export type Preferences = {
 export type Workspace = { mode: Mode, preferences: Preferences }
 
 export function defaults(): Preferences {
-  return { accent: 'teal', theme: 'system', language: 'en', period: 'current' }
+  return { startup:'dashboard', order:[...widgets], hidden:[], accent: 'teal', theme: 'system', language: 'en', period: 'current' }
 }
 
 export function readPreferences(value: unknown): Preferences {
@@ -28,5 +35,9 @@ export function readPreferences(value: unknown): Preferences {
   if (!accents.includes(accent) || !themes.includes(theme) || !languages.includes(language)) {
     throw new Error('Unsupported preference')
   }
-  return { accent, theme, language, period }
+  const {startup,order,hidden} = value as Preferences
+  const known = (list:unknown):Widget[] => Array.isArray(list)
+    ? [...new Set(list.filter(id => widgets.includes(id)))] : []
+  return { accent, theme, language, period, startup:startPages.includes(startup)?startup:'dashboard',
+    order:[...new Set([...known(order),...widgets])], hidden:known(hidden) }
 }

@@ -11,10 +11,10 @@ import { defaults, readPreferences, type Preferences } from '../domain/workspace
 export function createDemoStore(): PreferenceStore {
   let state = defaults()
   return {
-    async load() { return { ...state } },
+    async load() { return readPreferences(state) },
     async update(changes) {
       state = readPreferences({ ...state, ...changes })
-      return { ...state }
+      return readPreferences(state)
     },
   }
 }

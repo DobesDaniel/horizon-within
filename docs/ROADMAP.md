@@ -21,13 +21,16 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M5.3 | Freeform editor | Move, resize, rotate and layer cards |
 | M5.4 | Content and goals | Filter categories, derive progress and preserve detached cards |
 | M5.5 | Responsive editing | Verify keyboard, touch, pinch zoom and recovery |
-| M6 | Dashboard | Eleven configurable widgets and shared actions |
+| M6.1 | Dashboard data | Derive scoped results, activity, deadlines and calendar progress |
+| M6.2 | Dashboard widgets | Eleven widgets with annual and long-term views |
+| M6.3 | Quick actions | Reuse existing editors and checklist controls |
+| M6.4 | Personalization and review | Persist order, visibility and startup page, verify responsive layouts and recovery |
 | M7 | Settings and backup | Validated round trip including images |
 | M8 | Cloud | Approved hosting, email recovery, RLS, quotas and account isolation |
 | M9 | Landing and polish | Accessibility, responsiveness and performance review |
 | M10 | Release readiness | CI, security checks, licensing and approved deployment |
 
-M1 through M5.5 are complete. M6 (Dashboard) awaits approval. PWA and additional layouts follow the first release.
+M1 through M6.4 are complete. M7 (Settings and backup) awaits approval. PWA and additional layouts follow the first release.
 
 ## Historical cross-reference
 

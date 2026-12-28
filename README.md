@@ -4,9 +4,17 @@
 
 A free, source-available personal development workspace by Daniel Dobeš.
 
-## Foundation preview
+## Workspace preview
 
 Explore five screens and switch between English and Czech. In Settings, choose System, Light or Dark and one of six accent colors. Use Tab to move between groups and arrow keys to select an option.
+
+## Dashboard
+
+Open Customize dashboard on the Dashboard or in Settings. Check the widgets you want, move them with the arrows or restore the default layout. The same order applies across periods. Local remembers changes in this browser. Demo resets on refresh. Choose Startup page in Settings to change where the app opens from its root address. Bookmarked screens still open directly.
+
+Year overview shows completed goals, successful scheduled challenges and board card count. Year progress counts calendar days through today. Long-term replaces the annual overview and omits the year bar. Priority goals lists open high-priority goals. Upcoming deadlines includes overdue goals and challenge end dates. Recent activity shows the five latest dated progress entries and challenge logs. Vision board preview shows up to four top-layer cards.
+
+Use Quick actions to add a goal, challenge, idea or vision item. Expand Log progress to select a goal. Milestones open their checklist. Today’s check-in opens the original challenge form, including an existing daily entry when applicable. Return to Dashboard to see the updated results.
 
 ## Vision Board
 

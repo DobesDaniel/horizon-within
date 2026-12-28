@@ -1,5 +1,13 @@
 # Decisions
 
+## M6.1–M6.4
+
+- Use one widget order and visibility set per mode. Long-term suppresses year progress without changing preferences. Explicit hash routes take precedence over startup.
+- Count scheduled challenges overlapping the selected year and exclude backlog ideas. Long-term covers all scheduled challenges and long-term goals. Today’s actions require an active challenge and the current year or Long-term.
+- Show the five newest activity records by entry date. Annual activity filters dates to the selected year. Include overdue open goals alongside upcoming deadlines. Show active and upcoming challenge end dates.
+- Use the top four board layers for the preview. Keep editing and progress entry in the source screens.
+- Year progress includes the current local day. Past and future years show full and zero progress respectively.
+
 ## M5.1–M5.5
 
 - Use HTML buttons, CSS transforms and Pointer Events. Native controls support keyboard access without a canvas dependency. Rotation is stored in degrees. Camera and filters are transient.

@@ -8,6 +8,7 @@ import {categoryName,type Category} from '../domain/categories'
 import {localDay,progress,type Goal,type Scope} from '../domain/goals'
 import {availableBox,kinds,place,reorder,withoutItem,type VisionItem,type Board,type Box} from '../domain/vision'
 import {PictureView,encodeImage,formats} from './PictureView'
+import {useQuickAction} from '../application/useQuickAction'
 import {BoardCanvas,useCanvas} from './BoardCanvas'
 import './vision.css'
 
@@ -52,6 +53,13 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
   },[store,goals,categories,scope,reload])
   useEffect(()=>{if(editor)dialog.current?.showModal()},[editor])
 
+  function create(kind:VisionItem['kind']) {
+    setEditor({kind,id:crypto.randomUUID(),title:'',body:'',description:'',alt:'',category:filter,goalId:''})
+  }
+  useQuickAction(!!board,action=>{
+    const kind=kinds.find(k=>k===action)
+    if (kind) create(kind)
+  })
   async function commit(next:Board,file?:File,id?:string) {
     if (busy) return
     setBusy(true)
@@ -116,7 +124,7 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
     <fieldset disabled={busy || !board} className="vision-tools">
       {kinds.map(kind=>{
         const Icon=icons[kind]
-        return <button key={kind} className="period" onClick={()=>setEditor({kind,id:crypto.randomUUID(),title:'',body:'',description:'',alt:'',category:filter,goalId:''})}><Icon/>{t(kind)}</button>
+        return <button key={kind} className="period" onClick={()=>create(kind)}><Icon/>{t(kind)}</button>
       })}
       <select className="period" aria-label={t('category')} value={filter} onChange={e=>{
         const value=e.target.value

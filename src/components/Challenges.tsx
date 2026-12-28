@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import {useQuickAction} from '../application/useQuickAction'
 import { Flag, Plus, Trash2 } from 'lucide-react'
 import type { CategoryStore } from '../application/PreferenceStore'
 import type { ChallengeStore } from '../application/ChallengeStore'
@@ -67,6 +68,14 @@ export function Challenges({store,categories,scope,goals}: Props) {
   },[store,categories,retry,goals])
   useEffect(() => { if (editor) dialog.current?.showModal() },[editor?.item.id])
 
+  useQuickAction(!loading,(action,id)=>{
+    if (action==='newChallenge') setEditor({item:blank(start)})
+    if (action==='newIdea') setEditor({item:blank()})
+    const item=rows.find(c=>c.id===id)
+    if (action==='checkIn' && item && inScope(item,scope) && challengeProgress(item,today).status==='active') {
+      setEditor({item,date:today})
+    }
+  })
   async function commit(item:Challenge, remove = false) {
     if (busy) return
     if (!remove && !validChallenge(item,localDay())) {

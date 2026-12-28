@@ -1,8 +1,9 @@
-import { StrictMode, lazy, Suspense, useEffect } from 'react'
+import { StrictMode, lazy, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router'
-import { ArrowUpRight, Flag, Images, LayoutGrid, Monitor, Moon, Settings, Sunrise, Sun, Target } from 'lucide-react'
+import { Flag, Images, LayoutGrid, Monitor, Moon, Settings, Sunrise, Sun, Target } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import {localDay} from './domain/goals'
 import { branding } from './config/branding'
 import { ChoiceGroup } from './components/ChoiceGroup'
 import i18n from './i18n'
@@ -28,28 +29,21 @@ const pages = [
 ]
 const themeIcons = { system: Monitor, light: Sun, dark: Moon }
 
-function Dashboard() {
-  const { t } = useTranslation()
-  return <>
-    <section className="hero">
-      <p>{t('intro')}</p>
-      <h2>{branding.tagline}</h2>
-    </section>
-    <h2 className="section-title">{t('explore')}</h2>
-    <div className="cards">
-      {modules.map(({ id, icon: Icon, hint }) =>
-        <Link key={id} to={'/' + id} className="panel card">
-          <div className="flex items-center justify-between"><span className="tile"><Icon /></span><ArrowUpRight size={19}/></div>
-          <h3>{t(id)}</h3><p>{t(hint)}</p>
-        </Link>)}
-    </div>
-  </>
-}
+const DashboardOptions=lazy(async()=>({default:(await import('./components/Dashboard')).Options}))
+const Dashboard=lazy(()=>import('./components/Dashboard'))
 
 function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspace>> }) {
   const { t } = useTranslation()
-  const { mode, preferences, update, switchMode, error, busy, resetDemo, boards, categories, goals, challenges } = useWorkspace(initial)
-  const scope = preferences.period === 'current' ? new Date().getFullYear() : preferences.period
+  const workspace=useWorkspace(initial)
+  const { mode, preferences, update, switchMode, error, busy, resetDemo, boards, categories, goals, challenges } = workspace
+  const [today,setToday]=useState(()=>localDay())
+  useEffect(()=>{
+    const refresh=()=>setToday(localDay())
+    const timer=setInterval(refresh,30000)
+    window.addEventListener('focus',refresh)
+    return ()=>{clearInterval(timer);window.removeEventListener('focus',refresh)}
+  },[])
+  const scope = preferences.period === 'current' ? Number(today.slice(0,4)) : preferences.period
   const { theme, accent, language } = preferences
   const { pathname } = useLocation()
   const page = pages.find(p => '/' + p.id === pathname.toLowerCase().replace(/\/+$/, ''))
@@ -80,7 +74,7 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
       </header>
       {error && <p role="alert" className="panel mb-4">{t(error)}</p>}
       <Routes>
-        <Route path="/dashboard" element={<Dashboard/>}/>
+        <Route path="/dashboard" element={<Suspense fallback={<p role="status">…</p>}><Dashboard today={today} {...workspace} scope={scope} key={mode+scope}/></Suspense>}/>
         <Route path="/goals" element={<Suspense fallback={<p role="status">…</p>}><Goals boards={boards} key={mode + scope} scope={scope} store={goals} categories={categories} challenges={challenges}/></Suspense>}/>
         <Route path="/challenges" element={<Challenges key={mode + scope} scope={scope} store={challenges} categories={categories} goals={goals}/>}/>
         <Route path="/vision-board" element={<Suspense fallback={<p role="status">…</p>}>
@@ -113,8 +107,17 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
             options={accents.map(id => ({
               id, label: t(id), icon: <span className="swatch" data-accent={id}/>,
             }))}/>
+          <details className="startup">
+            <summary>{t('startup')} · {t(preferences.startup)}</summary>
+            <fieldset disabled={busy}><legend>{t('startup')}</legend>
+              {pages.map(({id})=><label key={id}><input type="radio" name="startup" value={id}
+                checked={preferences.startup===id} onChange={()=>void update({startup:id as typeof preferences.startup})}/>{t(id)}</label>)}
+            </fieldset>
+          </details>
+          <div className="dash"><Suspense fallback={null}><DashboardOptions {...workspace}/></Suspense></div>
           <Categories key={mode} store={categories}/>
         </section>}/>
+        <Route path="/" element={<Navigate to={'/'+preferences.startup} replace/>}/>
         <Route path="*" element={<Navigate to="/dashboard" replace/>}/>
       </Routes>
     </main>

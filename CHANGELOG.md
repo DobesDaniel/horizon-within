@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### M6.1–M6.4
+
+- Replaced the introductory dashboard with eleven configurable widgets for annual and long-term workspaces.
+- Added quick actions that open the existing goal, challenge and board editors.
+- Added persistent ordering, visibility, layout reset and a configurable startup page.
+- Added English and Czech labels, responsive layouts, read recovery and regression tests.
+
 ### M5.5
 
 - Added touch pan and pinch, keyboard movement, precise fields, zoom and fit controls in English and Czech.

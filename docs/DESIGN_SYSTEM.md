@@ -1,5 +1,9 @@
 # Design system
 
+## Dashboard (M6.2–M6.4)
+
+Widgets follow the saved reading order in a two-column grid. At 680 px of available width or less, switch to one column. The overview reuses the horizon artwork and central tagline. Pair icons with headings and provide text alongside the year progress bar. Use native disclosures, labeled checkboxes and move buttons for keyboard and touch personalization. Keep customization reachable when all widgets are hidden.
+
 ## Vision Board (M5.3–M5.5)
 
 A dotted surface separates the canvas from the page. Notes use an accent edge, quotes use Georgia and goal summaries include text status. The selected card has an outline and resize grip. Use the card list for overlapping items and Edit for full text and numeric geometry. Touch gestures are confined to the canvas. Toolbars wrap on narrow screens.

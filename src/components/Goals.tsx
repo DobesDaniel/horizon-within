@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import {useQuickAction} from '../application/useQuickAction'
+import {canRecord} from '../domain/dashboard'
 import { StepFields, ScheduleFields } from './GoalRules'
 import { GoalBrowser, WeekResults } from './GoalBrowser'
 import { goalList, initialFilters } from '../domain/goalList'
@@ -44,6 +46,14 @@ export function Goals({boards,store, categories, scope, challenges}: Props) {
     return () => {active = false}
   }, [store, categories, scope, retry, challenges])
 
+  useQuickAction(!loading,(action,id)=>{
+    if (action==='addGoal') open({kind:'goal'})
+    const goal=rows.find(g=>g.id===id)
+    if (action==='record' && goal && canRecord(goal,today)) {
+      if (goal.steps) document.getElementById('goal-'+id)?.focus()
+      else open({kind:'entry',goal})
+    }
+  })
   function open(next: Editor) {
     setType(next.goal?.type ?? 'completion')
     setEditor(next)
@@ -131,11 +141,10 @@ export function Goals({boards,store, categories, scope, challenges}: Props) {
       const links = related.filter(other => scope === 'longTerm' ? other.longTermId === item.id : item.longTermId === other.id)
       const linked = linkedChallenges.filter(c => c.goalId === item.id)
       const schedule = item.schedule
-      const lastDay = schedule?.end && schedule.end < today ? schedule.end : today
       const value = (n?: number) => n === undefined ? '—' : [number.format(n), item.unit].filter(Boolean).join(' ')
       const category = labels.find(c => c.id === item.category)
       const Icon = measurement ? Target : item.type === 'count' ? Hash : CheckCircle2
-      return <article className="panel goal" key={item.id}>
+      return <article id={'goal-'+item.id} tabIndex={-1} className="panel goal" key={item.id}>
         {item.cover && <PictureView store={boards} picture={item.cover} alt={item.title}/>}
         <div className="flex items-center flex-wrap gap-2">
           <Icon size={18}/>{t(item.type)}
@@ -189,7 +198,7 @@ export function Goals({boards,store, categories, scope, challenges}: Props) {
           </label>
         })}
         <div className="flex flex-wrap gap-2">
-          {item.state === 'active' && !item.steps && (!schedule || schedule.start <= lastDay) && (item.type !== 'completion' || !total) &&
+          {canRecord(item,today) && !item.steps &&
             <button disabled={busy} className="period action" onClick={() => open({kind:'entry',goal:item})}>
               {t(weekly ? 'addActivity' : measurement ? 'logMeasurement' : item.type === 'count' ? 'logProgress' : 'finishGoal')}</button>}
           <button className="period" onClick={() => open({kind:'goal',goal:item})}><Pencil size={16}/>{t('edit')}</button>
