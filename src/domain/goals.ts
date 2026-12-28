@@ -7,6 +7,7 @@ export type Goal = {
   id: string
   revision: number
   scope: Scope
+  longTermId?: string
   title: string
   description: string
   motivation: string

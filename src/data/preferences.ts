@@ -32,19 +32,31 @@ function detach(goal: Goal) {
 function checkRevision(goal: Goal, existing?: Goal) {
   if ((existing?.revision ?? 0) !== goal.revision) throw new Error('Stale goal')
 }
-function nextGoal(goal: Goal, existing: Goal | undefined, categoryExists: boolean) {
+function unlink(goal: Goal) {
+  delete goal.longTermId
+  goal.revision++
+}
+function nextGoal(goal: Goal, existing: Goal | undefined, categoryExists: boolean, parent?: Goal) {
   checkRevision(goal, existing)
+  if (existing && existing.scope !== goal.scope) throw new Error('Scope cannot change')
+  if (goal.longTermId && (goal.scope === 'longTerm' || parent?.scope !== 'longTerm' || goal.id === parent.id)) {
+    throw new Error('Invalid long-term goal')
+  }
   if (!validGoal(goal, localDay()) || !categoryExists) throw new Error('Invalid goal')
   return { ...goal, revision: goal.revision + 1 }
 }
 export const localGoals: GoalStore = {
   list: scope => goals.where('scope').equals(scope).toArray(),
+  linkedAnnual: () => goals.filter(g => !!g.longTermId).toArray(),
   save: goal => db.transaction('rw', goals, categories, async () => {
     const linked = !goal.category || Boolean(await categories.get(goal.category))
-    await goals.put(nextGoal(goal, await goals.get(goal.id), linked))
+    const parent = goal.longTermId ? await goals.get(goal.longTermId) : undefined
+    await goals.put(nextGoal(goal, await goals.get(goal.id), linked, parent))
   }),
   remove: goal => db.transaction('rw', goals, async () => {
-    checkRevision(goal, await goals.get(goal.id))
+    const existing = await goals.get(goal.id)
+    checkRevision(goal, existing)
+    if (existing?.scope === 'longTerm') await goals.filter(g => g.longTermId === goal.id).modify(unlink)
     await goals.delete(goal.id)
   }),
 }
@@ -70,13 +82,16 @@ export function createDemoContent() {
     },
   }
   const goals: GoalStore = {
+    async linkedAnnual() { return structuredClone([...records.values()].filter(g => g.longTermId)) },
     async list(scope) { return structuredClone([...records.values()].filter(g => g.scope === scope)) },
     async save(goal) {
-      const next = nextGoal(goal, records.get(goal.id), !goal.category || items.has(goal.category))
+      const next = nextGoal(goal, records.get(goal.id), !goal.category || items.has(goal.category),
+        goal.longTermId ? records.get(goal.longTermId) : undefined)
       records.set(goal.id, structuredClone(next))
     },
     async remove(goal) {
       checkRevision(goal, records.get(goal.id))
+      for (const child of records.values()) if (child.longTermId === goal.id) unlink(child)
       records.delete(goal.id)
     },
   }

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StepFields, ScheduleFields } from './GoalRules'
+import { GoalBrowser, WeekResults } from './GoalBrowser'
+import { goalList, initialFilters } from '../domain/goalList'
 import { CheckCircle2, Hash, Pencil, Plus, Target, Trash2 } from 'lucide-react'
 import type { CategoryStore } from '../application/PreferenceStore'
 import type { GoalStore } from '../application/GoalStore'
@@ -13,6 +15,9 @@ type Editor = { kind: 'goal', goal?: Goal } | { kind: 'entry', goal: Goal, entry
 export function Goals({store, categories, scope}: Props) {
   const {t, i18n} = useTranslation()
   const [rows, setRows] = useState<Goal[]>([])
+  const [related, setRelated] = useState<Goal[]>([])
+  const [filters,setFilters] = useState(initialFilters)
+  const [retry,setRetry] = useState(0)
   const [labels, setLabels] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -26,11 +31,11 @@ export function Goals({store, categories, scope}: Props) {
   const format = (date: string) => new Date(date + 'T12:00:00').toLocaleDateString(i18n.language)
   useEffect(() => {
     let active = true
-    Promise.all([store.list(scope), categories.list()]).then(([goals, items]) => {
-      if (active) { setRows(goals); setLabels(items); setLoading(false) }
+    Promise.all([store.list(scope), categories.list(), scope === 'longTerm' ? store.linkedAnnual() : store.list('longTerm')]).then(([goals, items, links]) => {
+      if (active) { setRows(goals); setLabels(items); setRelated(links); setLoading(false) }
     }).catch(() => { if (active) setError('goalError') })
     return () => {active = false}
-  }, [store, categories, scope])
+  }, [store, categories, scope, retry])
 
   function open(next: Editor) {
     setType(next.goal?.type ?? 'completion')
@@ -50,6 +55,7 @@ export function Goals({store, categories, scope}: Props) {
     try {
       if (remove) await store.remove(goal)
       else await store.save(goal)
+      if (!goal.revision) setFilters(initialFilters)
       dialog.current?.close()
       setRows(await store.list(scope))
     } catch { setError('goalError') }
@@ -85,6 +91,7 @@ export function Goals({store, categories, scope}: Props) {
           baseline: field('baseline') ? decimal(field('baseline')) : undefined,
         }),
         category: field('category'),
+        longTermId: field('longTermId') || undefined,
         priority: field('priority') as Goal['priority'], deadline: field('deadline'),
         state: field('state') as Goal['state'], entries: old?.entries ?? [] })
     }
@@ -93,16 +100,24 @@ export function Goals({store, categories, scope}: Props) {
   const problem = error && <p role="alert">{t(error)}</p>
   const goal = editor?.goal
   const entry = editor?.kind === 'entry' ? editor.entry : undefined
+  const visible = goalList(rows,filters,today,i18n.language)
   return <section className="goals">
     <div className="flex items-center justify-between gap-2 flex-wrap">
       <strong>{t('completed')} · {rows.filter(g => progress(g,today).status === 'completed').length} / {rows.length}</strong>
       <button className="period action" disabled={loading || busy} onClick={() => open({kind:'goal'})}><Plus size={18}/>{t('addGoal')}</button>
     </div>
     {!editor && problem}
+    {!editor && error && <button className="period" onClick={() => {
+      setLoading(true); setError(''); setRetry(retry+1)
+    }}>{t('retryGoals')}</button>}
+    {loading && !error && <p role="status">{t('loadingGoals')}</p>}
+    {!!rows.length && <GoalBrowser filters={filters} change={setFilters} labels={labels} count={visible.length}/>}
+    {!!rows.length && !visible.length && <p className="panel">{t('noMatches')}</p>}
     {!loading && !rows.length && <div className="panel empty"><span className="tile"><Target/></span>
       <h2>{t('noGoals')}</h2><p>{t('goalHint')}</p></div>}
-    {rows.map(item => {
-      const {status, total, overdue, measurement, weekly} = progress(item,today)
+    {visible.map(({item,result}) => {
+      const {status, total, overdue, measurement, weekly} = result
+      const links = related.filter(other => scope === 'longTerm' ? other.longTermId === item.id : item.longTermId === other.id)
       const schedule = item.schedule
       const lastDay = schedule?.end && schedule.end < today ? schedule.end : today
       const value = (n?: number) => n === undefined ? '—' : [number.format(n), item.unit].filter(Boolean).join(' ')
@@ -115,6 +130,10 @@ export function Goals({store, categories, scope}: Props) {
           <span className="badge ml-auto">{t(status)}</span>
         </div>
         <h2>{item.title}</h2>
+        {links.length > 0 && <div className="related-goals">
+          <strong>{t(scope === 'longTerm' ? 'annualLinks' : 'longTermLink')}</strong>
+          {links.map(link => <p key={link.id}>{typeof link.scope === 'number' && link.scope+' · '}{link.title} · {t(progress(link,today).status)}</p>)}
+        </div>}
         {item.description && <p>{item.description}</p>}
         {item.motivation && <p><b>{t('motivation')} · </b>{item.motivation}</p>}
         <div className="flex flex-wrap gap-3 text-sm">
@@ -158,13 +177,15 @@ export function Goals({store, categories, scope}: Props) {
               {t(weekly ? 'addActivity' : measurement ? 'logMeasurement' : item.type === 'count' ? 'logProgress' : 'finishGoal')}</button>}
           <button className="period" onClick={() => open({kind:'goal',goal:item})}><Pencil size={16}/>{t('edit')}</button>
           <button className="period" disabled={busy} aria-label={t('remove')+' '+item.title} onClick={() => {
-            if (window.confirm(t('deleteGoal',{name:item.title}))) void commit(item,true)
+            if (window.confirm(t('deleteGoal',{name:item.title}) + (scope === 'longTerm' ? ' '+t('unlinkNotice') : ''))) void commit(item,true)
           }}><Trash2 size={17}/></button>
         </div>
         <details><summary>{t('history')} ({item.entries.length})</summary>
+          {weekly && <WeekResults weekly={weekly} format={format}/>}
+          {!item.entries.length && <p>{t('noEntries')}</p>}
           {[...item.entries].reverse().sort((a,b) => b.date.localeCompare(a.date)).map(e =>
             <div className="entry" key={e.id}>
-              <div>{format(e.date)} · {item.steps?.find(step => step.id === e.stepId)?.title ??
+              <div><time dateTime={e.date}>{format(e.date)}</time>{item.steps?.find(step => step.id === e.stepId)?.title ??
                 (weekly ? t('activity') : measurement ? value(e.amount) : item.type === 'count' ? '+' + e.amount : t('completed'))}<p>{e.note}</p></div>
               <button className="period" aria-label={t('editEntry')} onClick={() => open({kind:'entry',goal:item,entry:e})}><Pencil size={16}/></button>
               <button className="period" disabled={busy} aria-label={t('removeEntry')} onClick={() => {
@@ -198,6 +219,10 @@ export function Goals({store, categories, scope}: Props) {
             <p>{t('measureHelp')}</p>
           </>}
           {type === 'count' && <label>{t('targetAmount')}<input name="target" type="number" min="1" required defaultValue={goal?.target}/></label>}
+          {scope !== 'longTerm' && <label>{t('longTermLink')}<select name="longTermId" defaultValue={goal?.longTermId}>
+            <option value="">{t('none')}</option>
+            {related.map(link => <option key={link.id} value={link.id}>{link.title}</option>)}
+          </select>{!related.length && <small>{t('createParent')}</small>}</label>}
           <label>{t('category')}<select name="category" defaultValue={goal?.category}>
             <option value="">—</option>{labels.map(c => <option key={c.id} value={c.id}>{categoryName(c,t)}</option>)}
           </select></label>

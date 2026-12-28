@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { decimal, measurements, progress, validGoal, type Goal } from './goals'
 import { createDemoContent } from '../data/preferences'
+import { goalList, initialFilters } from './goalList'
 
 const today = '2028-03-01'
 const entry = { id:'1', date:'2024-02-29', amount:1, note:'' }
@@ -9,6 +10,29 @@ const goal: Goal = {
   description:'', motivation:'', priority:'', deadline:'2028-02-29',
   type:'count', target:3, entries:[entry],
 }
+
+test('combined search, filters and ordering respect accents and missing dates', () => {
+  const rows: Goal[] = [{...goal,title:'Čtení',priority:'high',deadline:''},{...goal,title:'Běh'}]
+  const list = (change: Partial<typeof initialFilters>) => goalList(rows,{...initialFilters,...change},today,'cs').map(row => row.item.title)
+  expect(list({search:'CTENI',priority:'high',category:'book',status:'inProgress',type:'count'})).toEqual(['Čtení'])
+  expect(list({search:'CTENI',status:'overdue'})).toEqual([])
+  expect(list({sort:'deadline'})).toEqual(['Běh','Čtení'])
+  expect(list({sort:'priority'})).toEqual(['Čtení','Běh'])
+  expect(list({type:'threshold'})).toEqual([])
+})
+
+test('only annual goals can link to existing long-term goals and deletion preserves history', async () => {
+  const {goals} = createDemoContent()
+  const child = {...goal,longTermId:'parent'}
+  await expect(goals.save(child)).rejects.toThrow()
+  await goals.save({...goal,id:'parent',scope:'longTerm'})
+  await expect(goals.save({...child,scope:'longTerm'})).rejects.toThrow()
+  await goals.save(child)
+  expect(await goals.linkedAnnual()).toHaveLength(1)
+  await goals.remove((await goals.list('longTerm'))[0])
+  expect(await goals.linkedAnnual()).toHaveLength(0)
+  expect(await goals.list(goal.scope)).toMatchObject([{entries:goal.entries,revision:2}])
+})
 
 test('numeric results use best performance, not sums or baseline', () => {
   const run: Goal = {...goal,type:'numeric',comparison:'>=',target:10,baseline:11,entries:[]}

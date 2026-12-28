@@ -16,6 +16,10 @@ Choose Milestone for a checklist. Check a step to record completion today. Edit 
 
 Choose Consistency for weekly activity tracking. Set a start, optional inclusive end, weekly frequency, week start and required percentage of successful weeks. Log one entry per activity. The current week is displayed separately. A fixed period is evaluated after its last day. Leave the end empty to keep tracking indefinitely.
 
+Search goal names with or without accents. Open Filters and sorting to combine category, type, priority and status or to order by title, deadline or priority. Reset filters restores the full list. The completion counter always covers the entire period. Expand Progress history on a Consistency goal to review weekly results in groups of eight.
+
+Create a Long-term goal first, then select it when creating or editing an annual goal. Each side shows the other goal's title and status. Progress stays independent. Deleting the long-term goal removes the links while keeping annual goals and their entries.
+
 Local goals remain in this browser profile. Demo goals disappear on reload or reset. There is no backup yet. Avoid relying on this preview as the only copy of important information.
 
 Open Settings or select the mode badge. The first visit starts in Demo. Switch to Local to save language, theme and accent in this browser profile. Each mode has independent settings. Returning to Demo in the same page session restores its temporary preferences. Reloading or confirming Reset Demo resets them. The last selected mode is remembered when browser storage is available.

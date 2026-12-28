@@ -37,6 +37,14 @@ export function weeklyProgress(schedule: Schedule, frequency: number, entries: E
   const current = now < start || ended ? undefined : {
     count: counts.get(week(now)) ?? 0, required: required(week(now)),
   }
-  return { closed, successful, current, ended,
+  const iso = (index: number) => new Date(index * 86400000).toISOString().slice(0,10)
+  function weekAt(index: number) {
+    const from = first + 7 * index
+    const count = counts.get(index) ?? 0
+    const target = required(index)
+    return { from: iso(Math.max(from,start)), to: iso(Math.min(from+6,end)), count, target,
+      result: index >= closed ? 'openWeek' : count >= target ? 'metWeek' : 'missedWeek' }
+  }
+  return { closed, successful, current, ended, weekAt,
     achieved: ended && successful * 100 >= closed * schedule.successPercent }
 }

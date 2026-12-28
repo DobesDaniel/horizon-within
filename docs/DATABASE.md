@@ -1,5 +1,9 @@
 # Browser storage
 
+## M3d
+
+The optional longTermId field references one long-term goal in the same store. Only annual records may hold it. Schema 3 is unchanged. The Local adapter checks the target inside the write transaction. Deleting a long-term goal clears matching references and advances affected annual revisions atomically. Reverse links are queried from goals without a duplicate relationship table.
+
 ## M3c
 
 Schema 3 remains unchanged. Milestone goals embed ordered steps with stable UUIDs and titles. Each completed step has one entry linked by stepId. Target is the number of steps. Consistency goals store weekly frequency in target and an embedded schedule with start, optional end (empty string when open), weekStart (0 Sunday or 1 Monday) and successPercent. Each activity entry has amount 1. Aggregates are calculated on read.

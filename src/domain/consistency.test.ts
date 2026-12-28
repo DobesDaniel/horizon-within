@@ -9,6 +9,9 @@ const goal: Goal = {id:'g',revision:0,scope:'longTerm',title:'Test',description:
   category:'',priority:'',deadline:'',state:'active',type:'consistency',schedule:rule,target:3,entries}
 
 test('partial weeks round up across years and the final day remains open', () => {
+  const weeks = weeklyProgress(rule,3,entries.slice(1),'2024-01-03')
+  expect(weeks.weekAt(0)).toEqual({from:'2023-12-30',to:'2023-12-31',count:0,target:1,result:'missedWeek'})
+  expect(weeks.weekAt(1)).toMatchObject({from:'2024-01-01',to:'2024-01-03',count:2,target:2,result:'openWeek'})
   expect(weeklyProgress(rule,3,entries,'2023-12-30').current).toEqual({count:0,required:1})
   expect(weeklyProgress(rule,3,entries,'2024-01-03')).toMatchObject({
     closed:1,successful:1,current:{count:2,required:2},achieved:false,

@@ -1,5 +1,11 @@
 # Decisions
 
+## M3d
+
+- Keep filters temporary and scoped to the current view. Search titles without case or accent sensitivity. Use localized title ordering by default and for ties. Deadline sorting uses the weekly end date for Consistency, earliest first and undated last. Priority sorting places high first and unassigned last.
+- Allow one optional long-term reference per annual goal. Display related statuses without automatic progress propagation.
+- Show up to eight weeks per page, newest first. Show empty closed weeks as missed and keep open weeks separate from final results.
+
 ## M3c
 
 - Require at least one equally weighted step. Retain the step ID on rename. Require explicit removal of its completion before deleting a completed step.

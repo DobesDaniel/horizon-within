@@ -2,6 +2,15 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
 const en = {
+  searchGoals: 'Search goals by name', filters: 'Filters and sorting', allOptions: 'All', none: 'None',
+  statusLabel: 'Status', sortGoals: 'Sort by', matches: 'Results', clearFilters: 'Reset filters',
+  noMatches: 'No matching goals. Try another name or reset the filters.',
+  loadingGoals: 'Loading goals…', retryGoals: 'Reload goals', noEntries: 'No progress recorded yet.',
+  longTermLink: 'Long-term goal', annualLinks: 'Linked annual goals',
+  createParent: 'Create a goal in Long-term first to link it here.',
+  unlinkNotice: 'Linked annual goals and their history will be kept.',
+  weeklyResults: 'Weekly results', futureSchedule: 'Tracking has not started yet.',
+  openWeek: 'In progress', metWeek: 'Met', missedWeek: 'Missed', newer: 'Newer', older: 'Older',
   milestone: 'Milestone', consistency: 'Consistency', steps: 'Steps', step: 'Step', addStep: 'Add step',
   stepHelp: 'Uncheck a completed step before removing it. Edit dates and notes in progress history.',
   undoStep: 'Uncheck this step and remove its dated entry and note?',
@@ -63,6 +72,15 @@ const en = {
   navigation: 'Main navigation', skip: 'Skip to content',
 }
 const cs: typeof en = {
+  searchGoals: 'Hledat cíle podle názvu', filters: 'Filtry a řazení', allOptions: 'Vše', none: 'Bez přiřazení',
+  statusLabel: 'Stav', sortGoals: 'Řadit podle', matches: 'Výsledky', clearFilters: 'Zrušit filtry',
+  noMatches: 'Žádný cíl neodpovídá výběru. Zkus jiný název nebo zruš filtry.',
+  loadingGoals: 'Načítám cíle…', retryGoals: 'Znovu načíst cíle', noEntries: 'Zatím tu nejsou žádné záznamy.',
+  longTermLink: 'Dlouhodobý cíl', annualLinks: 'Propojené roční cíle',
+  createParent: 'Nejdřív vytvoř cíl v dlouhodobém výhledu.',
+  unlinkNotice: 'Propojené roční cíle i jejich historie zůstanou zachované.',
+  weeklyResults: 'Výsledky po týdnech', futureSchedule: 'Sledování ještě nezačalo.',
+  openWeek: 'Probíhá', metWeek: 'Splněno', missedWeek: 'Nesplněno', newer: 'Novější', older: 'Starší',
   milestone: 'Dílčí kroky', consistency: 'Pravidelnost', steps: 'Kroky', step: 'Krok', addStep: 'Přidat krok',
   stepHelp: 'Před odebráním splněného kroku zruš jeho zaškrtnutí. Datum a poznámku upravíš v historii pokroku.',
   undoStep: 'Zrušit splnění kroku a odstranit jeho záznam včetně poznámky?',

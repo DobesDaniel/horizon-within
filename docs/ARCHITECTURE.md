@@ -10,6 +10,8 @@ Goal Tracker receives a GoalStore and CategoryStore scoped to the active mode. C
 
 Milestone completion uses step IDs in the shared entry history. The consistency domain groups entries by calendar week using UTC day indices to avoid daylight-saving shifts. It counts empty weeks arithmetically without materializing a calendar.
 
+GoalBrowser owns filter panel visibility. The goalList function combines temporary view filters with derived statuses. WeekResults requests individual ranges from the consistency calculation. The active GoalStore resolves links within the same workspace mode.
+
 ## Planned boundaries
 
 - Feature components render views and invoke application operations.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added goal search, combined filters, sorting, weekly history, annual-to-long-term links and mobile form refinements.
+
 - Added Milestone checklists and Consistency goals with weekly activity tracking, proportional partial weeks and historical recalculation.
 
 - Added Numeric and Threshold goals with localized decimal input, dated measurements, comparison rules and recalculation after history changes.

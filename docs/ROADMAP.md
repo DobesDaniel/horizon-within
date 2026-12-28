@@ -16,4 +16,4 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M9 | Landing and polish | Accessibility, responsiveness and performance review |
 | M10 | Release readiness | CI, security checks, licensing and approved deployment |
 
-M1, M2 and M3a through M3c are complete. All six goal types are available. M3d covers further history and UX refinements and awaits approval. PWA and additional layouts follow the first release.
+M1 through M3d are complete. All six goal types, weekly history, search, filters and annual links are available. M4 (Challenge Tracker) awaits approval. Goal cover images remain part of the shared asset work in M5. PWA and additional layouts follow the first release.
