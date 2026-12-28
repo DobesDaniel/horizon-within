@@ -31,6 +31,14 @@ export function localDay(now = new Date()) {
 
 export const comparisons = ['>=', '<=', '>', '<'] as const
 export type Comparison = typeof comparisons[number]
+export function meetsBoundary(value: number, op: Comparison, target: number) {
+  switch (op) {
+    case '<': return value < target
+    case '<=': return value <= target
+    case '>': return value > target
+    case '>=': return value >= target
+  }
+}
 export function measured(type: Goal['type']) {
   return type === 'numeric' || type === 'threshold'
 }
@@ -54,8 +62,7 @@ export function measurements(goal: Goal) {
     if (best === undefined || (lower ? entry.amount < best : entry.amount > best)) best = entry.amount
   }
   const current = latest?.amount
-  const achieved = best !== undefined && (lower ? best < goal.target : best > goal.target
-  ) || (best === goal.target && (op === '>=' || op === '<='))
+  const achieved = best !== undefined && meetsBoundary(best, op, goal.target)
   const gap = current === undefined ? undefined : Math.abs(
     Math.round(goal.target * 1e6) - Math.round(current * 1e6)) / 1e6
   return { current, best, achieved, gap, op }

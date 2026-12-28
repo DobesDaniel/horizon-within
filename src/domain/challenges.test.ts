@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { challengeProgress, dayResult, inScope, validChallenge, type Challenge } from './challenges'
+import { challengeProgress, clockText, dayResult, inScope, parseClock, validChallenge, type Challenge } from './challenges'
 import { createDemoContent } from '../data/preferences'
 
 const item: Challenge = {
@@ -7,6 +7,43 @@ const item: Challenge = {
   start:'2024-01-01',end:'2024-01-31',type:'dailyCompletion',target:1,unit:'',percent:80,logs:[],
 }
 const log = (date:string,value:boolean|number=true) => ({date,value,note:''})
+
+test('clock readings preserve midnight and reject invalid times', () => {
+  for (const text of ['00:00','06:59','07:00','23:59']) expect(clockText(parseClock(text))).toBe(text)
+  for (const text of ['24:00','12:60','7:00','','00:00:01']) expect(parseClock(text)).toBeNaN()
+  const clock: Challenge = {...item,type:'threshold',readingType:'time',comparison:'<',target:420}
+  expect(validChallenge({...clock,logs:[log(item.start,0)]},item.end)).toBe(true)
+  for (const value of [-1,0.5,1440,true]) {
+    expect(validChallenge({...clock,logs:[log(item.start,value)]},item.end)).toBe(false)
+  }
+  expect(dayResult(clock,log(item.start,0))).toBe('completed')
+  expect(dayResult(clock,log(item.start,false))).toBe('missed')
+})
+
+test('numeric and time thresholds use the exact comparison for each reading', () => {
+  for (const readingType of ['time','number'] as const) {
+    const target = readingType === 'time' ? 420 : -2.5
+    for (const comparison of ['<','<=','>','>='] as const) {
+      const rule: Challenge = {...item,type:'threshold',readingType,comparison,target}
+      expect(validChallenge(rule,item.end)).toBe(true)
+      expect(dayResult(rule,log(item.start,target))).toBe(comparison.includes('=') ? 'completed' : 'missed')
+      expect(dayResult(rule,log(item.start,target-1))).toBe(comparison.startsWith('<') ? 'completed' : 'missed')
+      expect(dayResult(rule,log(item.start,target+1))).toBe(comparison.startsWith('>') ? 'completed' : 'missed')
+      expect(dayResult(rule)).toBe('noEntry')
+    }
+  }
+})
+
+test('avoidance requires an explicit confirmation for every successful day', () => {
+  const rule: Challenge = {...item,type:'avoidance',end:'2024-01-03',percent:66,
+    logs:[log(item.start,true),log('2024-01-02',false)]}
+  expect(challengeProgress(rule,item.end)).toMatchObject({status:'unsuccessful',required:2,successes:1,missed:1,missing:1})
+  expect(validChallenge({...rule,logs:[log(item.start,1)]},item.end)).toBe(false)
+  rule.logs.push(log(rule.end,true))
+  expect(challengeProgress(rule,item.end).status).toBe('successful')
+  rule.logs.pop()
+  expect(challengeProgress(rule,item.end).status).toBe('unsuccessful')
+})
 
 test('frequency counts same-day activities, partial weeks and missing weeks across years', () => {
   const frequency: Challenge = {...item,type:'frequency',weekStart:1,target:3,percent:50,

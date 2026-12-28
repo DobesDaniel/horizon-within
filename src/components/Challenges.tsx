@@ -4,15 +4,25 @@ import { Flag, Plus, Trash2 } from 'lucide-react'
 import type { CategoryStore } from '../application/PreferenceStore'
 import type { ChallengeStore } from '../application/ChallengeStore'
 import { categoryName, type Category } from '../domain/categories'
-import { challengeProgress, dayResult, individualLogs, inScope, validChallenge, type Challenge } from '../domain/challenges'
+import { challengeProgress, clockText, dayResult, individualLogs, inScope, parseClock, validChallenge, type Challenge } from '../domain/challenges'
 import { WeekResults } from './GoalBrowser'
-import { decimal, localDay, type Scope } from '../domain/goals'
+import { comparisons, decimal, localDay, type Comparison, type Scope } from '../domain/goals'
 
 type Props = { store: ChallengeStore, categories: CategoryStore, scope: Scope }
 type Editor = { item: Challenge, date?: string, logId?: string }
 
 function logLabel(item: Challenge) {
   return item.type === 'frequency' ? 'addActivity' : item.type === 'cumulative' ? 'addAmount' : 'checkIn'
+}
+
+function readingText(item: Challenge, value: number, number: Intl.NumberFormat) {
+  return item.readingType === 'time' ? clockText(value) : [number.format(value),item.unit].filter(Boolean).join(' ')
+}
+
+function resultLabel(item: Challenge, log?: Challenge['logs'][number]) {
+  const result = dayResult(item,log)
+  if (item.type !== 'avoidance' || result === 'noEntry') return result
+  return result === 'completed' ? 'keptRule' : 'brokeRule'
 }
 
 function blank(start = ''): Challenge {
@@ -36,6 +46,8 @@ export function Challenges({store,categories,scope}: Props) {
   const dateText = (date:string) => new Date(date+'T12:00:00').toLocaleDateString(i18n.language)
   const number = new Intl.NumberFormat(i18n.language,{maximumFractionDigits:6,useGrouping:false})
   const mode = editor?.item
+  const original = mode?.revision ? rows.find(row => row.id === mode.id) : undefined
+  const sameReading = original?.type === 'threshold' && original.readingType === (mode?.readingType ?? 'number')
   const selected = mode?.logs.find(log => individualLogs(mode) ? log.id === editor?.logId : log.date === editor?.date)
   useEffect(() => {
     let active = true
@@ -49,7 +61,8 @@ export function Challenges({store,categories,scope}: Props) {
   async function commit(item:Challenge, remove = false) {
     if (busy) return
     if (!remove && !validChallenge(item,localDay())) {
-      setError(individualLogs(item) ? 'invalidActivity' : editor?.date !== undefined ? 'invalidReading' : 'invalidChallenge')
+      setError(item.type === 'threshold' ? 'invalidThreshold' : individualLogs(item) ? 'invalidActivity'
+        : editor?.date !== undefined ? 'invalidReading' : 'invalidChallenge')
       return
     }
     setBusy(true)
@@ -77,14 +90,24 @@ export function Challenges({store,categories,scope}: Props) {
         void commit({...item,logs})
         return
       }
-      const value = field('result') === 'missed' ? false : item.type === 'dailyCompletion' ? true : decimal(field('value'))
+      const result = field('result')
+      if (item.type === 'avoidance' && result !== 'record' && result !== 'missed') {
+        setError('chooseOutcome')
+        return
+      }
+      const value = result === 'missed' ? false
+        : item.type === 'dailyCompletion' || item.type === 'avoidance' ? true
+        : item.readingType === 'time' ? parseClock(field('value')) : decimal(field('value'))
       const logs = item.logs.filter(log => log.date !== date)
       void commit({...item,logs:[...logs,{date,value,note:field('note')}]})
     } else {
+      const readingType = item.type === 'threshold' ? item.readingType ?? 'number' : undefined
       void commit({...item,title:field('title'),description:field('description'),motivation:field('motivation'),
         category:field('category'),percent:Number(field('percent') || 100),start:field('start'),end:field('end'),
         weekStart:item.type === 'frequency' ? (field('weekStart') === '0' ? 0 : 1) : undefined,
-        target:item.type === 'dailyCompletion' ? 1 : decimal(field('target')), unit:field('unit')})
+        readingType, comparison:item.type === 'threshold' ? field('comparison') as Comparison : undefined,
+        target:item.type === 'dailyCompletion' || item.type === 'avoidance' ? 1
+          : readingType === 'time' ? parseClock(field('target')) : decimal(field('target')), unit:field('unit')})
     }
   }
 
@@ -123,6 +146,7 @@ export function Challenges({store,categories,scope}: Props) {
             {item.description && <p>{item.description}</p>}
             {item.motivation && <p><b>{t('motivation')} · </b>{item.motivation}</p>}
             {numeric && <strong>{t('dailyMinimum')} · {number.format(item.target)} {item.unit}</strong>}
+            {item.type === 'threshold' && <strong>{t('dailyBoundary')} · {item.comparison} {readingText(item,item.target,number)}</strong>}
             {item.type === 'frequency' && <strong>{item.target}× {t('perWeek')} · {t(item.weekStart === 0 ? 'sunday' : 'monday')}</strong>}
             {cumulative && <strong>{t('totalTarget')} · {number.format(item.target)} {item.unit}</strong>}
             {item.start && <>
@@ -143,7 +167,7 @@ export function Challenges({store,categories,scope}: Props) {
                 <div><dt>{t('missed')}</dt><dd>{result.missed}</dd></div>
                 <div><dt>{t('missingClosed')}</dt><dd>{result.missing}</dd></div>
               </dl>}
-              {!individualLogs(item) && isToday && !item.cancelled && <strong>{t('todayCheck')} · {t(dayResult(item,item.logs.find(l => l.date === today)))}</strong>}
+              {!individualLogs(item) && isToday && !item.cancelled && <strong>{t('todayCheck')} · {t(resultLabel(item,item.logs.find(l => l.date === today)))}</strong>}
             </>}
             <div className="flex flex-wrap gap-2">
               {!item.cancelled && item.start && item.start <= last && <button className="period action" disabled={busy}
@@ -162,8 +186,8 @@ export function Challenges({store,categories,scope}: Props) {
               {!item.logs.length && <p>{t('noEntries')}</p>}
               {[...item.logs].sort((a,b) => b.date.localeCompare(a.date)).map(log =>
                 <div className="entry" key={log.id ?? log.date}>
-                  <div><time dateTime={log.date}>{dateText(log.date)}</time>{t(individualLogs(item) ? 'activity' : dayResult(item,log))}
-                    {typeof log.value === 'number' && ' · '+number.format(log.value)+' '+item.unit}<p>{log.note}</p></div>
+                  <div><time dateTime={log.date}>{dateText(log.date)}</time>{t(individualLogs(item) ? 'activity' : resultLabel(item,log))}
+                    {typeof log.value === 'number' && ' · '+readingText(item,log.value,number)}<p>{log.note}</p></div>
                   {!item.cancelled && <>
                     <button className="period" disabled={busy} onClick={() => setEditor({item,date:log.date,logId:log.id})}>{t('editEntry')}</button>
                     <button className="period" disabled={busy} aria-label={t('removeEntry')} onClick={() => {
@@ -194,7 +218,25 @@ export function Challenges({store,categories,scope}: Props) {
             onChange={e => setEditor({item:{...mode,type:e.target.value as Challenge['type']}})}>
             <option value="dailyCompletion">{t('dailyCompletion')}</option><option value="dailyNumeric">{t('dailyNumeric')}</option>
             <option value="frequency">{t('frequency')}</option><option value="cumulative">{t('cumulative')}</option>
+            <option value="threshold">{t('threshold')}</option><option value="avoidance">{t('avoidance')}</option>
           </select></label>
+          {mode.type === 'avoidance' && <p>{t('avoidanceHelp')}</p>}
+          {mode.type === 'threshold' && <>
+            <label>{t('readingType')}<select value={mode.readingType ?? 'number'} disabled={!!mode.logs.length}
+              onChange={event => setEditor({item:{...mode,readingType:event.target.value === 'time' ? 'time' : 'number'}})}>
+              <option value="number">{t('numberValue')}</option><option value="time">{t('clockValue')}</option>
+            </select></label>
+            <label>{t('compare')}<select name="comparison" defaultValue={mode.comparison ?? '<'}>
+              {comparisons.map(op => <option value={op} key={op}>{op} {t(op)}</option>)}
+            </select></label>
+            {mode.readingType === 'time' ? <>
+              <label>{t('dailyBoundary')}<input key="time" type="time" required name="target" defaultValue={sameReading ? clockText(mode.target) : ''}/></label>
+              <p>{t('clockHelp')}</p>
+            </> : <>
+              <label>{t('dailyBoundary')}<input key="number" inputMode="decimal" required name="target" defaultValue={sameReading ? number.format(mode.target) : ''}/></label>
+              <label>{t('unit')}<input name="unit" maxLength={24} readOnly={!!mode.logs.length} defaultValue={mode.unit}/></label>
+            </>}
+          </>}
           {mode.type === 'frequency' && <>
             <label>{t('weeklyTarget')}<input name="target" type="number" min="1" required defaultValue={mode.weekStart === undefined ? 3 : mode.target}/></label>
             <label>{t('weekStart')}<select name="weekStart" defaultValue={mode.weekStart ?? 1}>
@@ -229,14 +271,24 @@ export function Challenges({store,categories,scope}: Props) {
 function LogFields({item,initial}: {item:Challenge, initial?:Challenge['logs'][number]}) {
   const {t,i18n} = useTranslation()
   const [missed,setMissed] = useState(initial?.value === false)
-  const numeric = item.type === 'dailyNumeric'
+  const numeric = item.type === 'dailyNumeric' || item.type === 'threshold'
+  const number = new Intl.NumberFormat(i18n.language,{maximumFractionDigits:6,useGrouping:false})
+  if (item.type === 'avoidance') return <>
+    <p>{t('avoidanceHelp')}</p>
+    <label>{t('dayResult')}<select name="result" required defaultValue={!initial ? '' : initial.value ? 'record' : 'missed'}>
+      <option value="" disabled>{t('chooseOutcome')}</option>
+      <option value="record">{t('keptRule')}</option><option value="missed">{t('brokeRule')}</option>
+    </select></label>
+    <label>{t('note')}<textarea name="note" defaultValue={initial?.note}/></label>
+  </>
   return <>
-    <p>{t(dayResult(item,initial))}{numeric && ' · '+t('dailyMinimum')+' '+item.target.toLocaleString(i18n.language,{maximumFractionDigits:6})+' '+item.unit}</p>
+    <p>{t(dayResult(item,initial))}{numeric && ' · '+(item.comparison ?? t('dailyMinimum'))+' '+readingText(item,item.target,number)}</p>
     <label>{t('dayResult')}<select name="result" value={missed ? 'missed':'record'} onChange={e => setMissed(e.target.value === 'missed')}>
       <option value="record">{t(numeric ? 'reading':'completed')}</option><option value="missed">{t('missed')}</option>
     </select></label>
-    {numeric && !missed && <label>{t('reading')} {item.unit}<input name="value" required inputMode="decimal"
-      defaultValue={typeof initial?.value === 'number' ? initial.value.toLocaleString(i18n.language,{useGrouping:false,maximumFractionDigits:6}) : ''}/></label>}
+    {numeric && !missed && <label>{t('reading')} {item.unit}<input name="value" required
+      type={item.readingType === 'time' ? 'time' : 'text'} inputMode={item.readingType === 'time' ? undefined : 'decimal'}
+      defaultValue={typeof initial?.value === 'number' ? item.readingType === 'time' ? clockText(initial.value) : number.format(initial.value) : ''}/></label>}
     <label>{t('note')}<textarea name="note" defaultValue={initial?.note}/></label>
   </>
 }

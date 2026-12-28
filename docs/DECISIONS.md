@@ -1,5 +1,11 @@
 # Decisions
 
+## M4.3
+
+- Evaluate threshold readings independently each day. Apply the same strict and inclusive boundary comparisons as measured goals. Recalculate historical outcomes after a rule change. Keep the measurement kind and unit fixed while entries exist.
+- Treat time as a wall clock with minute precision. Midnight is the start of the selected date. Do not infer overnight ranges or convert time zones.
+- Require an explicit selection on every new Avoidance day. A missing day contributes no success. Both new types use the inclusive scheduled duration and existing required-days percentage.
+
 ## M4.2
 
 - Count each weekly activity once, even on the same date. Use the same calendar boundaries, partial-week rounding and exact success comparison as Consistency goals. Challenges require a finite end when scheduled.

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### M4.3
+
+- Added numeric and clock-based threshold challenges, strict and inclusive comparisons, and explicit avoidance check-ins with separate missed and unrecorded days.
+
 ### M4.2
 
 - Added weekly frequency and cumulative challenges with multiple entries per day, weekly results, decimal totals and automatic recalculation after corrections.

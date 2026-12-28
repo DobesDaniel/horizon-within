@@ -34,6 +34,10 @@ For Weekly frequency, set activities per week, a Monday or Sunday start and the 
 
 For Cumulative total, set the overall target and optional unit. Add each positive increment separately. Multiple entries on the same day are supported for both new types. Edit or delete individual records in history. Totals can exceed the target. Challenges remain active through the last scheduled day.
 
+For Threshold, choose a number or time of day and one of four comparisons. A reading at 07:00 misses a strict before-07:00 rule but meets an at-or-before rule. Clock times are compared within one calendar day, with midnight first. Numeric boundaries support negative values and decimal commas. Editing a boundary recalculates past results. The value type and unit are locked while entries exist.
+
+For Avoidance, name the rule you want to follow. Choose Rule followed or Rule broken for each day. There is no default answer. A missing entry cannot count toward success. Deleting a record restores No entry.
+
 ## Local development
 
 Use Node.js 24 and npm. No environment file or cloud account is required.

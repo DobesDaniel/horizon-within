@@ -1,10 +1,12 @@
-import { validDate, validDecimal, type Scope } from './goals'
+import { comparisons, meetsBoundary, validDate, validDecimal, type Comparison, type Scope } from './goals'
 import { weeklyProgress } from './consistency'
 
 export type ChallengeLog = { id?: string, date: string, value: boolean | number, note: string }
 export type Challenge = {
   id: string, revision: number, title: string, description: string, motivation: string, category: string
-  type: 'dailyCompletion' | 'dailyNumeric' | 'frequency' | 'cumulative'
+  type: 'dailyCompletion' | 'dailyNumeric' | 'frequency' | 'cumulative' | 'threshold' | 'avoidance'
+  comparison?: Comparison
+  readingType?: 'number' | 'time'
   weekStart?: 0 | 1
   target: number, unit: string, percent: number
   start: string, end: string, cancelled: boolean, logs: ChallengeLog[]
@@ -12,6 +14,21 @@ export type Challenge = {
 
 export function individualLogs(item: Challenge) {
   return item.type === 'frequency' || item.type === 'cumulative'
+}
+
+export function parseClock(text: string) {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(text)) return NaN
+  return Number(text.slice(0,2))*60 + Number(text.slice(3))
+}
+
+export function clockText(minutes: number) {
+  return [Math.floor(minutes/60), minutes%60].map(n => String(n).padStart(2,'0')).join(':')
+}
+
+function validReading(item: Challenge, value: number) {
+  return item.readingType === 'time'
+    ? Number.isInteger(value) && value >= 0 && value < 1440
+    : item.readingType === 'number' && validDecimal(value)
 }
 
 const scale = 1_000_000
@@ -27,6 +44,8 @@ export function inScope(item: Challenge, scope: Scope) {
 
 export function validChallenge(item: Challenge, today: string) {
   if (!item.title.trim() || !Number.isInteger(item.percent) || item.percent < 1 || item.percent > 100) return false
+  if (item.type === 'threshold' && (!item.comparison || !comparisons.includes(item.comparison)
+    || !validReading(item,item.target))) return false
   if ((item.type === 'dailyNumeric' || item.type === 'cumulative') && (!validDecimal(item.target) || item.target <= 0)) return false
   if (item.type === 'frequency' && (!Number.isSafeInteger(item.target) || item.target < 1
     || item.target > Number.MAX_SAFE_INTEGER / 7 || (item.weekStart !== 0 && item.weekStart !== 1))) return false
@@ -40,12 +59,21 @@ export function validChallenge(item: Challenge, today: string) {
       && (item.type !== 'cumulative' || Number.isSafeInteger(sumUnits(item.logs)))
   }
   return new Set(item.logs.map(log => log.date)).size === item.logs.length
-    && item.logs.every(({value}) => item.type === 'dailyCompletion' ? typeof value === 'boolean'
-      : value === false || (typeof value === 'number' && validDecimal(value) && value >= 0))
+    && item.logs.every(({value}) => {
+      if (item.type === 'dailyCompletion' || item.type === 'avoidance') return typeof value === 'boolean'
+      if (value === false) return true
+      if (typeof value !== 'number') return false
+      return item.type === 'threshold' ? validReading(item,value) : validDecimal(value) && value >= 0
+    })
 }
 
 export function dayResult(item: Challenge, log?: ChallengeLog) {
   if (!log) return 'noEntry'
+  if (item.type === 'threshold') {
+    return typeof log.value === 'number' && item.comparison && meetsBoundary(log.value,item.comparison,item.target)
+      ? 'completed' : 'missed'
+  }
+  if (item.type === 'avoidance') return log.value === true ? 'completed' : 'missed'
   const met = typeof log.value === 'number' ? log.value >= item.target : log.value
   return met ? 'completed' : 'missed'
 }

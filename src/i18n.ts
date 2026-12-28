@@ -2,6 +2,11 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
 const en = {
+  avoidance: 'Avoidance', readingType: 'Value type', numberValue: 'Number', clockValue: 'Time of day',
+  dailyBoundary: 'Daily boundary', clockHelp: 'Compare times within one calendar day, from 00:00 to 23:59.',
+  avoidanceHelp: 'Confirm whether you followed the rule. A day without an entry never counts as a success.',
+  keptRule: 'Rule followed', brokeRule: 'Rule broken', chooseOutcome: 'Choose a result',
+  invalidThreshold: 'Check the date range and boundary. Use a valid clock time or a number with up to six decimal places between −1 billion and 1 billion.',
   frequency: 'Weekly frequency', cumulative: 'Cumulative total', totalTarget: 'Total target',
   accumulated: 'Recorded total', remaining: 'Remaining', addAmount: 'Log amount',
   frequencyHelp: 'Each entry counts as one activity. Partial weeks have a proportional target rounded up. Only closed weeks count toward success.',
@@ -91,6 +96,11 @@ const en = {
   navigation: 'Main navigation', skip: 'Skip to content',
 }
 const cs: typeof en = {
+  avoidance: 'Vynechání návyku', readingType: 'Typ hodnoty', numberValue: 'Číslo', clockValue: 'Denní čas',
+  dailyBoundary: 'Denní hranice', clockHelp: 'Časy se porovnávají v rámci jednoho dne od 00:00 do 23:59.',
+  avoidanceHelp: 'Potvrď, zda se ti podařilo dodržet pravidlo. Den bez záznamu se nikdy nepočítá jako úspěch.',
+  keptRule: 'Pravidlo dodrženo', brokeRule: 'Pravidlo porušeno', chooseOutcome: 'Vyber výsledek',
+  invalidThreshold: 'Zkontroluj období a hranici. Zadej platný čas nebo číslo od −1 miliardy do 1 miliardy s nejvýše šesti desetinnými místy.',
   frequency: 'Týdenní frekvence', cumulative: 'Kumulativní výzva', totalTarget: 'Celkový cíl',
   accumulated: 'Zaznamenáno', remaining: 'Zbývá', addAmount: 'Zapsat přírůstek',
   frequencyHelp: 'Každý záznam znamená jednu aktivitu. V neúplných týdnech se požadavek poměrně sníží a zaokrouhlí nahoru. Do úspěšnosti se započítají jen uzavřené týdny.',

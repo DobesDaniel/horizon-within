@@ -16,6 +16,8 @@ Challenge Tracker reads the active ChallengeStore and CategoryStore. The domain 
 
 Weekly goals and challenges share weeklyProgress and WeekResults. The calculation accepts dated records independently of their storage shape. Challenge Tracker derives each result once before grouping by status. Cumulative totals and weekly counts are independent of daily success rules.
 
+Measured goals and daily threshold challenges share the same numeric comparison function. Goals evaluate the best reading. Daily challenges evaluate each log independently and then apply the scheduled success percentage.
+
 ## Planned boundaries
 
 - Feature components render views and invoke application operations.

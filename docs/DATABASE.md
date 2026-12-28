@@ -1,5 +1,9 @@
 # Browser storage
 
+## M4.3
+
+Schema 4 needs no migration. Threshold records add comparison and readingType (number or time). Time targets and readings are integers from 0 to 1439 representing minutes since midnight on the selected calendar date. A threshold log with boolean false represents an explicit miss without a measurement. It is distinct from numeric zero. Avoidance logs store true for compliance and false for a violation. Missing days have no record.
+
 ## M4.2
 
 Schema 4 remains compatible. Frequency and cumulative entries use stable UUIDs within the challenge, so several records can share a date. A frequency record stores true for one activity. A cumulative record stores a positive increment. Daily records still use calendar dates as keys.
