@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### M4.2
+
+- Added weekly frequency and cumulative challenges with multiple entries per day, weekly results, decimal totals and automatic recalculation after corrections.
+
 ### M4.1
 
 - Added Challenge Tracker with an idea backlog, scheduling, daily completion and numeric targets, percentage-based results and editable check-ins.

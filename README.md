@@ -10,7 +10,7 @@ Explore five screens and switch between English and Czech. In Settings, choose S
 
 Open Challenge Tracker to save an undated idea or schedule a challenge directly. Daily completion records a completed or missed day. Daily numeric target compares a single absolute daily reading with a positive minimum. Enter the day's total, not a new increment. Use Check in to select a date. Saving replaces that day's reading and note. Deleting the entry returns it to No entry.
 
-All dates from start through end count toward the required percentage. For example, 80% of 31 days requires 25 successful days. Results become final after the last day and recalculate after corrections. A challenge spanning two years appears in both. Long-term shows all challenges. Ideas are visible in every period. Demo changes disappear on reset or reload. Local changes stay in this browser profile.
+For daily challenges, all dates from start through end count toward the required percentage. For example, 80% of 31 days requires 25 successful days. Results become final after the last day and recalculate after corrections. A challenge spanning two years appears in both. Long-term shows all challenges. Ideas are visible in every period. Demo changes disappear on reset or reload. Local changes stay in this browser profile.
 
 Open Goal Tracker in the desired year or Long-term. Use Completion for a single result and Count for a cumulative positive integer target. Numeric tracks a personal best in either direction. Threshold supports strict and inclusive boundaries. For example, two runs of 6 km and 5 km do not meet a 10 km Numeric goal.
 
@@ -29,6 +29,10 @@ Local goals remain in this browser profile. Demo goals disappear on reload or re
 Open Settings or select the mode badge. The first visit starts in Demo. Switch to Local to save language, theme and accent in this browser profile. Each mode has independent settings. Returning to Demo in the same page session restores its temporary preferences. Reloading or confirming Reset Demo resets them. The last selected mode is remembered when browser storage is available.
 
 Use the header to follow the current calendar year, pin a past or future year or select Long-term. This selection applies across screens. In Settings, add, edit or delete categories shared across periods. Eight defaults follow the interface language until renamed. Local stores your selection and categories in IndexedDB. Reset Demo also restores its original categories.
+
+For Weekly frequency, set activities per week, a Monday or Sunday start and the required percentage of successful weeks. Log each activity separately. Expand Progress history to review closed and current weeks. The first and last partial weeks use proportional targets rounded up.
+
+For Cumulative total, set the overall target and optional unit. Add each positive increment separately. Multiple entries on the same day are supported for both new types. Edit or delete individual records in history. Totals can exceed the target. Challenges remain active through the last scheduled day.
 
 ## Local development
 

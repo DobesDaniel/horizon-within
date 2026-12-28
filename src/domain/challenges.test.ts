@@ -8,6 +8,35 @@ const item: Challenge = {
 }
 const log = (date:string,value:boolean|number=true) => ({date,value,note:''})
 
+test('frequency counts same-day activities, partial weeks and missing weeks across years', () => {
+  const frequency: Challenge = {...item,type:'frequency',weekStart:1,target:3,percent:50,
+    start:'2023-12-30',end:'2024-01-03',logs:['a','b'].map(id => ({id,...log('2024-01-03')}))}
+  expect(validChallenge(frequency,'2024-01-03')).toBe(true)
+  expect(challengeProgress(frequency,'2024-01-03')).toMatchObject({
+    status:'active',weekly:{closed:1,successful:0,current:{count:2,required:2}},
+  })
+  expect(challengeProgress(frequency,'2024-01-04')).toMatchObject({status:'successful',weekly:{closed:2,successful:1}})
+  expect(challengeProgress({...frequency,percent:51},'2024-01-04').status).toBe('unsuccessful')
+  expect(validChallenge({...frequency,target:1.5},'2024-01-04')).toBe(false)
+  expect(validChallenge({...frequency,logs:[frequency.logs[0],frequency.logs[0]]},'2024-01-04')).toBe(false)
+})
+
+test('cumulative increments use fixed precision, preserve excess and recalculate after deletion', () => {
+  const total: Challenge = {...item,type:'cumulative',target:0.3,logs:[
+    {id:'a',...log(item.start,0.1)},{id:'b',...log(item.start,0.2)},
+  ]}
+  expect(validChallenge(total,item.end)).toBe(true)
+  expect(challengeProgress(total,item.end)).toMatchObject({status:'active',cumulative:{total:0.3,remaining:0}})
+  expect(challengeProgress(total,'2024-02-01').status).toBe('successful')
+  expect(challengeProgress({...total,target:0.25},'2024-02-01').cumulative).toMatchObject({total:0.3,remaining:0})
+  expect(challengeProgress({...total,logs:total.logs.slice(1)},'2024-02-01')).toMatchObject({
+    status:'unsuccessful',cumulative:{total:0.2,remaining:0.1},
+  })
+  for (const value of [false,0,-1,Infinity,0.0000001]) {
+    expect(validChallenge({...total,logs:[{id:'a',...log(item.start,value)}]},item.end)).toBe(false)
+  }
+})
+
 test('inclusive calendar dates, percentage ceiling and final evaluation', () => {
   const logs = Array.from({length:25},(_,i) => log('2024-01-'+String(i+1).padStart(2,'0')))
   const full = {...item,logs}

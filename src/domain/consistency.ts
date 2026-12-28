@@ -1,5 +1,3 @@
-import type { Entry } from './goals'
-
 export type Schedule = {
   start: string
   end: string
@@ -10,7 +8,7 @@ export type Schedule = {
 // UTC is used only for calendar arithmetic, independent of DST.
 const day = (date: string) => Date.parse(date) / 86400000
 
-export function weeklyProgress(schedule: Schedule, frequency: number, entries: Entry[], today: string) {
+export function weeklyProgress(schedule: Schedule, frequency: number, entries: readonly {date:string}[], today: string) {
   const start = day(schedule.start)
   const end = schedule.end ? day(schedule.end) : Infinity
   const now = day(today)

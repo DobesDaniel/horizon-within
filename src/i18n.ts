@@ -2,6 +2,11 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
 const en = {
+  frequency: 'Weekly frequency', cumulative: 'Cumulative total', totalTarget: 'Total target',
+  accumulated: 'Recorded total', remaining: 'Remaining', addAmount: 'Log amount',
+  frequencyHelp: 'Each entry counts as one activity. Partial weeks have a proportional target rounded up. Only closed weeks count toward success.',
+  cumulativeHelp: 'Record each positive increment separately, including multiple entries on the same day.',
+  invalidActivity: 'Check the positive target and activity values. Dates must include all entries. Future entries are not allowed.',
   outsideYear: 'Saved outside the selected year. The challenge starts on {{date}}.',
   invalidReading: 'Choose a day within the challenge through today. Enter a value from 0 to 1 billion with up to six decimal places.',
   newChallenge: 'New challenge', newIdea: 'Add idea', editChallenge: 'Edit challenge',
@@ -86,6 +91,11 @@ const en = {
   navigation: 'Main navigation', skip: 'Skip to content',
 }
 const cs: typeof en = {
+  frequency: 'Týdenní frekvence', cumulative: 'Kumulativní výzva', totalTarget: 'Celkový cíl',
+  accumulated: 'Zaznamenáno', remaining: 'Zbývá', addAmount: 'Zapsat přírůstek',
+  frequencyHelp: 'Každý záznam znamená jednu aktivitu. V neúplných týdnech se požadavek poměrně sníží a zaokrouhlí nahoru. Do úspěšnosti se započítají jen uzavřené týdny.',
+  cumulativeHelp: 'Každý kladný přírůstek zapiš samostatně. V jednom dni můžeš přidat více záznamů.',
+  invalidActivity: 'Zkontroluj kladný cíl a hodnoty aktivit. Období musí zahrnovat všechny záznamy. Budoucí aktivity nelze zapisovat.',
   outsideYear: 'Uloženo mimo vybraný rok. Výzva začíná {{date}}.',
   invalidReading: 'Vyber den výzvy nejpozději dnes. Zadej hodnotu od 0 do 1 miliardy s nejvýše šesti desetinnými místy.',
   newChallenge: 'Nová výzva', newIdea: 'Přidat nápad', editChallenge: 'Upravit výzvu',

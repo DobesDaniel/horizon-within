@@ -1,5 +1,11 @@
 # Browser storage
 
+## M4.2
+
+Schema 4 remains compatible. Frequency and cumulative entries use stable UUIDs within the challenge, so several records can share a date. A frequency record stores true for one activity. A cumulative record stores a positive increment. Daily records still use calendar dates as keys.
+
+For frequency, target stores the weekly activity count, weekStart stores Monday (1) or Sunday (0), and percent applies to closed weeks. For cumulative challenges, target is the overall amount. The shared percent field defaults to 100 and does not determine the result. All totals and weekly outcomes are derived.
+
 ## M4.1
 
 Dexie schema 4 adds challenges keyed by UUID with a category index. The additive upgrade leaves existing preferences, categories and goals intact. Ideas have empty start and end dates. Scheduling updates the same record. A challenge embeds one log per recorded calendar date with a note and either a boolean or numeric value. False denotes an explicit miss. No log represents missing information.

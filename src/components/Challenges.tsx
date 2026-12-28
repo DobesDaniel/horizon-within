@@ -4,11 +4,16 @@ import { Flag, Plus, Trash2 } from 'lucide-react'
 import type { CategoryStore } from '../application/PreferenceStore'
 import type { ChallengeStore } from '../application/ChallengeStore'
 import { categoryName, type Category } from '../domain/categories'
-import { challengeProgress, dayResult, inScope, validChallenge, type Challenge } from '../domain/challenges'
+import { challengeProgress, dayResult, individualLogs, inScope, validChallenge, type Challenge } from '../domain/challenges'
+import { WeekResults } from './GoalBrowser'
 import { decimal, localDay, type Scope } from '../domain/goals'
 
 type Props = { store: ChallengeStore, categories: CategoryStore, scope: Scope }
-type Editor = { item: Challenge, date?: string }
+type Editor = { item: Challenge, date?: string, logId?: string }
+
+function logLabel(item: Challenge) {
+  return item.type === 'frequency' ? 'addActivity' : item.type === 'cumulative' ? 'addAmount' : 'checkIn'
+}
 
 function blank(start = ''): Challenge {
   return {id:crypto.randomUUID(), revision:0, title:'', description:'', motivation:'', category:'',
@@ -31,7 +36,7 @@ export function Challenges({store,categories,scope}: Props) {
   const dateText = (date:string) => new Date(date+'T12:00:00').toLocaleDateString(i18n.language)
   const number = new Intl.NumberFormat(i18n.language,{maximumFractionDigits:6,useGrouping:false})
   const mode = editor?.item
-  const selected = mode?.logs.find(log => log.date === editor?.date)
+  const selected = mode?.logs.find(log => individualLogs(mode) ? log.id === editor?.logId : log.date === editor?.date)
   useEffect(() => {
     let active = true
     Promise.all([store.list(),categories.list()]).then(([items,labels]) => {
@@ -44,7 +49,7 @@ export function Challenges({store,categories,scope}: Props) {
   async function commit(item:Challenge, remove = false) {
     if (busy) return
     if (!remove && !validChallenge(item,localDay())) {
-      setError(editor?.date !== undefined ? 'invalidReading' : 'invalidChallenge')
+      setError(individualLogs(item) ? 'invalidActivity' : editor?.date !== undefined ? 'invalidReading' : 'invalidChallenge')
       return
     }
     setBusy(true)
@@ -65,18 +70,26 @@ export function Challenges({store,categories,scope}: Props) {
     const data = new FormData(event.currentTarget)
     const field = (name:string) => String(data.get(name) ?? '').trim()
     if (date !== undefined) {
+      if (individualLogs(item)) {
+        const log = {id:editor.logId ?? crypto.randomUUID(),date,note:field('note'),
+          value:item.type === 'frequency' ? true : decimal(field('value'))}
+        const logs = editor.logId ? item.logs.map(old => old.id === log.id ? log : old) : [...item.logs,log]
+        void commit({...item,logs})
+        return
+      }
       const value = field('result') === 'missed' ? false : item.type === 'dailyCompletion' ? true : decimal(field('value'))
       const logs = item.logs.filter(log => log.date !== date)
       void commit({...item,logs:[...logs,{date,value,note:field('note')}]})
     } else {
       void commit({...item,title:field('title'),description:field('description'),motivation:field('motivation'),
-        category:field('category'),percent:Number(field('percent')),start:field('start'),end:field('end'),
-        target:item.type === 'dailyNumeric' ? decimal(field('target')) : 1, unit:field('unit')})
+        category:field('category'),percent:Number(field('percent') || 100),start:field('start'),end:field('end'),
+        weekStart:item.type === 'frequency' ? (field('weekStart') === '0' ? 0 : 1) : undefined,
+        target:item.type === 'dailyCompletion' ? 1 : decimal(field('target')), unit:field('unit')})
     }
   }
 
   const problem = error && <p role="alert">{t(error)}</p>
-  const visible = rows.filter(row => inScope(row,scope))
+  const visible = rows.filter(row => inScope(row,scope)).map(item => ({item,result:challengeProgress(item,today)}))
   const actionsDisabled = busy || loading
   return <section className="goals">
     <div className="flex flex-wrap gap-2">
@@ -92,13 +105,13 @@ export function Challenges({store,categories,scope}: Props) {
     {!loading && !visible.length && <div className="panel empty"><span className="tile"><Flag/></span>
       <h2>{t('noChallenges')}</h2><p>{t('challengeHint')}</p></div>}
     {['active','upcoming','idea','successful','unsuccessful','cancelled'].map(status => {
-      const items = visible.filter(item => challengeProgress(item,today).status === status)
-        .sort((a,b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title,i18n.language))
+      const items = visible.filter(row => row.result.status === status)
+        .sort(({item:a},{item:b}) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title,i18n.language))
       if (!items.length) return null
       return <section key={status} className="goals">
         <h2 className="text-xl font-semibold">{t(status)} · {items.length}</h2>
-        {items.map(item => {
-          const result = challengeProgress(item,today)
+        {items.map(({item,result}) => {
+          const {weekly,cumulative} = result
           const label = labels.find(c => c.id === item.category)
           const numeric = item.type === 'dailyNumeric'
           const isToday = today >= item.start && today <= item.end
@@ -110,19 +123,31 @@ export function Challenges({store,categories,scope}: Props) {
             {item.description && <p>{item.description}</p>}
             {item.motivation && <p><b>{t('motivation')} · </b>{item.motivation}</p>}
             {numeric && <strong>{t('dailyMinimum')} · {number.format(item.target)} {item.unit}</strong>}
+            {item.type === 'frequency' && <strong>{item.target}× {t('perWeek')} · {t(item.weekStart === 0 ? 'sunday' : 'monday')}</strong>}
+            {cumulative && <strong>{t('totalTarget')} · {number.format(item.target)} {item.unit}</strong>}
             {item.start && <>
-              <p>{dateText(item.start)} – {dateText(item.end)} · {item.percent} %</p>
-              <dl className="measurements">
+              <p>{dateText(item.start)} – {dateText(item.end)}{!cumulative && ' · '+item.percent+' %'}</p>
+              {weekly ? <dl className="measurements">
+                {weekly.current && <div><dt>{t('thisWeek')}</dt><dd>{weekly.current.count} / {weekly.current.required}</dd></div>}
+                <div><dt>{t('successfulWeeks')}</dt><dd>{weekly.successful} / {weekly.closed}</dd></div>
+                <div><dt>{t('successRate')}</dt><dd>{weekly.closed ? number.format(100*weekly.successful/weekly.closed)+' %' : '—'}</dd></div>
+              </dl> : cumulative ? <>
+                <dl className="measurements">
+                  <div><dt>{t('accumulated')}</dt><dd>{number.format(cumulative.total)} {item.unit}</dd></div>
+                  <div><dt>{t('remaining')}</dt><dd>{number.format(cumulative.remaining)} {item.unit}</dd></div>
+                </dl>
+                <progress aria-label={item.title} className="min-w-full" value={Math.min(cumulative.total,item.target)} max={item.target}/>
+              </> : <dl className="measurements">
                 <div><dt>{t('daysMet')}</dt><dd>{result.successes} / {result.days}</dd></div>
                 <div><dt>{t('daysRequired')}</dt><dd>{result.required}</dd></div>
                 <div><dt>{t('missed')}</dt><dd>{result.missed}</dd></div>
                 <div><dt>{t('missingClosed')}</dt><dd>{result.missing}</dd></div>
-              </dl>
-              {isToday && !item.cancelled && <strong>{t('todayCheck')} · {t(dayResult(item,item.logs.find(l => l.date === today)))}</strong>}
+              </dl>}
+              {!individualLogs(item) && isToday && !item.cancelled && <strong>{t('todayCheck')} · {t(dayResult(item,item.logs.find(l => l.date === today)))}</strong>}
             </>}
             <div className="flex flex-wrap gap-2">
               {!item.cancelled && item.start && item.start <= last && <button className="period action" disabled={busy}
-                onClick={() => setEditor({item,date:last})}>{t('checkIn')}</button>}
+                onClick={() => setEditor({item,date:last})}>{t(logLabel(item))}</button>}
               {!item.cancelled && !item.start && <button className="period action" onClick={() => setEditor({item:{...item,start,end:start}})}>{t('scheduleIdea')}</button>}
               <button className="period" disabled={busy} onClick={() => setEditor({item})}>{t('edit')}</button>
               {item.start && <button className="period" disabled={busy} onClick={() => {
@@ -133,15 +158,16 @@ export function Challenges({store,categories,scope}: Props) {
               }}><Trash2 size={17}/></button>
             </div>
             {item.start && <details><summary>{t('history')} ({item.logs.length})</summary>
+              {weekly && <WeekResults weekly={weekly} format={dateText}/>}
               {!item.logs.length && <p>{t('noEntries')}</p>}
               {[...item.logs].sort((a,b) => b.date.localeCompare(a.date)).map(log =>
-                <div className="entry" key={log.date}>
-                  <div><time dateTime={log.date}>{dateText(log.date)}</time>{t(dayResult(item,log))}
+                <div className="entry" key={log.id ?? log.date}>
+                  <div><time dateTime={log.date}>{dateText(log.date)}</time>{t(individualLogs(item) ? 'activity' : dayResult(item,log))}
                     {typeof log.value === 'number' && ' · '+number.format(log.value)+' '+item.unit}<p>{log.note}</p></div>
                   {!item.cancelled && <>
-                    <button className="period" disabled={busy} onClick={() => setEditor({item,date:log.date})}>{t('editEntry')}</button>
+                    <button className="period" disabled={busy} onClick={() => setEditor({item,date:log.date,logId:log.id})}>{t('editEntry')}</button>
                     <button className="period" disabled={busy} aria-label={t('removeEntry')} onClick={() => {
-                      if (window.confirm(t('removeEntry')+'?')) void commit({...item,logs:item.logs.filter(l => l.date !== log.date)})
+                      if (window.confirm(t('removeEntry')+'?')) void commit({...item,logs:item.logs.filter(l => l !== log)})
                     }}><Trash2 size={16}/></button>
                   </>}
                 </div>)}
@@ -152,27 +178,40 @@ export function Challenges({store,categories,scope}: Props) {
     })}
     <dialog className="editor goal-editor" ref={dialog} aria-labelledby="challenge-title" onClose={() => {setEditor(undefined);setError('')}}>
       {editor && mode && <form onSubmit={submit}>
-        <h2 id="challenge-title">{t(editor.date !== undefined ? 'checkIn' : !mode.start ? 'idea' : mode.revision ? 'editChallenge' : 'newChallenge')}</h2>
+        <h2 id="challenge-title">{t(editor.date !== undefined ? editor.logId ? 'editEntry' : logLabel(mode) : !mode.start ? 'idea' : mode.revision ? 'editChallenge' : 'newChallenge')}</h2>
         {editor.date !== undefined ? <>
           <strong>{mode.title}</strong>
           <label>{t('entryDate')}<input type="date" required min={mode.start} max={mode.end < today ? mode.end : today}
             value={editor.date} onChange={e => setEditor({...editor,date:e.target.value})}/></label>
-          <LogFields key={editor.date} item={mode} initial={selected} />
+          {individualLogs(mode) ? <>
+            {mode.type === 'cumulative' && <label>{t('amount')} {mode.unit}<input name="value" required inputMode="decimal"
+              defaultValue={typeof selected?.value === 'number' ? number.format(selected.value) : ''}/></label>}
+            <label>{t('note')}<textarea name="note" defaultValue={selected?.note}/></label>
+          </> : <LogFields key={editor.date} item={mode} initial={selected} />}
         </> : <>
           <label>{t('title')}<input name="title" required pattern=".*\S.*" maxLength={120} defaultValue={mode.title}/></label>
           <label>{t('challengeType')}<select value={mode.type} disabled={!!mode.logs.length}
             onChange={e => setEditor({item:{...mode,type:e.target.value as Challenge['type']}})}>
             <option value="dailyCompletion">{t('dailyCompletion')}</option><option value="dailyNumeric">{t('dailyNumeric')}</option>
+            <option value="frequency">{t('frequency')}</option><option value="cumulative">{t('cumulative')}</option>
           </select></label>
-          {mode.type === 'dailyNumeric' && <>
-            <label>{t('dailyMinimum')}<input name="target" required inputMode="decimal" defaultValue={number.format(mode.target)}/></label>
+          {mode.type === 'frequency' && <>
+            <label>{t('weeklyTarget')}<input name="target" type="number" min="1" required defaultValue={mode.weekStart === undefined ? 3 : mode.target}/></label>
+            <label>{t('weekStart')}<select name="weekStart" defaultValue={mode.weekStart ?? 1}>
+              <option value="1">{t('monday')}</option><option value="0">{t('sunday')}</option>
+            </select></label>
+            <p>{t('frequencyHelp')}</p>
+          </>}
+          {(mode.type === 'dailyNumeric' || mode.type === 'cumulative') && <>
+            <label>{t(mode.type === 'cumulative' ? 'totalTarget' : 'dailyMinimum')}<input name="target" required inputMode="decimal" defaultValue={number.format(mode.target)}/></label>
             <label>{t('unit')}<input name="unit" maxLength={24} readOnly={!!mode.logs.length} defaultValue={mode.unit}/></label>
+            {mode.type === 'cumulative' && <p>{t('cumulativeHelp')}</p>}
           </>}
           {mode.start && <>
             <label>{t('startDay')}<input type="date" name="start" required defaultValue={mode.start}/></label>
             <label>{t('challengeEnd')}<input type="date" name="end" required defaultValue={mode.end}/></label>
           </>}
-          <label>{t('dayPercent')}<input type="number" name="percent" required min="1" max="100" defaultValue={mode.percent}/></label>
+          {mode.type !== 'cumulative' && <label>{t(mode.type === 'frequency' ? 'successPercent' : 'dayPercent')}<input type="number" name="percent" required min="1" max="100" defaultValue={mode.percent}/></label>}
           <label>{t('category')}<select name="category" defaultValue={mode.category}>
             <option value="">—</option>{labels.map(c => <option key={c.id} value={c.id}>{categoryName(c,t)}</option>)}
           </select></label>

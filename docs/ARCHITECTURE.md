@@ -14,6 +14,8 @@ GoalBrowser owns filter panel visibility. The goalList function combines tempora
 
 Challenge Tracker reads the active ChallengeStore and CategoryStore. The domain evaluates daily outcomes independently of the overall success rule and derives period visibility from calendar dates. Both adapters enforce revisions and share validation.
 
+Weekly goals and challenges share weeklyProgress and WeekResults. The calculation accepts dated records independently of their storage shape. Challenge Tracker derives each result once before grouping by status. Cumulative totals and weekly counts are independent of daily success rules.
+
 ## Planned boundaries
 
 - Feature components render views and invoke application operations.

@@ -1,5 +1,11 @@
 # Decisions
 
+## M4.2
+
+- Count each weekly activity once, even on the same date. Use the same calendar boundaries, partial-week rounding and exact success comparison as Consistency goals. Challenges require a finite end when scheduled.
+- Sum positive cumulative increments in millionths to avoid binary rounding at the target. Reject unsafe scaled sums. Preserve excess and clamp only the displayed progress bar and remaining amount.
+- Keep both types active through the inclusive end date. Historical edits recalculate final outcomes. Daily challenges retain their single entry per date.
+
 ## M4.1
 
 - Filter a single challenge record by intersection with a calendar year. Show all scheduled challenges in Long-term and undated ideas everywhere.
