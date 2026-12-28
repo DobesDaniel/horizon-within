@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+.measurements {display: grid; grid-template-columns: repeat(auto-fit,minmax(min(126px,100%),1fr)); gap: 12px; background: var(--bg); border-radius: 12px; padding: 14px}
+.measurements dt {color: var(--muted); font-size: 14px}
+.measurements dd {font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums}
+
 .goals {display: grid; gap: 18px; grid-template-columns: minmax(0,1fr)}
 .goal {display: grid; gap: 12px; overflow-wrap: anywhere}
 .goal h2 {font-size: 22px; font-weight: 650}

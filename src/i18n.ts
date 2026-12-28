@@ -2,6 +2,12 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
 const en = {
+  numeric: 'Numeric', threshold: 'Threshold', compare: 'Comparison',
+  '>=': 'At least', '<=': 'At most', '>': 'Above', '<': 'Below',
+  measureTarget: 'Target value', baseline: 'Baseline', unit: 'Unit', reading: 'Measurement',
+  latestValue: 'Latest', bestValue: 'Best', targetGap: 'Distance from target', logMeasurement: 'Add measurement',
+  measureHelp: 'The best recorded result determines completion. The optional baseline is for reference. The unit locks after the first entry.',
+  invalidMeasurement: 'Check the dates and numbers. Use up to six decimal places and values from −1 billion to 1 billion.',
   dashboard: 'Dashboard', 'vision-board': 'Vision Board', goals: 'Goal Tracker',
   challenges: 'Challenge Tracker', settings: 'Settings',
   home: 'Home', board: 'Board', targets: 'Goals', trials: 'Challenges',
@@ -47,6 +53,12 @@ const en = {
   navigation: 'Main navigation', skip: 'Skip to content',
 }
 const cs: typeof en = {
+  numeric: 'Číselný výkon', threshold: 'Dosažení hranice', compare: 'Porovnání',
+  '>=': 'Alespoň', '<=': 'Nejvýše', '>': 'Více než', '<': 'Méně než',
+  measureTarget: 'Cílová hodnota', baseline: 'Výchozí hodnota', unit: 'Jednotka', reading: 'Naměřená hodnota',
+  latestValue: 'Poslední měření', bestValue: 'Nejlepší výsledek', targetGap: 'Vzdálenost od cíle', logMeasurement: 'Přidat měření',
+  measureHelp: 'O splnění rozhoduje nejlepší záznam. Nepovinná výchozí hodnota slouží pro srovnání. Po prvním měření už jednotku nelze změnit.',
+  invalidMeasurement: 'Zkontroluj data a čísla. Použij nejvýše šest desetinných míst a hodnoty od −1 miliardy do 1 miliardy.',
   dashboard: 'Přehled', 'vision-board': 'Nástěnka vizí', goals: 'Sledování cílů',
   challenges: 'Sledování výzev', settings: 'Nastavení',
   home: 'Přehled', board: 'Nástěnka', targets: 'Cíle', trials: 'Výzvy',

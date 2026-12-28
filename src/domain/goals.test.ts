@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { progress, validGoal, type Goal } from './goals'
+import { decimal, measurements, progress, validGoal, type Goal } from './goals'
 import { createDemoContent } from '../data/preferences'
 
 const today = '2028-03-01'
@@ -9,6 +9,38 @@ const goal: Goal = {
   description:'', motivation:'', priority:'', deadline:'2028-02-29',
   type:'count', target:3, entries:[entry],
 }
+
+test('numeric results use best performance, not sums or baseline', () => {
+  const run: Goal = {...goal,type:'numeric',comparison:'>=',target:10,baseline:11,entries:[]}
+  expect(progress(run,today).status).toBe('notStarted')
+  run.entries = [{...entry,amount:6.5},{...entry,amount:5.5}]
+  expect(progress(run,today).status).toBe('inProgress')
+  run.entries.push({...entry,date:'2024-01-01',amount:10})
+  expect(measurements(run)).toMatchObject({best:10,current:5.5,gap:4.5,achieved:true})
+  expect(progress({...run,comparison:'<=',target:5.5},today).status).toBe('completed')
+})
+
+test('all four threshold comparisons handle equality and history corrections', () => {
+  for (const comparison of ['<','>','<=','>='] as const) {
+    const boundary: Goal = {...goal,type:'threshold',comparison,target:1}
+    expect(measurements(boundary).achieved).toBe(comparison.includes('='))
+    boundary.entries.push({...entry,amount:comparison.startsWith('<') ? 0.9 : 1.1})
+    expect(progress(boundary,today).status).toBe('completed')
+    expect(measurements(boundary).gap).toBe(0.1)
+    boundary.entries.pop()
+    expect(measurements(boundary).achieved).toBe(comparison.includes('='))
+  }
+})
+
+test('decimal inputs support both locales, zero and negative readings', () => {
+  expect(decimal('0,05')).toBe(0.05)
+  expect(decimal('-.5')).toBe(-0.5)
+  for (const value of ['','1e3','1.2,3','3.0000001','Infinity']) expect(decimal(value)).toBeNaN()
+  const cold: Goal = {...goal,type:'threshold',comparison:'<',target:0,baseline:0,entries:[{...entry,amount:-1.5}]}
+  expect(validGoal(cold,today)).toBe(true)
+  expect(validGoal({...cold,target:Infinity},today)).toBe(false)
+  expect(validGoal({...cold,type:'numeric'},today)).toBe(false)
+})
 
 test('count is derived from history and overdue excludes completed and cancelled goals', () => {
   expect(progress(goal,today)).toEqual({status:'inProgress',total:1,overdue:true})

@@ -1,5 +1,11 @@
 # Decisions
 
+## M3b
+
+- Numeric uses inclusive maximum or minimum performance. Threshold also supports strict comparisons. A qualifying historical reading keeps the goal achieved unless edits invalidate it. Baseline is reference only.
+- Latest means greatest calendar date, with insertion order breaking same-day ties. Distance is the absolute difference from the latest reading to the boundary.
+- Accept decimal comma or point and up to six fractional digits within ±1 billion. This keeps scaled differences inside the safe integer range. Lock the unit while history exists to avoid reinterpreting measurements.
+
 ## M3a
 
 - Keep goal type and period fixed to preserve history semantics. Accept backdated entries through the browser's current local day. Period groups goals without restricting entry dates.

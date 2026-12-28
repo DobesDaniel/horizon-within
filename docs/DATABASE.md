@@ -1,5 +1,9 @@
 # Browser storage
 
+## M3b
+
+Schema 3 remains compatible. Numeric and Threshold goals add comparison, optional baseline and unit to existing goal records. Each entry amount represents a single measurement. No new indexes or data migration are required. Completion and Count records retain their existing fields.
+
 ## M3a
 
 Dexie schema 3 adds goals keyed by UUID with indexes on scope and category. Scope is a fixed year or longTerm. The current-year preference resolves before querying. Each goal embeds entries with independent UUIDs, calendar dates, amounts and notes. Progress is derived on read. No existing records need conversion.

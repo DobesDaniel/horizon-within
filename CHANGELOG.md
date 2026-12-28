@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added Numeric and Threshold goals with localized decimal input, dated measurements, comparison rules and recalculation after history changes.
+
 - M3a introduces Completion and Count goals, dated progress history, period-specific lists, stale edit protection and safe category removal in Demo and Local.
 
 - M2.2 adds global annual and long-term selection, shared category management and an IndexedDB upgrade preserving prior preferences.

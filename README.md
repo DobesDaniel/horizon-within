@@ -8,7 +8,9 @@ A free, source-available personal development workspace by Daniel Dobeš.
 
 Explore five screens and switch between English and Czech. In Settings, choose System, Light or Dark and one of six accent colors. Use Tab to move between groups and arrow keys to select an option. Challenges and board editing are planned.
 
-Open Goal Tracker in the desired year or Long-term. Add a Completion goal for a single result or a Count goal for a cumulative positive integer target. Use Mark complete or Log progress to add a dated record with an optional note. Expand Progress history to correct or delete records. Editing a target recalculates the result. The type and period are fixed at creation.
+Open Goal Tracker in the desired year or Long-term. Use Completion for a single result and Count for a cumulative positive integer target. Numeric tracks a personal best in either direction. Threshold supports strict and inclusive boundaries. For example, two runs of 6 km and 5 km do not meet a 10 km Numeric goal.
+
+Use Add measurement for dated readings. Enter a comma or decimal point without thousands separators. The optional baseline is shown for reference. The unit is fixed while readings exist. Latest and best can differ. The distance shown is the absolute gap between the latest reading and the target, so zero does not imply success for strict comparisons. Expand Progress history to correct or delete records. Editing a target recalculates the result. The type and period are fixed at creation.
 
 Local goals remain in this browser profile. Demo goals disappear on reload or reset. There is no backup yet. Avoid relying on this preview as the only copy of important information.
 
