@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### M4.1
+
+- Added Challenge Tracker with an idea backlog, scheduling, daily completion and numeric targets, percentage-based results and editable check-ins.
+- Added an IndexedDB upgrade, cross-year views, cancellation and safe category removal in Demo and Local.
+
 ### M3.4
 
 - Added goal search, combined filters, sorting, weekly history, annual-to-long-term links and mobile form refinements.

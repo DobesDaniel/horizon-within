@@ -12,6 +12,8 @@ Milestone completion uses step IDs in the shared entry history. The consistency 
 
 GoalBrowser owns filter panel visibility. The goalList function combines temporary view filters with derived statuses. WeekResults requests individual ranges from the consistency calculation. The active GoalStore resolves links within the same workspace mode.
 
+Challenge Tracker reads the active ChallengeStore and CategoryStore. The domain evaluates daily outcomes independently of the overall success rule and derives period visibility from calendar dates. Both adapters enforce revisions and share validation.
+
 ## Planned boundaries
 
 - Feature components render views and invoke application operations.

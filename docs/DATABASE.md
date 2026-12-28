@@ -1,5 +1,11 @@
 # Browser storage
 
+## M4.1
+
+Dexie schema 4 adds challenges keyed by UUID with a category index. The additive upgrade leaves existing preferences, categories and goals intact. Ideas have empty start and end dates. Scheduling updates the same record. A challenge embeds one log per recorded calendar date with a note and either a boolean or numeric value. False denotes an explicit miss. No log represents missing information.
+
+Check revisions and category ownership before writes. Deleting a category detaches its goals and challenges and increments their revisions in one transaction. Deleting a challenge also deletes its logs. Cancellation preserves logs and disables check-ins until restored.
+
 ## M3.4 — Goal History and Refinement
 
 The optional longTermId field references one long-term goal in the same store. Only annual records may hold it. Schema 3 is unchanged. The Local adapter checks the target inside the write transaction. Deleting a long-term goal clears matching references and advances affected annual revisions atomically. Reverse links are queried from goals without a duplicate relationship table.

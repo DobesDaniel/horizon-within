@@ -40,7 +40,7 @@ export function decimal(text: string) {
     ? Number(text.replace(',', '.')) : NaN
 }
 
-function validDecimal(value: number) {
+export function validDecimal(value: number) {
   return Number.isFinite(value) && Math.abs(value) <= 1e9 && Number(value.toFixed(6)) === value
 }
 
@@ -74,7 +74,7 @@ export function progress(goal: Goal, today: string) {
   return { total, status, overdue, ...(measurement && {measurement}), ...(weekly && {weekly}) }
 }
 
-function validDate(date: string) {
+export function validDate(date: string) {
   return /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date))
     && new Date(date).toISOString().slice(0, 10) === date
 }

@@ -1,4 +1,6 @@
 import Dexie from 'dexie'
+import type { ChallengeStore } from '../application/ChallengeStore'
+import { validChallenge, type Challenge } from '../domain/challenges'
 import type { GoalStore } from '../application/GoalStore'
 import { localDay, validGoal, type Goal } from '../domain/goals'
 import type { CategoryStore, PreferenceStore } from '../application/PreferenceStore'
@@ -23,13 +25,14 @@ db.version(2).stores({ categories: 'id' }).upgrade(async tx => {
   await tx.table('categories').bulkAdd(defaultCategories())
 })
 db.version(3).stores({ goals: 'id,scope,category' })
+db.version(4).stores({ challenges: 'id,category' })
 db.on('populate', tx => tx.table('categories').bulkAdd(defaultCategories()))
 const goals = db.table<Goal, string>('goals')
-function detach(goal: Goal) {
+function detach(goal: Goal | Challenge) {
   goal.category = ''
   goal.revision++
 }
-function checkRevision(goal: Goal, existing?: Goal) {
+function checkRevision(goal: Goal | Challenge, existing?: Goal | Challenge) {
   if ((existing?.revision ?? 0) !== goal.revision) throw new Error('Stale goal')
 }
 function unlink(goal: Goal) {
@@ -61,22 +64,42 @@ export const localGoals: GoalStore = {
   }),
 }
 const categories = db.table<Category, string>('categories')
+const challengeTable = db.table<Challenge, string>('challenges')
+function nextChallenge(item: Challenge, previous: Challenge | undefined, linked: boolean) {
+  checkRevision(item, previous)
+  if (!linked || !validChallenge(item,localDay())) throw new Error('Invalid challenge')
+  return {...item, revision:item.revision+1}
+}
+export const localChallenges: ChallengeStore = {
+  list: () => challengeTable.toArray(),
+  save: item => db.transaction('rw', challengeTable, categories, async () => {
+    const linked = !item.category || Boolean(await categories.get(item.category))
+    await challengeTable.put(nextChallenge(item,await challengeTable.get(item.id),linked))
+  }),
+  remove: item => db.transaction('rw', challengeTable, async () => {
+    checkRevision(item,await challengeTable.get(item.id))
+    await challengeTable.delete(item.id)
+  }),
+}
 export const localCategories: CategoryStore = {
   list: () => categories.toArray(),
   async save(category) { await categories.put(category) },
-  remove: id => db.transaction('rw', categories, goals, async () => {
+  remove: id => db.transaction('rw', categories, goals, challengeTable, async () => {
+    await challengeTable.where('category').equals(id).modify(detach)
     await goals.where('category').equals(id).modify(detach)
     await categories.delete(id)
   }),
 }
 
 export function createDemoContent() {
+  const daily = new Map<string,Challenge>()
   const records = new Map<string, Goal>()
   const items = new Map(defaultCategories().map(item => [item.id, item]))
   const categories: CategoryStore = {
     async list() { return Array.from(items.values(), item => ({ ...item })) },
     async save(item) { items.set(item.id, { ...item }) },
     async remove(id) {
+      for (const item of daily.values()) if (item.category === id) detach(item)
       for (const goal of records.values()) if (goal.category === id) detach(goal)
       items.delete(id)
     },
@@ -95,7 +118,18 @@ export function createDemoContent() {
       records.delete(goal.id)
     },
   }
-  return { categories, goals }
+  const challenges: ChallengeStore = {
+    async list() { return structuredClone([...daily.values()]) },
+    async save(item) {
+      const next = nextChallenge(item,daily.get(item.id),!item.category || items.has(item.category))
+      daily.set(item.id,structuredClone(next))
+    },
+    async remove(item) {
+      checkRevision(item,daily.get(item.id))
+      daily.delete(item.id)
+    },
+  }
+  return { categories, goals, challenges }
 }
 const preferences = db.table<Preferences, string>('preferences')
 

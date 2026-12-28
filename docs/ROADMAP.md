@@ -23,7 +23,7 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M9 | Landing and polish | Accessibility, responsiveness and performance review |
 | M10 | Release readiness | CI, security checks, licensing and approved deployment |
 
-M1 through M3.4 are complete. All six goal types, weekly history, search, filters and annual links are available. M4.1 is next and awaits approval. M4.2 through M4.4 are proposed. Goal cover images remain part of the shared asset work in M5. PWA and additional layouts follow the first release.
+M1 through M4.1 are complete. Challenge Tracker supports ideas, scheduling, daily completion and daily numeric targets. M4.2 (Frequency and Cumulative) awaits approval. M4.3 and M4.4 are proposed. Goal cover images remain part of the shared asset work in M5. PWA and additional layouts follow the first release.
 
 ## Historical cross-reference
 

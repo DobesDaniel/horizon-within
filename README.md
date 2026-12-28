@@ -6,7 +6,11 @@ A free, source-available personal development workspace by Daniel Dobeš.
 
 ## Foundation preview
 
-Explore five screens and switch between English and Czech. In Settings, choose System, Light or Dark and one of six accent colors. Use Tab to move between groups and arrow keys to select an option. Challenges and board editing are planned.
+Explore five screens and switch between English and Czech. In Settings, choose System, Light or Dark and one of six accent colors. Use Tab to move between groups and arrow keys to select an option. Board editing is planned.
+
+Open Challenge Tracker to save an undated idea or schedule a challenge directly. Daily completion records a completed or missed day. Daily numeric target compares a single absolute daily reading with a positive minimum. Enter the day's total, not a new increment. Use Check in to select a date. Saving replaces that day's reading and note. Deleting the entry returns it to No entry.
+
+All dates from start through end count toward the required percentage. For example, 80% of 31 days requires 25 successful days. Results become final after the last day and recalculate after corrections. A challenge spanning two years appears in both. Long-term shows all challenges. Ideas are visible in every period. Demo changes disappear on reset or reload. Local changes stay in this browser profile.
 
 Open Goal Tracker in the desired year or Long-term. Use Completion for a single result and Count for a cumulative positive integer target. Numeric tracks a personal best in either direction. Threshold supports strict and inclusive boundaries. For example, two runs of 6 km and 5 km do not meet a 10 km Numeric goal.
 

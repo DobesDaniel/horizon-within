@@ -1,5 +1,12 @@
 # Decisions
 
+## M4.1
+
+- Filter a single challenge record by intersection with a calendar year. Show all scheduled challenges in Long-term and undated ideas everywhere.
+- Both endpoint dates count. Use the local calendar day for status and UTC day differences for durations. Start and end on the same day is valid. Only past days without entries appear in the missing count. The overall denominator includes every scheduled day.
+- Round required successes up from an integer percentage between 1 and 100. A numeric day succeeds at or above its minimum. Allow zero readings and positive targets, using the existing decimal input precision. Keep type and unit fixed while logs exist. Editing the target recomputes past results.
+- Dated logs can be corrected within the interval through today. A second save for the same date replaces the record. Prevent schedule edits that would orphan logs. No automatic goal progress updates.
+
 ## M3.4 — Goal History and Refinement
 
 - Keep filters temporary and scoped to the current view. Search titles without case or accent sensitivity. Use localized title ordering by default and for ties. Deadline sorting uses the weekly end date for Consistency, earliest first and undated last. Priority sorting places high first and unassigned last.
