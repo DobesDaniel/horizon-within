@@ -8,6 +8,23 @@ const item: Challenge = {
 }
 const log = (date:string,value:boolean|number=true) => ({date,value,note:''})
 
+test('Demo verifies goal ownership and detaches links without changing activity logs', async () => {
+  const {goals,challenges} = createDemoContent()
+  const linked = {...item,goalId:'g',logs:[log(item.start)]}
+  await expect(challenges.save(linked)).rejects.toThrow()
+  await goals.save({id:'g',revision:0,scope:'longTerm',title:'Read',type:'completion',
+    state:'active',category:'',deadline:'',description:'',motivation:'',priority:'',target:1,entries:[]})
+  await challenges.save(linked)
+  const [before] = await challenges.list()
+  const [goal] = await goals.all()
+  expect(goal.entries).toEqual([])
+  await goals.remove(goal)
+  const [after] = await challenges.list()
+  expect(after.goalId).toBeUndefined()
+  expect(after.logs).toEqual(linked.logs)
+  await expect(challenges.save({...before,goalId:undefined})).rejects.toThrow()
+})
+
 test('clock readings preserve midnight and reject invalid times', () => {
   for (const text of ['00:00','06:59','07:00','23:59']) expect(clockText(parseClock(text))).toBe(text)
   for (const text of ['24:00','12:60','7:00','','00:00:01']) expect(parseClock(text)).toBeNaN()

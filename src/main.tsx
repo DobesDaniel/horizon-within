@@ -79,8 +79,8 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
       {error && <p role="alert" className="panel mb-4">{t(error)}</p>}
       <Routes>
         <Route path="/dashboard" element={<Dashboard/>}/>
-        <Route path="/goals" element={<Goals key={mode + scope} scope={scope} store={goals} categories={categories}/>}/>
-        <Route path="/challenges" element={<Challenges key={mode + scope} scope={scope} store={challenges} categories={categories}/>}/>
+        <Route path="/goals" element={<Goals key={mode + scope} scope={scope} store={goals} categories={categories} challenges={challenges}/>}/>
+        <Route path="/challenges" element={<Challenges key={mode + scope} scope={scope} store={challenges} categories={categories} goals={goals}/>}/>
         {modules.filter(m => m.id === 'vision-board').map(({id, icon: Icon, hint}) => <Route key={id} path={'/' + id} element={
           <section className="panel empty">
             <span className="tile"><Icon/></span><h2>{t(hint)}</h2>

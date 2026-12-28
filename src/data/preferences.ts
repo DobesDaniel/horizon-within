@@ -49,6 +49,7 @@ function nextGoal(goal: Goal, existing: Goal | undefined, categoryExists: boolea
   return { ...goal, revision: goal.revision + 1 }
 }
 export const localGoals: GoalStore = {
+  all: () => goals.toArray(),
   list: scope => goals.where('scope').equals(scope).toArray(),
   linkedAnnual: () => goals.filter(g => !!g.longTermId).toArray(),
   save: goal => db.transaction('rw', goals, categories, async () => {
@@ -56,15 +57,20 @@ export const localGoals: GoalStore = {
     const parent = goal.longTermId ? await goals.get(goal.longTermId) : undefined
     await goals.put(nextGoal(goal, await goals.get(goal.id), linked, parent))
   }),
-  remove: goal => db.transaction('rw', goals, async () => {
+  remove: goal => db.transaction('rw', goals, challengeTable, async () => {
     const existing = await goals.get(goal.id)
     checkRevision(goal, existing)
     if (existing?.scope === 'longTerm') await goals.filter(g => g.longTermId === goal.id).modify(unlink)
+    await challengeTable.filter(item => item.goalId === goal.id).modify(detachGoal)
     await goals.delete(goal.id)
   }),
 }
 const categories = db.table<Category, string>('categories')
 const challengeTable = db.table<Challenge, string>('challenges')
+function detachGoal(item: Challenge) {
+  delete item.goalId
+  item.revision++
+}
 function nextChallenge(item: Challenge, previous: Challenge | undefined, linked: boolean) {
   checkRevision(item, previous)
   if (!linked || !validChallenge(item,localDay())) throw new Error('Invalid challenge')
@@ -72,8 +78,9 @@ function nextChallenge(item: Challenge, previous: Challenge | undefined, linked:
 }
 export const localChallenges: ChallengeStore = {
   list: () => challengeTable.toArray(),
-  save: item => db.transaction('rw', challengeTable, categories, async () => {
-    const linked = !item.category || Boolean(await categories.get(item.category))
+  save: item => db.transaction('rw', challengeTable, categories, goals, async () => {
+    const linked = (!item.category || Boolean(await categories.get(item.category)))
+      && (!item.goalId || Boolean(await goals.get(item.goalId)))
     await challengeTable.put(nextChallenge(item,await challengeTable.get(item.id),linked))
   }),
   remove: item => db.transaction('rw', challengeTable, async () => {
@@ -105,6 +112,7 @@ export function createDemoContent() {
     },
   }
   const goals: GoalStore = {
+    async all() { return structuredClone([...records.values()]) },
     async linkedAnnual() { return structuredClone([...records.values()].filter(g => g.longTermId)) },
     async list(scope) { return structuredClone([...records.values()].filter(g => g.scope === scope)) },
     async save(goal) {
@@ -115,13 +123,15 @@ export function createDemoContent() {
     async remove(goal) {
       checkRevision(goal, records.get(goal.id))
       for (const child of records.values()) if (child.longTermId === goal.id) unlink(child)
+      for (const item of daily.values()) if (item.goalId === goal.id) detachGoal(item)
       records.delete(goal.id)
     },
   }
   const challenges: ChallengeStore = {
     async list() { return structuredClone([...daily.values()]) },
     async save(item) {
-      const next = nextChallenge(item,daily.get(item.id),!item.category || items.has(item.category))
+      const next = nextChallenge(item,daily.get(item.id),(!item.category || items.has(item.category))
+        && (!item.goalId || records.has(item.goalId)))
       daily.set(item.id,structuredClone(next))
     },
     async remove(item) {

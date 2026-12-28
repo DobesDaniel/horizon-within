@@ -1,5 +1,9 @@
 # Browser storage
 
+## M4.4
+
+Schema 4 supports an optional goalId on each challenge, including ideas. The active store verifies that the goal exists before saving. Local goal deletion clears matching challenge references and increments their revisions inside the goal deletion transaction. Demo applies the same rules in memory. Calendar days and reverse links are derived, without additional tables.
+
 ## M4.3
 
 Schema 4 needs no migration. Threshold records add comparison and readingType (number or time). Time targets and readings are integers from 0 to 1439 representing minutes since midnight on the selected calendar date. A threshold log with boolean false represents an explicit miss without a measurement. It is distinct from numeric zero. Avoidance logs store true for compliance and false for a violation. Missing days have no record.

@@ -1,5 +1,11 @@
 # Decisions
 
+## M4.4
+
+- Group by derived status, then sort by start date, end date or localized title. Filters apply to the selected period and reset when switching periods or modes.
+- Display a monthly calendar per scheduled challenge. Respect the configured week start for frequency challenges and use Monday otherwise. Show counts for multi-entry days without assigning daily success to a weekly or cumulative target.
+- Allow one optional goal from any period in the same mode. Display related records in both modules. Never propagate progress or delete challenges when removing the goal.
+
 ## M4.3
 
 - Evaluate threshold readings independently each day. Apply the same strict and inclusive boundary comparisons as measured goals. Recalculate historical outcomes after a rule change. Keep the measurement kind and unit fixed while entries exist.

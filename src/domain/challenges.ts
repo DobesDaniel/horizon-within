@@ -3,6 +3,7 @@ import { weeklyProgress } from './consistency'
 
 export type ChallengeLog = { id?: string, date: string, value: boolean | number, note: string }
 export type Challenge = {
+  goalId?: string
   id: string, revision: number, title: string, description: string, motivation: string, category: string
   type: 'dailyCompletion' | 'dailyNumeric' | 'frequency' | 'cumulative' | 'threshold' | 'avoidance'
   comparison?: Comparison

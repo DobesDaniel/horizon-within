@@ -38,6 +38,12 @@ For Threshold, choose a number or time of day and one of four comparisons. A rea
 
 For Avoidance, name the rule you want to follow. Choose Rule followed or Rule broken for each day. There is no default answer. A missing entry cannot count toward success. Deleting a record restores No entry.
 
+Use the Challenge Tracker search and filters to narrow the list by name, category, type and status. Sorting by start, end or title applies within each status group. Select Ideas to review the backlog. Search ignores case and accents.
+
+Open Calendar on a scheduled challenge. Select a daily date to log or correct the result. For weekly and cumulative challenges, select a date and choose a new entry or an existing activity. The plus sign shows the number of records. Future days and cancelled challenges are read-only. Daily check-ins and progress history remain available outside the calendar.
+
+Choose an optional annual or long-term goal in the challenge editor. The goal shows its related challenges. Logging an activity does not advance the linked goal. Deleting the goal keeps the challenge and its history.
+
 ## Local development
 
 Use Node.js 24 and npm. No environment file or cloud account is required.

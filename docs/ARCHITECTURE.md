@@ -18,6 +18,8 @@ Weekly goals and challenges share weeklyProgress and WeekResults. The calculatio
 
 Measured goals and daily threshold challenges share the same numeric comparison function. Goals evaluate the best reading. Daily challenges evaluate each log independently and then apply the scheduled success percentage.
 
+ChallengeBrowser provides temporary filters and sorting. ChallengeCalendar reuses daily result rules and opens the same record editor as history. Multiple records on one date are selected by stable ID. Both tracker views resolve links through stores supplied by the active workspace.
+
 ## Planned boundaries
 
 - Feature components render views and invoke application operations.

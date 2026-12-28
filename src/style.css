@@ -1,5 +1,29 @@
 @import "tailwindcss";
 
+.challenge-meter {display: grid; gap: 4px; color: var(--muted)}
+.challenge-meter progress {min-width: 100%}
+.calendar {margin-top: 12px; max-width: 490px}
+.calendar button:disabled {cursor: default}
+.calendar .period:disabled {opacity: .45}
+.month-grid {display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; margin-block: 12px}
+.month-grid > span {color: var(--muted); font-size: 13px; text-align: center; align-self: center}
+.month-grid button {min-height: 48px; border-radius: 9px; background: var(--bg); cursor: pointer; font-size: 14px}
+.month-grid b {display: block; font-size: 12px}
+.month-grid [data-result=completed], .month-grid [data-result=recorded] {
+  background: light-dark(#d5f5e4,#143d34); color: light-dark(#135436,#91edc0)
+}
+.month-grid [data-result=missed] {background: light-dark(#ffe3e5,#502430); color: light-dark(#931937,#ffc1cf)}
+.month-grid [data-result=futureDay] {background: transparent; color: var(--muted); border: 1px dashed var(--line)}
+.month-grid [aria-current=date] {text-decoration: underline}
+.month-grid [aria-pressed=true], .month-grid button:enabled:hover {box-shadow: inset 0 0 0 2px var(--accent)}
+.calendar .calendar-key {font-size: 13px; margin-bottom: 12px}
+@media(max-width: 420px) {
+  .month-grid {gap: 2px}
+  .calendar .period {padding-inline: 6px}
+  .goal .entry {grid-template-columns: minmax(0,1fr) auto}
+  .goal .entry > div {grid-column: 1/-1}
+}
+
 .goal-browser {display: grid; gap: 12px; min-width: 0}
 .goal-browser input, .goal-browser select {
   border: 1px solid var(--muted); background: var(--surface); padding: 10px 12px;

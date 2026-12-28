@@ -6,9 +6,13 @@ import type { ChallengeStore } from '../application/ChallengeStore'
 import { categoryName, type Category } from '../domain/categories'
 import { challengeProgress, clockText, dayResult, individualLogs, inScope, parseClock, validChallenge, type Challenge } from '../domain/challenges'
 import { WeekResults } from './GoalBrowser'
+import { ChallengeBrowser, challengeTypes, defaults, statuses } from './ChallengeBrowser'
+import { ChallengeCalendar } from './ChallengeCalendar'
+import type { GoalStore } from '../application/GoalStore'
+import { progress, type Goal } from '../domain/goals'
 import { comparisons, decimal, localDay, type Comparison, type Scope } from '../domain/goals'
 
-type Props = { store: ChallengeStore, categories: CategoryStore, scope: Scope }
+type Props = { store: ChallengeStore, categories: CategoryStore, scope: Scope, goals: GoalStore }
 type Editor = { item: Challenge, date?: string, logId?: string }
 
 function logLabel(item: Challenge) {
@@ -30,7 +34,11 @@ function blank(start = ''): Challenge {
     type:'dailyCompletion', target:1, unit:'', percent:100, start, end:start, cancelled:false, logs:[]}
 }
 
-export function Challenges({store,categories,scope}: Props) {
+const normalize = (text:string) => text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim()
+
+export function Challenges({store,categories,scope,goals}: Props) {
+  const [filters,setFilters] = useState(defaults)
+  const [targets,setTargets] = useState<Goal[]>([])
   const {t,i18n} = useTranslation()
   const [rows,setRows] = useState<Challenge[]>([])
   const [labels,setLabels] = useState<Category[]>([])
@@ -51,11 +59,12 @@ export function Challenges({store,categories,scope}: Props) {
   const selected = mode?.logs.find(log => individualLogs(mode) ? log.id === editor?.logId : log.date === editor?.date)
   useEffect(() => {
     let active = true
-    Promise.all([store.list(),categories.list()]).then(([items,labels]) => {
+    Promise.all([store.list(),categories.list(),goals.all()]).then(([items,labels,choices]) => {
+      if (active) setTargets(choices)
       if (active) { setRows(items); setLabels(labels); setLoading(false) }
     }).catch(() => { if (active) setError('challengeError') })
     return () => {active = false}
-  },[store,categories,retry])
+  },[store,categories,retry,goals])
   useEffect(() => { if (editor) dialog.current?.showModal() },[editor?.item.id])
 
   async function commit(item:Challenge, remove = false) {
@@ -71,6 +80,7 @@ export function Challenges({store,categories,scope}: Props) {
       if (remove) await store.remove(item)
       else await store.save(item)
       setRows(await store.list())
+      if (!item.revision || (original && !original.start && item.start)) setFilters(defaults)
       setOutside(!remove && !inScope(item,scope) ? dateText(item.start) : '')
       dialog.current?.close()
     } catch { setError('challengeError') }
@@ -103,7 +113,8 @@ export function Challenges({store,categories,scope}: Props) {
     } else {
       const readingType = item.type === 'threshold' ? item.readingType ?? 'number' : undefined
       void commit({...item,title:field('title'),description:field('description'),motivation:field('motivation'),
-        category:field('category'),percent:Number(field('percent') || 100),start:field('start'),end:field('end'),
+        category:field('category'),goalId:field('goalId') || undefined,
+        percent:Number(field('percent') || 100),start:field('start'),end:field('end'),
         weekStart:item.type === 'frequency' ? (field('weekStart') === '0' ? 0 : 1) : undefined,
         readingType, comparison:item.type === 'threshold' ? field('comparison') as Comparison : undefined,
         target:item.type === 'dailyCompletion' || item.type === 'avoidance' ? 1
@@ -112,7 +123,13 @@ export function Challenges({store,categories,scope}: Props) {
   }
 
   const problem = error && <p role="alert">{t(error)}</p>
-  const visible = rows.filter(row => inScope(row,scope)).map(item => ({item,result:challengeProgress(item,today)}))
+  const scoped = rows.filter(row => inScope(row,scope))
+  const visible = scoped.map(item => ({item,result:challengeProgress(item,today)})).filter(({item,result}) =>
+    (!filters.status || filters.status === result.status)
+    && (!filters.category || filters.category === (item.category || 'none'))
+    && (!filters.type || filters.type === item.type)
+    && normalize(item.title).includes(normalize(filters.search)))
+  const goalLabel = (goal:Goal) => (goal.scope === 'longTerm' ? t('longTerm') : goal.scope)+' · '+goal.title
   const actionsDisabled = busy || loading
   return <section className="goals">
     <div className="flex flex-wrap gap-2">
@@ -121,20 +138,26 @@ export function Challenges({store,categories,scope}: Props) {
       <button className="period" disabled={actionsDisabled} onClick={() => setEditor({item:blank()})}>{t('newIdea')}</button>
     </div>
     {scope === 'longTerm' && <p>{t('allChallenges')}</p>}
+    {!!scoped.length && <ChallengeBrowser filters={filters} change={setFilters} labels={labels} count={visible.length}/>}
+    {!!scoped.length && !visible.length && <p className="panel">{t('noChallengeMatches')}</p>}
     {outside && <p role="status">{t('outsideYear',{date:outside})}</p>}
     {!editor && problem}
     {!editor && error && <button className="period" onClick={() => {setError('');setRetry(retry+1)}}>{t('retryChallenges')}</button>}
     {loading && !error && <p role="status">{t('loadingChallenges')}</p>}
-    {!loading && !visible.length && <div className="panel empty"><span className="tile"><Flag/></span>
+    {!loading && !scoped.length && <div className="panel empty"><span className="tile"><Flag/></span>
       <h2>{t('noChallenges')}</h2><p>{t('challengeHint')}</p></div>}
-    {['active','upcoming','idea','successful','unsuccessful','cancelled'].map(status => {
+    {statuses.map(status => {
       const items = visible.filter(row => row.result.status === status)
-        .sort(({item:a},{item:b}) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title,i18n.language))
+        .sort(({item:a},{item:b}) => {
+          const order = filters.sort === 'title' ? 0 : filters.sort === 'end' ? a.end.localeCompare(b.end) : a.start.localeCompare(b.start)
+          return order || a.title.localeCompare(b.title,i18n.language,{numeric:true})
+        })
       if (!items.length) return null
       return <section key={status} className="goals">
         <h2 className="text-xl font-semibold">{t(status)} · {items.length}</h2>
         {items.map(({item,result}) => {
           const {weekly,cumulative} = result
+          const goal = targets.find(g => g.id === item.goalId)
           const label = labels.find(c => c.id === item.category)
           const numeric = item.type === 'dailyNumeric'
           const isToday = today >= item.start && today <= item.end
@@ -143,6 +166,8 @@ export function Challenges({store,categories,scope}: Props) {
             <div className="flex flex-wrap gap-2 items-center"><Flag size={18}/>{t(item.type)}
               {label && <span className="category-label" data-accent={label.color}>{categoryName(label,t)}</span>}</div>
             <h3 className="text-xl font-semibold">{item.title}</h3>
+            {goal && <div className="related-goals"><strong>{t('linkedGoal')}</strong>
+              <p>{goalLabel(goal)} · {t(progress(goal,today).status)}</p></div>}
             {item.description && <p>{item.description}</p>}
             {item.motivation && <p><b>{t('motivation')} · </b>{item.motivation}</p>}
             {numeric && <strong>{t('dailyMinimum')} · {number.format(item.target)} {item.unit}</strong>}
@@ -167,6 +192,11 @@ export function Challenges({store,categories,scope}: Props) {
                 <div><dt>{t('missed')}</dt><dd>{result.missed}</dd></div>
                 <div><dt>{t('missingClosed')}</dt><dd>{result.missing}</dd></div>
               </dl>}
+              {!cumulative && <div className="challenge-meter">
+                <progress aria-label={item.title} max={weekly ? 100 : result.required}
+                  value={weekly ? weekly.closed ? 100*weekly.successful/weekly.closed : 0 : Math.min(result.required,result.successes)}/>
+                <small>{weekly ? t('successRate') : t('remainingDays',{count:Math.max(0,result.required-result.successes)})}</small>
+              </div>}
               {!individualLogs(item) && isToday && !item.cancelled && <strong>{t('todayCheck')} · {t(resultLabel(item,item.logs.find(l => l.date === today)))}</strong>}
             </>}
             <div className="flex flex-wrap gap-2">
@@ -181,6 +211,7 @@ export function Challenges({store,categories,scope}: Props) {
                 if (window.confirm(t('deleteChallenge',{name:item.title}))) void commit(item,true)
               }}><Trash2 size={17}/></button>
             </div>
+            {item.start && <ChallengeCalendar item={item} today={today} scope={scope} busy={busy} edit={(date,logId) => setEditor({item,date,logId})}/>}
             {item.start && <details><summary>{t('history')} ({item.logs.length})</summary>
               {weekly && <WeekResults weekly={weekly} format={dateText}/>}
               {!item.logs.length && <p>{t('noEntries')}</p>}
@@ -216,9 +247,7 @@ export function Challenges({store,categories,scope}: Props) {
           <label>{t('title')}<input name="title" required pattern=".*\S.*" maxLength={120} defaultValue={mode.title}/></label>
           <label>{t('challengeType')}<select value={mode.type} disabled={!!mode.logs.length}
             onChange={e => setEditor({item:{...mode,type:e.target.value as Challenge['type']}})}>
-            <option value="dailyCompletion">{t('dailyCompletion')}</option><option value="dailyNumeric">{t('dailyNumeric')}</option>
-            <option value="frequency">{t('frequency')}</option><option value="cumulative">{t('cumulative')}</option>
-            <option value="threshold">{t('threshold')}</option><option value="avoidance">{t('avoidance')}</option>
+            {challengeTypes.map(type => <option key={type} value={type}>{t(type)}</option>)}
           </select></label>
           {mode.type === 'avoidance' && <p>{t('avoidanceHelp')}</p>}
           {mode.type === 'threshold' && <>
@@ -254,6 +283,10 @@ export function Challenges({store,categories,scope}: Props) {
             <label>{t('challengeEnd')}<input type="date" name="end" required defaultValue={mode.end}/></label>
           </>}
           {mode.type !== 'cumulative' && <label>{t(mode.type === 'frequency' ? 'successPercent' : 'dayPercent')}<input type="number" name="percent" required min="1" max="100" defaultValue={mode.percent}/></label>}
+          <label>{t('linkedGoal')}<select name="goalId" defaultValue={mode.goalId}>
+            <option value="">{t('none')}</option>
+            {targets.map(goal => <option key={goal.id} value={goal.id}>{goalLabel(goal)}</option>)}
+          </select></label>
           <label>{t('category')}<select name="category" defaultValue={mode.category}>
             <option value="">—</option>{labels.map(c => <option key={c.id} value={c.id}>{categoryName(c,t)}</option>)}
           </select></label>

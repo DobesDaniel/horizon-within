@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### M4.4
+
+- Added monthly challenge calendars, date-based check-ins, activity selection and progress indicators.
+- Added search, combined filters, sorting within status groups and optional links to annual or long-term goals.
+- Preserved challenge history when deleting linked goals in Demo and Local.
+
 ### M4.3
 
 - Added numeric and clock-based threshold challenges, strict and inclusive comparisons, and explicit avoidance check-ins with separate missed and unrecorded days.

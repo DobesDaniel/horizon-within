@@ -2,6 +2,11 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
 const en = {
+  calendar: 'Calendar', prevMonth: 'Previous month', nextMonth: 'Next month', futureDay: 'Future',
+  recorded: 'Entries', linkedGoal: 'Linked goal', linkedChallenges: 'Linked challenges',
+  keepChallenges: 'Linked challenges and their history will be kept.',
+  searchChallenges: 'Search challenges by name', noChallengeMatches: 'No matching challenges. Try another name or reset the filters.',
+  start: 'Start date', end: 'End date', remainingDays: 'Successful days still needed · {{count}}',
   avoidance: 'Avoidance', readingType: 'Value type', numberValue: 'Number', clockValue: 'Time of day',
   dailyBoundary: 'Daily boundary', clockHelp: 'Compare times within one calendar day, from 00:00 to 23:59.',
   avoidanceHelp: 'Confirm whether you followed the rule. A day without an entry never counts as a success.',
@@ -96,6 +101,11 @@ const en = {
   navigation: 'Main navigation', skip: 'Skip to content',
 }
 const cs: typeof en = {
+  calendar: 'Kalendář', prevMonth: 'Předchozí měsíc', nextMonth: 'Další měsíc', futureDay: 'Budoucí den',
+  recorded: 'Počet záznamů', linkedGoal: 'Propojený cíl', linkedChallenges: 'Propojené výzvy',
+  keepChallenges: 'Propojené výzvy a jejich historie zůstanou zachované.',
+  searchChallenges: 'Hledat výzvy podle názvu', noChallengeMatches: 'Výběru neodpovídá žádná výzva. Zkus jiný název nebo zruš filtry.',
+  start: 'Datum začátku', end: 'Datum konce', remainingDays: 'Zbývající počet úspěšných dnů · {{count}}',
   avoidance: 'Vynechání návyku', readingType: 'Typ hodnoty', numberValue: 'Číslo', clockValue: 'Denní čas',
   dailyBoundary: 'Denní hranice', clockHelp: 'Časy se porovnávají v rámci jednoho dne od 00:00 do 23:59.',
   avoidanceHelp: 'Potvrď, zda se ti podařilo dodržet pravidlo. Den bez záznamu se nikdy nepočítá jako úspěch.',

@@ -9,10 +9,14 @@ import type { GoalStore } from '../application/GoalStore'
 import { categoryName, type Category } from '../domain/categories'
 import { comparisons, decimal, localDay, measured, progress, validGoal, type Entry, type Goal, type Scope } from '../domain/goals'
 
-type Props = { store: GoalStore, categories: CategoryStore, scope: Scope }
+import type { ChallengeStore } from '../application/ChallengeStore'
+import { challengeProgress, type Challenge } from '../domain/challenges'
+
+type Props = { store: GoalStore, categories: CategoryStore, scope: Scope, challenges: ChallengeStore }
 type Editor = { kind: 'goal', goal?: Goal } | { kind: 'entry', goal: Goal, entry?: Entry }
 
-export function Goals({store, categories, scope}: Props) {
+export function Goals({store, categories, scope, challenges}: Props) {
+  const [linkedChallenges,setLinkedChallenges] = useState<Challenge[]>([])
   const {t, i18n} = useTranslation()
   const [rows, setRows] = useState<Goal[]>([])
   const [related, setRelated] = useState<Goal[]>([])
@@ -31,11 +35,12 @@ export function Goals({store, categories, scope}: Props) {
   const format = (date: string) => new Date(date + 'T12:00:00').toLocaleDateString(i18n.language)
   useEffect(() => {
     let active = true
-    Promise.all([store.list(scope), categories.list(), scope === 'longTerm' ? store.linkedAnnual() : store.list('longTerm')]).then(([goals, items, links]) => {
+    Promise.all([store.list(scope), categories.list(), scope === 'longTerm' ? store.linkedAnnual() : store.list('longTerm'), challenges.list()]).then(([goals, items, links, daily]) => {
+      if (active) setLinkedChallenges(daily.filter(c => c.goalId))
       if (active) { setRows(goals); setLabels(items); setRelated(links); setLoading(false) }
     }).catch(() => { if (active) setError('goalError') })
     return () => {active = false}
-  }, [store, categories, scope, retry])
+  }, [store, categories, scope, retry, challenges])
 
   function open(next: Editor) {
     setType(next.goal?.type ?? 'completion')
@@ -118,6 +123,7 @@ export function Goals({store, categories, scope}: Props) {
     {visible.map(({item,result}) => {
       const {status, total, overdue, measurement, weekly} = result
       const links = related.filter(other => scope === 'longTerm' ? other.longTermId === item.id : item.longTermId === other.id)
+      const linked = linkedChallenges.filter(c => c.goalId === item.id)
       const schedule = item.schedule
       const lastDay = schedule?.end && schedule.end < today ? schedule.end : today
       const value = (n?: number) => n === undefined ? '—' : [number.format(n), item.unit].filter(Boolean).join(' ')
@@ -130,6 +136,10 @@ export function Goals({store, categories, scope}: Props) {
           <span className="badge ml-auto">{t(status)}</span>
         </div>
         <h2>{item.title}</h2>
+        {!!linked.length && <div className="related-goals">
+          <strong>{t('linkedChallenges')}</strong>
+          {linked.map(c => <p key={c.id}>{c.title} · {t(challengeProgress(c,today).status)}</p>)}
+        </div>}
         {links.length > 0 && <div className="related-goals">
           <strong>{t(scope === 'longTerm' ? 'annualLinks' : 'longTermLink')}</strong>
           {links.map(link => <p key={link.id}>{typeof link.scope === 'number' && link.scope+' · '}{link.title} · {t(progress(link,today).status)}</p>)}
@@ -177,7 +187,8 @@ export function Goals({store, categories, scope}: Props) {
               {t(weekly ? 'addActivity' : measurement ? 'logMeasurement' : item.type === 'count' ? 'logProgress' : 'finishGoal')}</button>}
           <button className="period" onClick={() => open({kind:'goal',goal:item})}><Pencil size={16}/>{t('edit')}</button>
           <button className="period" disabled={busy} aria-label={t('remove')+' '+item.title} onClick={() => {
-            if (window.confirm(t('deleteGoal',{name:item.title}) + (scope === 'longTerm' ? ' '+t('unlinkNotice') : ''))) void commit(item,true)
+            if (window.confirm(t('deleteGoal',{name:item.title}) + (scope === 'longTerm' ? ' '+t('unlinkNotice') : '')
+              + (linked.length ? ' '+t('keepChallenges') : ''))) void commit(item,true)
           }}><Trash2 size={17}/></button>
         </div>
         <details><summary>{t('history')} ({item.entries.length})</summary>
