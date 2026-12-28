@@ -1,5 +1,12 @@
 # Decisions
 
+## M3c
+
+- Require at least one equally weighted step. Retain the step ID on rename. Require explicit removal of its completion before deleting a completed step.
+- Each dated activity counts once, including multiple activities on the same day. Default to Monday, three weekly activities and 100% of weeks. Store week start per goal.
+- Include both dates. For partial weeks require ceil(frequency × eligible days / 7). Count empty closed weeks as unsuccessful. Exclude open weeks. Compare exact fractions to the selected percentage.
+- Fixed schedules finish after the last day. Open schedules have no automatic completion. Corrections and rule changes recalculate all weeks. Reject dates that would orphan existing activities. Pausing stops new logging but does not shift calendar boundaries.
+
 ## M3b
 
 - Numeric uses inclusive maximum or minimum performance. Threshold also supports strict comparisons. A qualifying historical reading keeps the goal achieved unless edits invalidate it. Baseline is reference only.

@@ -1,5 +1,8 @@
+import { weeklyProgress, type Schedule } from './consistency'
+
 export type Scope = number | 'longTerm'
-export type Entry = { id: string, date: string, amount: number, note: string }
+export type Step = { id: string, title: string }
+export type Entry = { id: string, date: string, amount: number, note: string, stepId?: string }
 export type Goal = {
   id: string
   revision: number
@@ -11,7 +14,9 @@ export type Goal = {
   priority: '' | 'low' | 'medium' | 'high'
   deadline: string
   state: 'active' | 'paused' | 'cancelled'
-  type: 'completion' | 'count' | 'numeric' | 'threshold'
+  type: 'completion' | 'count' | 'numeric' | 'threshold' | 'milestone' | 'consistency'
+  steps?: Step[]
+  schedule?: Schedule
   comparison?: Comparison
   unit?: string
   baseline?: number
@@ -58,11 +63,14 @@ export function measurements(goal: Goal) {
 export function progress(goal: Goal, today: string) {
   const measurement = measured(goal.type) ? measurements(goal) : undefined
   const total = measurement ? 0 : goal.entries.reduce((sum, entry) => sum + entry.amount, 0)
-  const completed = measurement ? measurement.achieved : total >= goal.target
+  const weekly = goal.schedule && goal.type === 'consistency'
+    ? weeklyProgress(goal.schedule, goal.target, goal.entries, today) : undefined
+  const completed = weekly ? weekly.achieved : measurement ? measurement.achieved : total >= goal.target
   const status = goal.state !== 'active' ? goal.state
-    : completed ? 'completed' : goal.entries.length ? 'inProgress' : 'notStarted'
+    : completed ? 'completed' : weekly?.ended ? 'endedBelowTarget'
+    : goal.entries.length ? 'inProgress' : 'notStarted'
   const overdue = Boolean(goal.deadline && goal.deadline < today && status !== 'completed' && status !== 'cancelled')
-  return measurement ? { total, status, overdue, measurement } : { total, status, overdue }
+  return { total, status, overdue, ...(measurement && {measurement}), ...(weekly && {weekly}) }
 }
 
 function validDate(date: string) {
@@ -73,6 +81,22 @@ function validDate(date: string) {
 export function validGoal(goal: Goal, today: string) {
   if (!goal.title.trim() || (goal.deadline && !validDate(goal.deadline))
     || !goal.entries.every(e => validDate(e.date) && e.date <= today)) return false
+  if (goal.type === 'milestone') {
+    const steps = goal.steps ?? []
+    const ids = new Set(steps.map(step => step.id))
+    return steps.length > 0 && goal.target === steps.length && ids.size === steps.length
+      && steps.every(step => step.id && step.title.trim())
+      && new Set(goal.entries.map(e => e.stepId)).size === goal.entries.length
+      && goal.entries.every(e => e.amount === 1 && e.stepId && ids.has(e.stepId))
+  }
+  if (goal.type === 'consistency') {
+    const s = goal.schedule
+    return !!s && validDate(s.start) && (!s.end || (validDate(s.end) && s.end >= s.start))
+      && (s.weekStart === 0 || s.weekStart === 1)
+      && Number.isInteger(s.successPercent) && s.successPercent >= 1 && s.successPercent <= 100
+      && Number.isSafeInteger(goal.target) && goal.target > 0 && goal.target <= Number.MAX_SAFE_INTEGER / 7
+      && goal.entries.every(e => e.amount === 1 && e.date >= s.start && (!s.end || e.date <= s.end))
+  }
   if (measured(goal.type)) {
     return validDecimal(goal.target) && (goal.baseline === undefined || validDecimal(goal.baseline))
       && goal.comparison !== undefined && comparisons.includes(goal.comparison)

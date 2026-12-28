@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added Milestone checklists and Consistency goals with weekly activity tracking, proportional partial weeks and historical recalculation.
+
 - Added Numeric and Threshold goals with localized decimal input, dated measurements, comparison rules and recalculation after history changes.
 
 - M3a introduces Completion and Count goals, dated progress history, period-specific lists, stale edit protection and safe category removal in Demo and Local.

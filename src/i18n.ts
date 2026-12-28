@@ -2,6 +2,16 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
 const en = {
+  milestone: 'Milestone', consistency: 'Consistency', steps: 'Steps', step: 'Step', addStep: 'Add step',
+  stepHelp: 'Uncheck a completed step before removing it. Edit dates and notes in progress history.',
+  undoStep: 'Uncheck this step and remove its dated entry and note?',
+  weeklyTarget: 'Activities per week', startDay: 'Start date', endDay: 'End date (optional)',
+  weekStart: 'Week starts on', monday: 'Monday', sunday: 'Sunday', successPercent: 'Required successful weeks (%)',
+  scheduleHelp: 'Each entry counts as one activity. Partial weeks use a proportional target rounded up. Only closed weeks count. Leave the end date blank for ongoing tracking.',
+  invalidSchedule: 'Check the weekly target and dates. The period must include all existing activities.',
+  ongoing: 'Ongoing', perWeek: 'per week', thisWeek: 'This week', successfulWeeks: 'Successful weeks',
+  successRate: 'Success rate', requiredRate: 'Required', addActivity: 'Log activity', activity: 'Activity',
+  endedBelowTarget: 'Ended below target',
   numeric: 'Numeric', threshold: 'Threshold', compare: 'Comparison',
   '>=': 'At least', '<=': 'At most', '>': 'Above', '<': 'Below',
   measureTarget: 'Target value', baseline: 'Baseline', unit: 'Unit', reading: 'Measurement',
@@ -53,6 +63,16 @@ const en = {
   navigation: 'Main navigation', skip: 'Skip to content',
 }
 const cs: typeof en = {
+  milestone: 'Dílčí kroky', consistency: 'Pravidelnost', steps: 'Kroky', step: 'Krok', addStep: 'Přidat krok',
+  stepHelp: 'Před odebráním splněného kroku zruš jeho zaškrtnutí. Datum a poznámku upravíš v historii pokroku.',
+  undoStep: 'Zrušit splnění kroku a odstranit jeho záznam včetně poznámky?',
+  weeklyTarget: 'Počet aktivit týdně', startDay: 'Datum začátku', endDay: 'Datum konce (nepovinné)',
+  weekStart: 'Začátek týdne', monday: 'Pondělí', sunday: 'Neděle', successPercent: 'Požadovaný podíl úspěšných týdnů (%)',
+  scheduleHelp: 'Každý záznam znamená jednu aktivitu. V neúplném týdnu se požadavek poměrně sníží a zaokrouhlí nahoru. Hodnotí se jen uzavřené týdny. Pro průběžné sledování nech konec prázdný.',
+  invalidSchedule: 'Zkontroluj týdenní cíl a data. Období musí zahrnovat všechny zaznamenané aktivity.',
+  ongoing: 'Bez konce', perWeek: 'týdně', thisWeek: 'Tento týden', successfulWeeks: 'Úspěšné týdny',
+  successRate: 'Úspěšnost', requiredRate: 'Požadováno', addActivity: 'Zapsat aktivitu', activity: 'Aktivita',
+  endedBelowTarget: 'Ukončeno bez splnění',
   numeric: 'Číselný výkon', threshold: 'Dosažení hranice', compare: 'Porovnání',
   '>=': 'Alespoň', '<=': 'Nejvýše', '>': 'Více než', '<': 'Méně než',
   measureTarget: 'Cílová hodnota', baseline: 'Výchozí hodnota', unit: 'Jednotka', reading: 'Naměřená hodnota',

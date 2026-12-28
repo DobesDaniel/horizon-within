@@ -1,5 +1,9 @@
 # Browser storage
 
+## M3c
+
+Schema 3 remains unchanged. Milestone goals embed ordered steps with stable UUIDs and titles. Each completed step has one entry linked by stepId. Target is the number of steps. Consistency goals store weekly frequency in target and an embedded schedule with start, optional end (empty string when open), weekStart (0 Sunday or 1 Monday) and successPercent. Each activity entry has amount 1. Aggregates are calculated on read.
+
 ## M3b
 
 Schema 3 remains compatible. Numeric and Threshold goals add comparison, optional baseline and unit to existing goal records. Each entry amount represents a single measurement. No new indexes or data migration are required. Completion and Count records retain their existing fields.

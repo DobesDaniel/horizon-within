@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { StepFields, ScheduleFields } from './GoalRules'
 import { CheckCircle2, Hash, Pencil, Plus, Target, Trash2 } from 'lucide-react'
 import type { CategoryStore } from '../application/PreferenceStore'
 import type { GoalStore } from '../application/GoalStore'
@@ -40,7 +41,10 @@ export function Goals({store, categories, scope}: Props) {
 
   async function commit(goal: Goal, remove = false) {
     if (busy) return
-    if (!remove && !validGoal(goal, localDay())) { setError(measured(goal.type) ? 'invalidMeasurement' : 'invalidGoal'); return }
+    if (!remove && !validGoal(goal, localDay())) {
+      setError(goal.type === 'consistency' ? 'invalidSchedule' : measured(goal.type) ? 'invalidMeasurement' : 'invalidGoal')
+      return
+    }
     setBusy(true)
     setError('')
     try {
@@ -60,14 +64,22 @@ export function Goals({store, categories, scope}: Props) {
     if (editor.kind === 'entry') {
       const {goal, entry} = editor
       const next = { id: entry?.id ?? crypto.randomUUID(), date: field('date'), note: field('note'),
-        amount: measured(type) ? decimal(field('amount')) : goal.type === 'completion' ? 1 : Number(field('amount')) }
+        ...(entry?.stepId && {stepId: entry.stepId}),
+        amount: measured(type) ? decimal(field('amount')) : type === 'count' ? Number(field('amount')) : 1 }
       const entries = entry ? goal.entries.map(e => e.id === entry.id ? next : e) : [...goal.entries, next]
       void commit({...goal, entries})
     } else {
       const old = editor.goal
+      const ids = data.getAll('stepId')
+      const steps = data.getAll('stepTitle').map((title,i) => ({id: String(ids[i]), title: String(title).trim()}))
       void commit({ id: old?.id ?? crypto.randomUUID(), revision: old?.revision ?? 0, scope, type,
         title: field('title'), description: field('description'), motivation: field('motivation'),
         target: measured(type) ? decimal(field('target')) : type === 'count' ? Number(field('target')) : 1,
+        ...(type === 'milestone' && {steps, target: steps.length}),
+        ...(type === 'consistency' && {target:Number(field('target')), schedule:{
+          start:field('start'), end:field('end'), weekStart:field('weekStart') === '0' ? 0 as const : 1 as const,
+          successPercent:Number(field('successPercent')),
+        }}),
         ...(measured(type) && {
           comparison: field('comparison') as Goal['comparison'], unit: field('unit'),
           baseline: field('baseline') ? decimal(field('baseline')) : undefined,
@@ -90,7 +102,9 @@ export function Goals({store, categories, scope}: Props) {
     {!loading && !rows.length && <div className="panel empty"><span className="tile"><Target/></span>
       <h2>{t('noGoals')}</h2><p>{t('goalHint')}</p></div>}
     {rows.map(item => {
-      const {status, total, overdue, measurement} = progress(item,today)
+      const {status, total, overdue, measurement, weekly} = progress(item,today)
+      const schedule = item.schedule
+      const lastDay = schedule?.end && schedule.end < today ? schedule.end : today
       const value = (n?: number) => n === undefined ? '—' : [number.format(n), item.unit].filter(Boolean).join(' ')
       const category = labels.find(c => c.id === item.category)
       const Icon = measurement ? Target : item.type === 'count' ? Hash : CheckCircle2
@@ -114,14 +128,34 @@ export function Goals({store, categories, scope}: Props) {
           <div><dt>{t('bestValue')}</dt><dd>{value(measurement.best)}</dd></div>
           <div><dt>{t('targetGap')}</dt><dd>{value(measurement.gap)}</dd></div>
         </dl>}
-        {item.type === 'count' && <div className="flex items-center gap-3">
+        {weekly && schedule && <>
+          <p>{format(schedule.start)} – {schedule.end ? format(schedule.end) : t('ongoing')} · {item.target}× {t('perWeek')}</p>
+          <dl className="measurements">
+            {weekly.current && <div><dt>{t('thisWeek')}</dt><dd>{weekly.current.count} / {weekly.current.required}</dd></div>}
+            <div><dt>{t('successfulWeeks')}</dt><dd>{weekly.successful} / {weekly.closed}</dd></div>
+            <div><dt>{t('successRate')}</dt><dd>{weekly.closed ? number.format(100*weekly.successful/weekly.closed)+' %' : '—'}</dd></div>
+            <div><dt>{t('requiredRate')}</dt><dd>{schedule.successPercent} %</dd></div>
+          </dl>
+        </>}
+        {(item.type === 'count' || item.type === 'milestone') && <div className="flex items-center gap-3">
           <progress aria-label={item.title} value={Math.min(total,item.target)} max={item.target}/>
           <strong>{total} / {item.target}</strong>
         </div>}
+        {item.steps?.map(step => {
+          const done = item.entries.find(e => e.stepId === step.id)
+          return <label className="goal-step" key={step.id}>
+            <input type="checkbox" checked={!!done} disabled={busy || item.state !== 'active'} onChange={() => {
+              if (done && !window.confirm(t('undoStep'))) return
+              const entries = done ? item.entries.filter(e => e.id !== done.id)
+                : [...item.entries,{id:crypto.randomUUID(), stepId:step.id, amount:1, date:localDay(), note:''}]
+              void commit({...item,entries})
+            }}/><span>{step.title}</span>
+          </label>
+        })}
         <div className="flex flex-wrap gap-2">
-          {item.state === 'active' && (item.type !== 'completion' || !total) &&
+          {item.state === 'active' && !item.steps && (!schedule || schedule.start <= lastDay) && (item.type !== 'completion' || !total) &&
             <button disabled={busy} className="period action" onClick={() => open({kind:'entry',goal:item})}>
-              {t(measurement ? 'logMeasurement' : item.type === 'count' ? 'logProgress' : 'finishGoal')}</button>}
+              {t(weekly ? 'addActivity' : measurement ? 'logMeasurement' : item.type === 'count' ? 'logProgress' : 'finishGoal')}</button>}
           <button className="period" onClick={() => open({kind:'goal',goal:item})}><Pencil size={16}/>{t('edit')}</button>
           <button className="period" disabled={busy} aria-label={t('remove')+' '+item.title} onClick={() => {
             if (window.confirm(t('deleteGoal',{name:item.title}))) void commit(item,true)
@@ -130,7 +164,8 @@ export function Goals({store, categories, scope}: Props) {
         <details><summary>{t('history')} ({item.entries.length})</summary>
           {[...item.entries].reverse().sort((a,b) => b.date.localeCompare(a.date)).map(e =>
             <div className="entry" key={e.id}>
-              <div>{format(e.date)} · {measurement ? value(e.amount) : item.type === 'count' ? '+' + e.amount : t('completed')}<p>{e.note}</p></div>
+              <div>{format(e.date)} · {item.steps?.find(step => step.id === e.stepId)?.title ??
+                (weekly ? t('activity') : measurement ? value(e.amount) : item.type === 'count' ? '+' + e.amount : t('completed'))}<p>{e.note}</p></div>
               <button className="period" aria-label={t('editEntry')} onClick={() => open({kind:'entry',goal:item,entry:e})}><Pencil size={16}/></button>
               <button className="period" disabled={busy} aria-label={t('removeEntry')} onClick={() => {
                 if (window.confirm(t('removeEntry')+'?')) void commit({...item, entries:item.entries.filter(x => x.id !== e.id)})
@@ -148,7 +183,10 @@ export function Goals({store, categories, scope}: Props) {
           <label>{t('goalType')}<select value={type} disabled={Boolean(goal)} onChange={e => setType(e.target.value as Goal['type'])}>
             <option value="completion">{t('completion')}</option><option value="count">{t('count')}</option>
             <option value="numeric">{t('numeric')}</option><option value="threshold">{t('threshold')}</option>
+            <option value="milestone">{t('milestone')}</option><option value="consistency">{t('consistency')}</option>
           </select></label>
+          {type === 'milestone' && <StepFields goal={goal}/>}
+          {type === 'consistency' && <ScheduleFields goal={goal} today={today}/>}
           {measured(type) && <>
             <label>{t('compare')}<select key={type} name="comparison" defaultValue={goal?.comparison}>
               {comparisons.filter(op => type === 'threshold' || op.length === 2).map(op =>
@@ -166,7 +204,7 @@ export function Goals({store, categories, scope}: Props) {
           <label>{t('priority')}<select name="priority" defaultValue={goal?.priority}>
             <option value="">—</option>{['low','medium','high'].map(p => <option key={p} value={p}>{t(p)}</option>)}
           </select></label>
-          <label>{t('deadline')}<input type="date" name="deadline" defaultValue={goal?.deadline}/></label>
+          {type !== 'consistency' && <label>{t('deadline')}<input type="date" name="deadline" defaultValue={goal?.deadline}/></label>}
           <label>{t('goalState')}<select name="state" defaultValue={goal?.state}>
             {['active','paused','cancelled'].map(s => <option key={s} value={s}>{t(s)}</option>)}
           </select></label>
@@ -176,7 +214,9 @@ export function Goals({store, categories, scope}: Props) {
           <strong>{goal?.title}</strong>
           {measured(type) && <label>{t('reading')} {goal?.unit}<input name="amount" inputMode="decimal" required defaultValue={inputValue(entry?.amount)}/></label>}
           {type === 'count' && <label>{t('amount')}<input type="number" min="1" name="amount" required defaultValue={entry?.amount ?? 1}/></label>}
-          <label>{t('entryDate')}<input name="date" type="date" required max={today} defaultValue={entry?.date ?? today}/></label>
+          <label>{t('entryDate')}<input name="date" type="date" required min={goal?.schedule?.start}
+            max={goal?.schedule?.end && goal.schedule.end < today ? goal.schedule.end : today}
+            defaultValue={entry?.date ?? (goal?.schedule?.end && goal.schedule.end < today ? goal.schedule.end : today)}/></label>
           <label>{t('note')}<textarea name="note" defaultValue={entry?.note}/></label>
         </>}
         {problem}

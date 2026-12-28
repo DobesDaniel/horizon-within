@@ -1,0 +1,39 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Trash2 } from 'lucide-react'
+import type { Goal, Step } from '../domain/goals'
+
+const blank = (): Step => ({id: crypto.randomUUID(), title: ''})
+
+export function StepFields({goal}: {goal?: Goal}) {
+  const {t} = useTranslation()
+  const [steps, setSteps] = useState(() => goal?.steps ?? [blank()])
+  return <fieldset>
+    <legend>{t('steps')}</legend>
+    {steps.map((step, index) => <div key={step.id} className="flex items-center gap-2">
+      <input type="hidden" name="stepId" value={step.id}/>
+      <input name="stepTitle" aria-label={t('step')+' '+(index+1)} required maxLength={120}
+        pattern=".*\S.*" defaultValue={step.title}/>
+      <button type="button" aria-label={t('remove')+' '+t('step')+' '+(index+1)}
+        disabled={steps.length === 1 || goal?.entries.some(e => e.stepId === step.id)}
+        onClick={() => setSteps(steps.filter(s => s.id !== step.id))}><Trash2 size={17}/></button>
+    </div>)}
+    <button className="mt-2" type="button" onClick={() => setSteps([...steps,blank()])}>{t('addStep')}</button>
+    <p>{t('stepHelp')}</p>
+  </fieldset>
+}
+
+export function ScheduleFields({goal, today}: {goal?: Goal, today: string}) {
+  const {t} = useTranslation()
+  const s = goal?.schedule
+  return <>
+    <label>{t('weeklyTarget')}<input type="number" min="1" name="target" required defaultValue={goal?.target ?? 3}/></label>
+    <label>{t('startDay')}<input type="date" name="start" required defaultValue={s?.start ?? today}/></label>
+    <label>{t('endDay')}<input type="date" name="end" defaultValue={s?.end}/></label>
+    <label>{t('weekStart')}<select name="weekStart" defaultValue={s?.weekStart ?? 1}>
+      <option value="1">{t('monday')}</option><option value="0">{t('sunday')}</option>
+    </select></label>
+    <label>{t('successPercent')}<input type="number" name="successPercent" min="1" max="100" required defaultValue={s?.successPercent ?? 100}/></label>
+    <p>{t('scheduleHelp')}</p>
+  </>
+}

@@ -12,6 +12,10 @@ Open Goal Tracker in the desired year or Long-term. Use Completion for a single 
 
 Use Add measurement for dated readings. Enter a comma or decimal point without thousands separators. The optional baseline is shown for reference. The unit is fixed while readings exist. Latest and best can differ. The distance shown is the absolute gap between the latest reading and the target, so zero does not imply success for strict comparisons. Expand Progress history to correct or delete records. Editing a target recalculates the result. The type and period are fixed at creation.
 
+Choose Milestone for a checklist. Check a step to record completion today. Edit its date and note in Progress history. Unchecking removes the record after confirmation. Rename or add steps in Edit.
+
+Choose Consistency for weekly activity tracking. Set a start, optional inclusive end, weekly frequency, week start and required percentage of successful weeks. Log one entry per activity. The current week is displayed separately. A fixed period is evaluated after its last day. Leave the end empty to keep tracking indefinitely.
+
 Local goals remain in this browser profile. Demo goals disappear on reload or reset. There is no backup yet. Avoid relying on this preview as the only copy of important information.
 
 Open Settings or select the mode badge. The first visit starts in Demo. Switch to Local to save language, theme and accent in this browser profile. Each mode has independent settings. Returning to Demo in the same page session restores its temporary preferences. Reloading or confirming Reset Demo resets them. The last selected mode is remembered when browser storage is available.

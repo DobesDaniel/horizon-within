@@ -8,6 +8,8 @@ PeriodPicker updates the shared period preference. Categories uses the active Ca
 
 Goal Tracker receives a GoalStore and CategoryStore scoped to the active mode. Changing the mode or resolved period remounts the view. The shared goals domain validates entries and computes progress without React or Dexie. Both adapters enforce revisions before mutation.
 
+Milestone completion uses step IDs in the shared entry history. The consistency domain groups entries by calendar week using UTC day indices to avoid daylight-saving shifts. It counts empty weeks arithmetically without materializing a calendar.
+
 ## Planned boundaries
 
 - Feature components render views and invoke application operations.
