@@ -40,10 +40,10 @@ test('mobile Czech cumulative logs retain individual identities across reload an
   await expect(page.locator('dd')).toHaveText(['4,5 km','15,5 km'])
 })
 
-test('Demo frequency recalculates closed weeks after a correction', async ({page}) => {
+test('Local frequency recalculates closed weeks after a correction', async ({page}) => {
   await page.goto('./#/settings')
-  await page.getByText('Clear demo data').click()
-  await page.locator('.confirm .accept').click()
+  await page.getByText('Switch to Local').click()
+  await expect(page.locator('header .badge')).toHaveText('Local')
   await page.locator('nav a[href$="/challenges"]').click()
   const d = page.locator('.goal-editor')
   await page.locator('.period-switch > button').first().click()

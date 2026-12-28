@@ -5,7 +5,7 @@ import {CalendarDays,LayoutGrid,Table2,History,Ellipsis,X} from 'lucide-react'
 export type Display={view:'grid'|'table',changeView:(next:Display['view'])=>void}
 export function Views({view,changeView}:Display){
   const {t}=useTranslation()
-  return <div className="groups flex gap-1">
+  return <div className="groups view-switch flex gap-1">
     {(['grid','table'] as const).map(v=><button key={v} className="period" aria-label={t(v+'View')}
       title={t(v+'View')} aria-pressed={view===v} onClick={()=>changeView(v)}>
       {v==='grid'?<LayoutGrid size={18}/>:<Table2 size={18}/>}</button>)}

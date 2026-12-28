@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### M7.25.1
+
+- Simplified temporary Demo to one reset action and added filtered challenge counts to each group.
+
+### M7.21–M7.25
+
+- Added fast card editing, duplication, contextual actions and a compact formatting toolbar.
+- Aligned tracker card content, table metadata and view controls across screen sizes.
+- Replaced Not started with Active or Upcoming according to the schedule. Overdue remains independent.
+
 ### M7.13–M7.20
 
 - Added provisional brand assets and a Long-term first period selector.

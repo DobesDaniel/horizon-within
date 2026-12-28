@@ -37,7 +37,7 @@ test('only annual goals can link to existing long-term goals and deletion preser
 
 test('numeric results use best performance, not sums or baseline', () => {
   const run: Goal = {...goal,type:'numeric',comparison:'>=',target:10,baseline:11,entries:[]}
-  expect(progress(run,today).status).toBe('notStarted')
+  expect(progress(run,today).status).toBe('active')
   run.entries = [{...entry,amount:6.5},{...entry,amount:5.5}]
   expect(progress(run,today).status).toBe('inProgress')
   run.entries.push({...entry,date:'2024-01-01',amount:10})
@@ -70,7 +70,7 @@ test('decimal inputs support both locales, zero and negative readings', () => {
 test('count is derived from history and overdue excludes completed and cancelled goals', () => {
   expect(progress(goal,today)).toEqual({status:'inProgress',total:1,overdue:true})
   expect(progress(goal,goal.deadline).overdue).toBe(false)
-  expect(progress({...goal,entries:[]},today).status).toBe('notStarted')
+  expect(progress({...goal,entries:[]},today).status).toBe('active')
   expect(progress({...goal,entries:[entry,{...entry,id:'2',amount:3}]},today))
     .toEqual({status:'completed',total:4,overdue:false})
   expect(progress({...goal,state:'cancelled'},today).overdue).toBe(false)
@@ -94,4 +94,10 @@ test('category removal detaches goals and rejects stale updates', async () => {
   expect(await goals.list(goal.scope)).toMatchObject([{category:'',entries:[entry]}])
   await expect(goals.save({...snapshot, category:''})).rejects.toThrow()
   expect(await goals.list('longTerm')).toEqual([])
+})
+
+test('undated completion goals are immediately active and overdue is independent',()=>{
+  const single:Goal={...goal,type:'completion',target:1,deadline:'',entries:[]}
+  expect(progress(single,today)).toMatchObject({status:'active',overdue:false})
+  expect(progress({...single,deadline:'2028-02-28'},today)).toMatchObject({status:'active',overdue:true})
 })

@@ -42,10 +42,10 @@ test('Czech local threshold keeps best result until corrected', async ({page}) =
   await expect(status).toHaveText('Probíhá')
 })
 
-test('numeric performance in Demo is never cumulative', async ({page}) => {
+test('numeric performance in Local is never cumulative', async ({page}) => {
   await page.goto('./#/settings')
-  await page.getByText('Clear demo data').click()
-  await page.locator('.confirm .accept').click()
+  await page.getByText('Switch to Local').click()
+  await expect(page.locator('header .badge')).toHaveText('Local')
   await page.locator('nav a[href$="/goals"]').click()
   await page.getByText('Add goal').click()
   const d = page.locator('.goal-editor')

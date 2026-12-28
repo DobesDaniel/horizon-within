@@ -36,8 +36,8 @@ test('local checklist retains completed steps after rename, reload and undo', as
 test('Czech mobile weekly goal recalculates after a historical deletion', async ({page}) => {
   await page.setViewportSize({width:320,height:780})
   await page.goto('./#/settings')
-  await page.getByText('Clear demo data').click()
-  await page.locator('.confirm .accept').click()
+  await page.getByText('Switch to Local').click()
+  await expect(page.locator('header .badge')).toHaveText('Local')
   await page.getByRole('combobox').selectOption('cs')
   await expect(page.locator('h1')).toHaveText('Nastavení')
   await page.locator('nav a').nth(3).click()

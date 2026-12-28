@@ -75,8 +75,8 @@ test('dashboard opens the goal editor once and derives results from saved progre
 
 test('idea, challenge check-in and board creation use their existing dialogs',async({page})=>{
   await page.goto('./#/settings')
-  await page.getByText('Clear demo data').click()
-  await page.locator('.confirm .accept').click()
+  await page.getByText('Switch to Local').click()
+  await expect(page.locator('header .badge')).toHaveText('Local')
   await home(page)
   const actions=page.locator('.dash-actions')
   const d=page.getByRole('dialog')

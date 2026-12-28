@@ -99,7 +99,6 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
               {mode === 'demo' && <button disabled={busy} onClick={async() => {
                 if (await ask(t('confirmReset'),'resetDemo')) {resetDemo();notify()}
               }}>{t('resetDemo')}</button>}
-              {mode==='demo'&&<button disabled={busy} onClick={async()=>{if(await ask(t('confirmEmpty'),'emptyDemo'))resetDemo(true)}}>{t('emptyDemo')}</button>}
             </div>
           </div>
           <h2 className="settings-title">{t('generalSettings')}</h2>

@@ -78,7 +78,7 @@
 
 - Keep goal type and period fixed to preserve history semantics. Accept backdated entries through the browser's current local day. Period groups goals without restricting entry dates.
 - Completion has at most one unit entry. Count sums positive integer increments and preserves excess above target. Correct mistakes by editing or deleting entries.
-- Active tracking derives Not started, In progress or Completed. On hold and Cancelled override derived status until reactivated. Overdue applies after the deadline except for completed or cancelled goals.
+- Active tracking derives Active, Upcoming, In progress, Completed or Ended below target. On hold and Cancelled override derived status until reactivated. Overdue applies after the deadline except for completed or cancelled goals.
 
 ## M2.2
 
@@ -106,3 +106,7 @@
 ## M7.13–M7.20
 
 Use installed fonts to keep the board offline and avoid external requests. Share tracker controls across goals and challenges while preserving separate domain rules. The owner deferred logo approval to M9 (Landing and polish).
+
+## M7.21–M7.25
+
+Derive Upcoming from a future consistency start date. Use Active for goals awaiting their first entry. Group both with In progress for browsing. No stored status needs migration. Keep independent image ownership on duplicate by saving a new blob ID in the existing board transaction. Keep the final logo review in M9.

@@ -18,7 +18,7 @@ test('local preferences survive reload, mode changes and demo reset', async ({pa
   await expect(shell).toHaveAttribute('data-accent','coral')
   await page.getByText('Přejít do dema').click()
   await page.getByRole('radio', {name:'Ocean'}).check()
-  await page.getByText('Restore sample data').click()
+  await page.getByText('Reset Demo').click()
   await page.locator('.confirm .accept').click()
   await expect(shell).toHaveAttribute('data-accent','blue')
   await page.reload()

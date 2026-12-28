@@ -1,4 +1,4 @@
-import {Detail,SortHeader,Views,type Display} from './Tracker'
+import {Detail,SortHeader,type Display} from './Tracker'
 import {ask,notify,useDismiss} from './Feedback'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -9,7 +9,7 @@ import type { ChallengeStore } from '../application/ChallengeStore'
 import { categoryName, type Category } from '../domain/categories'
 import { challengeProgress, clockText, dayResult, individualLogs, inScope, parseClock, validChallenge, type Challenge } from '../domain/challenges'
 import { WeekResults } from './GoalBrowser'
-import { ChallengeBrowser, challengeTypes, defaults, statuses } from './ChallengeBrowser'
+import { ChallengeBrowser, challengeGroup, challengeTypes, defaults, statuses } from './ChallengeBrowser'
 import { ChallengeCalendar } from './ChallengeCalendar'
 import type { GoalStore } from '../application/GoalStore'
 import { progress, type Goal } from '../domain/goals'
@@ -114,7 +114,7 @@ export function Challenges({view,changeView,weekStart,store,categories,scope,goa
       const previous=rows.find(row=>row.id===item.id)
       if (!remove && (!previous || previous.cancelled!==item.cancelled || previous.start!==item.start || previous.end!==item.end)){
         const status=challengeProgress(item,localDay()).status
-        setFilters({...defaults,group:status==='idea'?'idea':['active','upcoming'].includes(status)?'now':'archive'})
+        setFilters({...defaults,group:challengeGroup(status)})
       }
       setOutside(!remove && !inScope(item,scope) ? dateText(item.start) : '')
       notify()
@@ -160,23 +160,24 @@ export function Challenges({view,changeView,weekStart,store,categories,scope,goa
 
   const problem = error && <p role="alert">{t(error)}</p>
   const scoped = rows.filter(row => inScope(row,scope))
-  const visible = scoped.map(item => ({item,result:challengeProgress(item,today)})).filter(({item,result}) =>
-    (filters.group==='all'||(filters.group==='now'?['active','upcoming'].includes(result.status):filters.group==='idea'?result.status==='idea':['successful','unsuccessful','cancelled'].includes(result.status)))
-    && (!filters.status || filters.status === result.status)
+  const matches = scoped.map(item => ({item,result:challengeProgress(item,today)})).filter(({item,result}) =>
+    (!filters.status || filters.status === result.status)
     && (!filters.category || filters.category === (item.category || 'none'))
     && (!filters.type || filters.type === item.type)
     && normalize(item.title).includes(normalize(filters.search)))
+  const counts={now:0,idea:0,archive:0,all:matches.length}
+  for(const {result} of matches)counts[challengeGroup(result.status)]++
+  const visible=matches.filter(({result})=>filters.group==='all'||challengeGroup(result.status)===filters.group)
   const goalLabel = (goal:Goal) => (goal.scope === 'longTerm' ? t('longTerm') : goal.scope)+' · '+goal.title
   const actionsDisabled = busy || loading
   return <section className="goals">
     <div className="track-toolbar"><div className="track-heading">
-      <Views view={view} changeView={changeView}/>
       <button className="period action" disabled={actionsDisabled} onClick={() => setEditor({item:blank(start)})}>
         <Plus size={18}/>{t('newChallenge')}</button>
       <button className="period" disabled={actionsDisabled} onClick={() => setEditor({item:blank()})}>{t('newIdea')}</button>
     </div>
 
-    {!!scoped.length && <ChallengeBrowser filters={filters} change={setFilters} labels={labels} count={visible.length}/>}
+    {!!scoped.length && <ChallengeBrowser view={view} changeView={changeView} filters={filters} change={setFilters} labels={labels} counts={counts}/>}
     </div>
     {scope === 'longTerm' && <p>{t('allChallenges')}</p>}
     {!!scoped.length && !visible.length && <p className="panel">{t('noChallengeMatches')}</p>}
@@ -205,7 +206,7 @@ export function Challenges({view,changeView,weekStart,store,categories,scope,goa
           const isToday = today >= item.start && today <= item.end
           const last = item.end < today ? item.end : today
           return <article className="panel goal" key={item.id}>
-            <div className="flex flex-wrap gap-2 items-center"><Flag size={18}/>{t(item.type)}
+            <div className="track-meta"><span><Flag size={18}/>{t(item.type)}</span>
               {label && <span className="category-label" data-accent={label.color}>{categoryName(label,t)}</span>}</div>
             <Detail title={item.title} calendar={item.start && <ChallengeCalendar weekStart={weekStart} item={item} today={today} scope={scope} busy={busy} edit={(date,logId) => setEditor({item,date,logId})}/>} count={item.logs.length} actions={<>
               {isToday&&!item.cancelled&&<button className="period" onClick={()=>setEditor({item,date:today})}>{t('fullLog')}</button>}

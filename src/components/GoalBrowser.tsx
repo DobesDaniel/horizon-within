@@ -24,7 +24,7 @@ export function GoalBrowser({filters, change, labels, count}: Props) {
     <div className="flex flex-wrap gap-2">
       <input type="search" aria-label={t('searchGoals')} placeholder={t('searchGoals')}
         value={filters.search} onChange={e => change({...filters,search:e.target.value})}/>
-      <button className="period" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+      <button className="period" aria-label={t('filters')+(active?' ('+active+')':'')} aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
         <SlidersHorizontal size={17}/>{t('filters')}{active > 0 && ' ('+active+')'}
       </button>
     </div>
@@ -32,7 +32,7 @@ export function GoalBrowser({filters, change, labels, count}: Props) {
       {select('category','category',['none'])}
       {select('type','goalType',['completion','count','numeric','threshold','milestone','consistency'])}
       {select('priority','priority',['high','medium','low','none'])}
-      {select('status','statusLabel',['notStarted','inProgress','completed','paused','cancelled','overdue','endedBelowTarget'])}
+      {select('status','statusLabel',['active','upcoming','inProgress','completed','paused','cancelled','overdue','endedBelowTarget'])}
       {select('sort','sortGoals',['smart','title','deadline','priority'])}
     </div>}
     {(active > 0 || filters.search || filters.sort !== 'smart') && <div className="flex items-center justify-between">

@@ -51,8 +51,8 @@ test('annual links survive reload and unlink without losing local progress', asy
 test('mobile filtering, sorting, empty results and weekly pagination', async ({page}) => {
   await page.setViewportSize({width:320,height:780})
   await page.goto('./#/settings')
-  await page.getByText('Clear demo data').click()
-  await page.locator('.confirm .accept').click()
+  await page.getByText('Switch to Local').click()
+  await expect(page.locator('header .badge')).toHaveText('Local')
   await page.locator('nav a[href$="/goals"]').click()
   const d = page.locator('.goal-editor')
   for (const title of ['Alpha','Čtení']) {

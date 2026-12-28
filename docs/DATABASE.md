@@ -66,7 +66,7 @@ Confirmed deletion removes the category from the entire active workspace. See M3
 
 ## M2.1
 
-Demo uses an in-memory preference store for the current page lifetime. Switching modes does not copy preferences. Restoring samples or clearing demo data preserves the in-memory preferences after confirmation.
+Demo uses an in-memory preference store for the current page lifetime. Switching modes does not copy preferences. Reset Demo restores sample data and preserves the in-memory preferences after confirmation.
 
 Local uses Dexie with IndexedDB database `horizon-within-local`, version 1. The `preferences` store uses an explicit primary key `workspace` without secondary indexes. A missing row resolves to English, System and Teal. Each edit reads the latest row, validates the merged language, theme and accent, then writes it within one read-write transaction. Other tabs see changes on reload or their next update.
 

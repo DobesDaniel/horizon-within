@@ -35,3 +35,22 @@
   .vision-tools .period {font-size:14px;padding:4px}
   .vision-tools small {font-size:12px}
 }
+
+.vision-card{user-select:none;-webkit-touch-callout:none}
+.card-menu{position:fixed;inset:auto;margin:0;width:min(218px,94vw);max-height:92dvh;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 12px 40px #10283830;padding:6px}
+.card-menu::backdrop{background:#10283812}
+.card-menu div{display:grid}
+.card-menu button{padding:10px 14px;min-height:44px;text-align:left;border-radius:8px;cursor:pointer}
+.card-menu button:disabled{opacity:.5;cursor:default}
+.card-menu button:enabled:is(:hover,:focus-visible){color:var(--accent);background:var(--wash)}
+.format-strip{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:12px}
+.editor .format-strip label{display:grid;place-items:center;position:relative;width:38px;height:40px;border:1px solid var(--line);border-radius:8px;font-weight:700}
+.editor .format-strip label:has(:checked){background:var(--wash);border-color:var(--accent);color:var(--accent)}
+.format-strip label:focus-within{outline:2px solid var(--accent)}
+.format-strip svg{width:18px;height:18px}
+.editor .format-strip label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.editor .format-strip input[type=color]{height:40px;cursor:pointer}
+@media(max-width:410px){
+  .editor .format-strip label{width:calc((100% - 60px)/6)}
+  .editor .format-strip input[type=color]{width:36px}
+}

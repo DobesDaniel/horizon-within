@@ -67,6 +67,7 @@ test('round trip all stores including image cover, board, links and history',asy
   await nav.nth(4).click()
   await page.getByText('Image',{exact:true}).click()
   await d.getByLabel('Alternative text').fill('Lake')
+  await d.locator('.card-options summary').click()
   await d.locator('[type=file]').setInputFiles(image)
   await d.getByLabel('Linked goal').selectOption({index:1})
   await save(page)

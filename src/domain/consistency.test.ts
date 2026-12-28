@@ -44,3 +44,11 @@ test('each step accepts at most one matching completion', () => {
   expect(validGoal({...item,entries:[...item.entries,...item.entries]},'2024-01-04')).toBe(false)
   expect(validGoal({...item,steps:[]},'2024-01-04')).toBe(false)
 })
+
+test('future schedules activate on the start date and respect manual states',()=>{
+  const planned={...goal,entries:[]}
+  expect(progress(planned,'2023-12-29').status).toBe('upcoming')
+  expect(progress(planned,rule.start).status).toBe('active')
+  expect(progress({...planned,state:'paused'},'2023-12-29').status).toBe('paused')
+  expect(progress({...planned,state:'cancelled'},rule.start).status).toBe('cancelled')
+})

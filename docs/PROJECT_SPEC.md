@@ -1,7 +1,7 @@
 # HorizonWithin — Master Project Specification
 
 **Tagline:** See beyond. Grow within.  
-**Status:** Approved product direction; implementation not started.  
+**Status:** Approved product direction with milestone progress tracked in ROADMAP.md.
 **Repository / package:** `horizon-within`  
 **License:** PolyForm Noncommercial 1.0.0 (`PolyForm-Noncommercial-1.0.0`)
 
@@ -51,7 +51,7 @@ One long-term board and one board per year. Default Freeform Canvas, supporting 
 | Milestone | Checklist of steps |
 | Consistency | Frequency over a period, gym 3 times/week |
 
-Fields: title, type and type-specific parameters; optional description, motivation, category, deadline, priority, cover image and long-term goal link. Annual or long-term scope. Proposed statuses: Not started, In progress, Completed, On hold, Cancelled; overdue derived from deadline and status. Dated progress history with optional notes; edits/deletions recalculate progress. Support appropriate units, comparison direction and targets; distinguish current measurement, cumulative count and frequency. Define baseline, threshold equality, weekly boundaries and completion semantics before coding. Do not use a single generic percentage for all types. Optional relationships to challenges and vision items; no automatic challenge-to-goal progress propagation in MVP.
+Fields: title, type and type-specific parameters; optional description, motivation, category, deadline, priority, cover image and long-term goal link. Annual or long-term scope. Goal statuses: Active, Upcoming, In progress, Completed, Ended below target, On hold, Cancelled; overdue derived from deadline and status. Dated progress history with optional notes; edits/deletions recalculate progress. Support appropriate units, comparison direction and targets; distinguish current measurement, cumulative count and frequency. Define baseline, threshold equality, weekly boundaries and completion semantics before coding. Do not use a single generic percentage for all types. Optional relationships to challenges and vision items; no automatic challenge-to-goal progress propagation in MVP.
 
 ### 5.3 Challenge Tracker
 Ideas/backlog (undated), Upcoming, Active, Successful, Unsuccessful, Cancelled. Multiple simultaneous challenges and arbitrary durations. Six tracking types:
@@ -118,4 +118,4 @@ Exact schema and validation/progress formulas; canvas library and touch interact
 
 ## M7.13–M7.20
 
-The period switch starts with Long-term. Both trackers support compact grid and table views, detail panels and history. Vision Board supports standalone text, preset typography, text color and colored cards. Demo content can be restored or cleared independently of preferences. Final logo approval is deferred to M9 (Landing and polish).
+The period switch starts with Long-term. Both trackers support compact grid and table views, detail panels and history. Vision Board supports standalone text, preset typography, text color and colored cards. Reset Demo restores sample content while retaining session preferences. Both trackers show filtered counts on status groups. Final logo approval is deferred to M9 (Landing and polish).

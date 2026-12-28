@@ -136,25 +136,23 @@ export function Goals({view,changeView,selectScope,weekStart,boards,store, categ
   const goal = editor?.goal
   const entry = editor?.kind === 'entry' ? editor.entry : undefined
   const [group,setGroup]=useState('active')
-  const groupOf=(status:string)=>status==='completed'?'completed':['notStarted','inProgress'].includes(status)?'active':'archive'
+  const groupOf=(status:string)=>status==='completed'?'completed':['active','upcoming','inProgress'].includes(status)?'active':'archive'
   const matches=goalList(rows,filters,today,i18n.language)
   const visible=matches.filter(row=>group==='allOptions'||groupOf(row.result.status)===group)
   return <section className="goals">
-    <div className="flex items-center justify-between gap-2 flex-wrap">
-      <Views view={view} changeView={changeView}/>
-      <strong>{t('completed')} · {rows.filter(g => progress(g,today).status === 'completed').length} / {rows.length}</strong>
+    <div className="track-toolbar">
       <button className="period action" disabled={loading || busy} onClick={() => open({kind:'goal'})}><Plus size={18}/>{t('addGoal')}</button>
+    {!!rows.length && <GoalBrowser filters={filters} change={next=>{setFilters(next);if(next.status)setGroup('allOptions')}} labels={labels} count={visible.length}/>}
     </div>
     {!editor && problem}
     {!editor && error && <button className="period" onClick={() => {
       setLoading(true); setError(''); setRetry(retry+1)
     }}>{t('retryGoals')}</button>}
     {loading && !error && <p role="status">{t('loadingGoals')}</p>}
-    {!!rows.length&&<div className="groups track-heading">
+    {!!rows.length&&<div className="view-row"><div className="groups track-heading">
       {['active','completed','archive','allOptions'].map(key=><button className="period" key={key} aria-pressed={group===key}
         onClick={()=>{setGroup(key);setFilters({...filters,status:''})}}>{t(key)} · {matches.filter(row=>key==='allOptions'||groupOf(row.result.status)===key).length}</button>)}
-    </div>}
-    {!!rows.length && <GoalBrowser filters={filters} change={next=>{setFilters(next);if(next.status)setGroup('allOptions')}} labels={labels} count={visible.length}/>}
+    </div><Views view={view} changeView={changeView}/></div>}
     {!!rows.length && !visible.length && <p className="panel">{t('noMatches')}</p>}
     {!loading && !rows.length && <div className="panel empty"><span className="tile"><Target/></span>
       <h2>{t('noGoals')}</h2><p>{t('goalHint')}</p></div>}
@@ -170,8 +168,8 @@ export function Goals({view,changeView,selectScope,weekStart,boards,store, categ
       const Icon = measurement ? Target : item.type === 'count' ? Hash : CheckCircle2
       return <article id={'goal-'+item.id} tabIndex={-1} className="panel goal" key={item.id}>
         {item.cover && <PictureView store={boards} picture={item.cover} alt={item.title}/>}
-        <div className="flex items-center flex-wrap gap-2">
-          <Icon size={18}/>{t(item.type)}
+        <div className="track-meta">
+          <span><Icon size={18}/>{t(item.type)}</span>
           {category && <span className="category-label" data-accent={category.color}>{categoryName(category,t)}</span>}
           <span className="badge ml-auto">{t(status)}</span>
         </div>
@@ -239,13 +237,14 @@ export function Goals({view,changeView,selectScope,weekStart,boards,store, categ
           {item.priority && <span>{t('priority')} · {t(item.priority)}</span>}
           {item.deadline && <span>{t(overdue ? 'overdue' : 'deadline')} · {format(item.deadline)}</span>}
         </div>
+        <div className="track-value">
         {measurement&&<strong>{value(measurement.current)} / {value(item.target)}</strong>}
         {weekly&&<strong>{t('thisWeek')} · {weekly.current?.count??0} / {weekly.current?.required??item.target}</strong>}
         {(item.type === 'count' || item.type === 'milestone') && <div className="flex items-center gap-3">
           <progress aria-label={item.title} value={Math.min(total,item.target)} max={item.target}/>
           <strong>{total} / {item.target}</strong>
         </div>}
-        </div>
+        </div></div>
         <div className="track-actions">
           {canRecord(item,today) && !item.steps &&
             <button disabled={busy} className="period action" onClick={() => open({kind:'entry',goal:item})}>

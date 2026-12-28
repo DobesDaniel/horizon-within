@@ -36,7 +36,7 @@ test('styled free text and rotation persist in Local',async({page})=>{
   await expect(card.locator('.freeText')).toHaveCSS('font-weight','700')
 })
 
-test('views stay independent and demo actions preserve settings across year boundaries',async({page})=>{
+test('views stay independent and demo reset preserves settings across year boundaries',async({page})=>{
   await page.clock.setFixedTime(new Date(2028,0,1,12))
   await page.goto('./#/goals')
   await page.getByLabel('Table view').click()
@@ -51,12 +51,11 @@ test('views stay independent and demo actions preserve settings across year boun
   await row.getByText('Check in',{exact:true}).click()
   await expect(row).toContainText('Today · Completed')
   await page.locator('header .badge').click()
-  for(const name of ['Clear demo data','Restore sample data']){
-    await page.getByText(name,{exact:true}).click()
-    await page.locator('.confirm .accept').click()
-    await page.locator('nav a').nth(3).click()
-    if(name.startsWith('Clear'))await expect(page.getByText('No goals for this period yet')).toBeVisible()
-    else await expect(page.locator('.track-table .goal').first()).toBeVisible()
-    await page.locator('header .badge').click()
-  }
+  await expect(page.getByText('Clear demo data')).toHaveCount(0)
+  await page.getByText('Reset Demo',{exact:true}).click()
+  await page.locator('.confirm .accept').click()
+  await page.locator('nav a').nth(2).click()
+  await expect(row).toContainText('Today · No entry')
+  await page.locator('nav a').nth(3).click()
+  await expect(page.locator('.track-table .goal').first()).toBeVisible()
 })

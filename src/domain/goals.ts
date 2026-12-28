@@ -78,7 +78,8 @@ export function progress(goal: Goal, today: string) {
   const completed = weekly ? weekly.achieved : measurement ? measurement.achieved : total >= goal.target
   const status = goal.state !== 'active' ? goal.state
     : completed ? 'completed' : weekly?.ended ? 'endedBelowTarget'
-    : goal.entries.length ? 'inProgress' : 'notStarted'
+    : weekly && goal.schedule && goal.schedule.start > today ? 'upcoming'
+    : goal.entries.length ? 'inProgress' : 'active'
   const overdue = Boolean(goal.deadline && goal.deadline < today && status !== 'completed' && status !== 'cancelled')
   return { total, status, overdue, ...(measurement && {measurement}), ...(weekly && {weekly}) }
 }

@@ -29,3 +29,7 @@ Use the full sidebar above 980 CSS pixels, a compact rail with short labels from
 ## M7.13–M7.20
 
 The provisional mark uses deep teal #0F766E, sunrise gold #F2B84B and mist #E5F3EF. Keep branding independent of module accents. Assets in public/brand are provisional until the M9 design review. Board text uses Segoe UI, Georgia, Verdana, Trebuchet MS or Courier New.
+
+## M7.21–M7.25
+
+Place tracker actions and search above status groups. Align the view switch to the trailing grid edge and allow wrapping with explicit row gaps. Stack type and category in tables. Use row subgrids for neighboring cards and retain a flexible fallback. Board formatting uses labeled native controls with visible keyboard focus and selected states.

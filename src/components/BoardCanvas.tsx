@@ -1,4 +1,4 @@
-import {useRef,useState,type PointerEvent,type ReactNode} from 'react'
+import {useEffect,useRef,useState,type PointerEvent,type ReactNode} from 'react'
 import {useTranslation} from 'react-i18next'
 import {bound,clamp,type Box} from '../domain/vision'
 
@@ -44,9 +44,9 @@ export function useCanvas() {
 
 type Props={
   canvas:ReturnType<typeof useCanvas>,ids:string[],boxes:Record<string,Box>,selected:string,busy:boolean,
-  select:(id:string)=>void,save:(id:string,box:Box)=>void,render:(id:string)=>ReactNode,empty:string
+  edit:(id:string)=>void,menu:(id:string,x:number,y:number)=>void,select:(id:string)=>void,save:(id:string,box:Box)=>void,render:(id:string)=>ReactNode,empty:string
 }
-export function BoardCanvas({canvas,ids,boxes,selected,busy,select,save,render,empty}:Props) {
+export function BoardCanvas({edit,menu,canvas,ids,boxes,selected,busy,select,save,render,empty}:Props) {
   const {t}=useTranslation()
   const {viewport,view,setView,fit,center}=canvas
   const points=useRef(new Map<number,Point>())
@@ -57,14 +57,41 @@ export function BoardCanvas({canvas,ids,boxes,selected,busy,select,save,render,e
     points.current.set(e.pointerId,{x:e.clientX-rect.left,y:e.clientY-rect.top})
     return gesture(points.current)
   }
+  const hold=useRef<number|undefined>(undefined)
+  const lastTap=useRef({key:'',time:0})
+  function cancelHold(){window.clearTimeout(hold.current)}
+  useEffect(()=>{
+    // Touch gestures are handled by pointer events. A synthesized click could hit
+    // Save or a menu action underneath the finger when a dialog has just opened.
+    const element=viewport.current
+    const suppressClick=(event:TouchEvent)=>{if(event.cancelable)event.preventDefault()}
+    element?.addEventListener('touchend',suppressClick,{passive:false})
+    return ()=>{
+      cancelHold()
+      element?.removeEventListener('touchend',suppressClick)
+    }
+  },[viewport])
+  function openMenu(id:string,x:number,y:number){
+    cancelHold()
+    points.current.clear()
+    drag.current=undefined
+    setPreview(undefined)
+    lastTap.current.key=''
+    menu(id,x,y)
+  }
   function start(e:PointerEvent<HTMLDivElement>) {
     if (busy || e.button!==0 || points.current.size>=2) return
+    cancelHold()
     const target=e.target as HTMLElement
     const id=points.current.size ? '' : target.closest<HTMLElement>('[data-item]')?.dataset.item ?? ''
     e.currentTarget.setPointerCapture(e.pointerId)
     setPreview(undefined)
     drag.current={view,id,rotate:target.hasAttribute('data-rotate'),resize:target.hasAttribute('data-resize'),...track(e)}
     if (points.current.size===1) select(id)
+    if(id&&e.pointerType==='touch'&&!drag.current.resize&&!drag.current.rotate){
+      const {clientX,clientY}=e
+      hold.current=window.setTimeout(()=>openMenu(id,clientX,clientY),500)
+    }
   }
   function move(e:PointerEvent<HTMLDivElement>) {
     const d=drag.current
@@ -74,6 +101,7 @@ export function BoardCanvas({canvas,ids,boxes,selected,busy,select,save,render,e
     const dx=(a.x-d.start.x)/d.view.z,dy=(a.y-d.start.y)/d.view.z
     const box=boxes[d.id]
     if (!box || (!d.box && Math.hypot(dx,dy)*d.view.z<3)) return
+    cancelHold()
     if(d.rotate){
       const theta=(p:Point)=>Math.atan2(p.y-d.view.y-(box.y+box.height/2)*d.view.z,p.x-d.view.x-(box.x+box.width/2)*d.view.z)
       const angle=box.angle+(theta(a)-theta(d.start))*180/Math.PI
@@ -90,18 +118,20 @@ export function BoardCanvas({canvas,ids,boxes,selected,busy,select,save,render,e
       : {...box,x:box.x+dx,y:box.y+dy})
     setPreview({id:d.id,box:d.box})
   }
-  const lastTap=useRef({id:'',time:0})
   function finish(e:PointerEvent<HTMLDivElement>) {
+    cancelHold()
     if (!points.current.delete(e.pointerId)) return
     const d=drag.current
     drag.current=undefined
     setPreview(undefined)
-    if(d?.rotate&&!d.box&&e.type==='pointerup'){
-      if(lastTap.current.id===d.id&&e.timeStamp-lastTap.current.time<450){
-        save(d.id,{...boxes[d.id],angle:0})
-        lastTap.current={id:'',time:0}
-      }else lastTap.current={id:d.id,time:e.timeStamp}
-    }
+    if(d?.id&&!d.resize&&!d.box&&e.type==='pointerup'){
+      const key=(d.rotate?'angle:':'card:')+d.id
+      if(lastTap.current.key===key&&e.timeStamp-lastTap.current.time<400){
+        if(d.rotate)save(d.id,{...boxes[d.id],angle:0})
+        else edit(d.id)
+        lastTap.current.key=''
+      }else lastTap.current={key,time:e.timeStamp}
+    }else lastTap.current.key=''
     if (d?.box && e.type==='pointerup') save(d.id,d.box)
   }
   return <>
@@ -113,9 +143,19 @@ export function BoardCanvas({canvas,ids,boxes,selected,busy,select,save,render,e
           const box=preview?.id===id ? preview.box : boxes[id]
           return <button type="button" className="vision-card" data-item={id} key={id} aria-pressed={selected===id}
             style={{left:box.x,top:box.y,width:box.width,height:box.height,transform:'rotate('+box.angle+'deg)'}}
+            onContextMenu={e=>{
+              e.preventDefault()
+              if(!busy&&!points.current.size)openMenu(id,e.clientX,e.clientY)
+            }}
             onFocus={e=>{if(e.currentTarget.matches(':focus-visible')) fit([boxes[id]])}}
             onClick={e=>{if (!e.detail) select(id)}}
             onKeyDown={e=>{
+              if(!busy&&e.key==='F10'&&e.shiftKey){
+                e.preventDefault()
+                const rect=e.currentTarget.getBoundingClientRect()
+                openMenu(id,rect.left,rect.top)
+                return
+              }
               const delta:Record<string,number[]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}
               if (!delta[e.key] || busy) return
               e.preventDefault()

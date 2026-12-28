@@ -1,7 +1,7 @@
 import {ask,notify,useDismiss} from './Feedback'
 import {useEffect,useRef,useState,type FormEvent} from 'react'
 import {useTranslation} from 'react-i18next'
-import {Type,ImagePlus,Quote,StickyNote,Target,ArrowUp,ArrowDown} from 'lucide-react'
+import {Bold,Italic,AlignLeft,AlignCenter,AlignRight,Type,ImagePlus,Quote,StickyNote,Target,ArrowUp,ArrowDown} from 'lucide-react'
 import type {BoardStore} from '../application/BoardStore'
 import type {GoalStore} from '../application/GoalStore'
 import type {CategoryStore} from '../application/PreferenceStore'
@@ -39,6 +39,7 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
   const [saved,setSaved]=useState(false)
   const [reload,retry]=useState(0)
   const dialog=useRef<HTMLDialogElement>(null)
+  const menu=useRef<HTMLDialogElement>(null)
   const close=useDismiss(dialog,busy)
   const canvas=useCanvas()
   const {fit}=canvas
@@ -63,13 +64,19 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
     const kind=kinds.find(k=>k===action)
     if (kind) create(kind)
   })
-  async function commit(next:Board,file?:File,id?:string) {
+  async function commit(next:Board,file?:File,id?:string,copyPicture=false) {
     if (busy) return
     setBusy(true)
     setSaved(false)
     setError('')
     try {
-      const upload=file?.name ? await encodeImage(file) : undefined
+      let upload=file?.name ? await encodeImage(file) : undefined
+      if(copyPicture){
+        const picture=next.items.find(item=>item.id===id)!.picture!
+        const blob=await store.image(picture.id)
+        if(!blob)throw Error('Missing image')
+        upload={blob,picture:{...picture,id:crypto.randomUUID()}}
+      }
       if (upload) next={...next,items:next.items.map(i=>i.id===id?{...i,picture:upload.picture}:i)}
       const result=await store.save(next,upload)
       setBoard(result)
@@ -109,6 +116,26 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
   const current=items.get(selected)
   const box=editor && (boxes[editor.id] ?? availableBox(canvas.initialBox(),Object.values(boxes)))
   const options=labels.map(c=><option key={c.id} value={c.id}>{categoryName(c,t)}</option>)
+  function duplicate(){
+    if(!current||!board)return
+    const copy={...current,id:crypto.randomUUID()}
+    const position=availableBox(boxes[current.id],Object.values(boxes))
+    void commit(place({...board,items:[...board.items,copy]},copy.id,position),undefined,copy.id,!!copy.picture)
+  }
+  function showMenu(id:string,x:number,y:number){
+    if(!menu.current||busy)return
+    select(id)
+    const el=menu.current
+    el.showModal()
+    el.style.left=Math.max(8,Math.min(x,innerWidth-el.offsetWidth-8))+'px'
+    el.style.top=Math.max(8,Math.min(y,innerHeight-el.offsetHeight-8))+'px'
+  }
+  async function remove(){
+    if(board&&await ask(t('deleteCard')))void commit(withoutItem(board,selected),undefined,'')
+  }
+  function move(dir:number){
+    if(board)void commit(reorder(board,selected,order.indexOf(ids[ids.indexOf(selected)+dir])))
+  }
   function render(id:string) {
     const item=items.get(id)!
     const goal=links.get(item.goalId)
@@ -153,9 +180,9 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
       </select>
       <button className="period" disabled={!current} onClick={()=>setEditor(current)}>{t('edit')}</button>
       {[-1,1].map(dir=><button key={dir} className="period" aria-label={t(dir<0?'lowerCard':'raiseCard')}
-        disabled={!current || !ids[ids.indexOf(selected)+dir]} onClick={()=>board && commit(reorder(board,selected,order.indexOf(ids[ids.indexOf(selected)+dir])))}>
+        disabled={!current || !ids[ids.indexOf(selected)+dir]} onClick={()=>move(dir)}>
         {dir<0?<ArrowDown/>:<ArrowUp/>}</button>)}
-      <button className="period" disabled={!current} onClick={async()=>{if(board && await ask(t('deleteCard')))void commit(withoutItem(board,selected),undefined,'')}}>{t('remove')}</button>
+      <button className="period" disabled={!current} onClick={remove}>{t('remove')}</button>
       <small role="status">{busy?t('boardSaving'):saved?t('boardSaved'):''}</small>
     </fieldset>
     <div className="vision-tools"><ExportBoard store={store} viewport={canvas.viewport} view={canvas.view} cards={ids.map(id=>{
@@ -163,18 +190,30 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
       const category=labels.find(c=>c.id===item.category)
       return {box:boxes[id],item,goal:links.get(item.goalId),category:category?categoryName(category,t):undefined}
     })}/></div>
-    <BoardCanvas canvas={canvas} ids={ids} boxes={boxes} selected={selected} select={select} busy={busy}
+    <dialog ref={menu} className="card-menu" aria-label={t('moreActions')} onClick={e=>{
+      if(e.target===e.currentTarget)menu.current?.close()
+    }}>
+      <div onClickCapture={()=>menu.current?.close()}>
+        <button onClick={()=>setEditor(current)}>{t('edit')}</button>
+        <button onClick={duplicate}>{t('duplicate')}</button>
+        {[1,-1].map(dir=><button key={dir} disabled={!ids[ids.indexOf(selected)+dir]}
+          onClick={()=>move(dir)}>{t(dir>0?'raiseCard':'lowerCard')}</button>)}
+        <button onClick={remove}>{t('remove')}</button>
+        <button onClick={()=>menu.current?.close()}>{t('close')}</button>
+      </div>
+    </dialog>
+    <BoardCanvas menu={showMenu} edit={id=>setEditor(items.get(id))} canvas={canvas} ids={ids} boxes={boxes} selected={selected} select={select} busy={busy}
       render={render} empty={board?t(filter?'boardFiltered':'boardEmpty'):''} save={(id,b)=>board && commit(place(board,id,b))}/>
     <dialog onCancel={close.cancel} ref={dialog} className="editor goal-editor" aria-labelledby="card-heading"
       onClose={()=>{setEditor(undefined);if(error!=='boardError')setError('')}}>
       {editor && box && <form onSubmit={submit}>
         <h2 id="card-heading">{t(editor.kind)}{close.button}</h2>
+        {editor.kind!=='freeText'&&<label>{t('title')}<input name="title" maxLength={120} defaultValue={editor.title}/></label>}
         {editor.kind==='image' && <>
           <label>{t('image')}<input type="file" name="file" accept={formats} required={!editor.picture}/></label>
           <label>{t('altText')}<input name="alt" required pattern=".*\S.*" defaultValue={editor.alt}/></label>
         </>}
         {(editor.kind==='note'||editor.kind==='freeText'||editor.kind==='quote') && <label>{t('cardText')}<textarea required name="body" defaultValue={editor.body}/></label>}
-        <label>{t('title')}<input name="title" maxLength={120} defaultValue={editor.title}/></label>
         {editor.kind!=='freeText'&&<fieldset className="papers"><legend>{t('paper')}</legend>{papers.map((color,i)=>
           <label key={color} style={{backgroundColor:color||'var(--surface)'}}><input type="radio" name="paper" value={color}
           aria-label={t('paper'+i)} defaultChecked={color===(editor.paper||'')}/></label>)}</fieldset>}
@@ -184,19 +223,27 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
               {fonts.map(f=><option key={f} style={{fontFamily:f}}>{f}</option>)}</select></label>
             <label>{t('textSize')}<select name="size" defaultValue={editor.size??(editor.kind==='freeText'?36:editor.kind==='quote'?24:16)}>
               {sizes.map((n,i)=><option key={n} value={n}>{['S','M','L','XL'][i]}</option>)}</select></label>
-            <label>{t('align')}<select name="align" defaultValue={editor.align??(editor.kind==='quote'?'center':'left')}>
-              {aligns.map(value=><option value={value} key={value}>{t(value)}</option>)}</select></label>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <label><input type="checkbox" name="bold" defaultChecked={editor.bold}/>{t('bold')}</label>
-            <label><input type="checkbox" name="italic" defaultChecked={editor.italic??editor.kind==='quote'}/>{t('italic')}</label>
-            <label><input type="checkbox" name="customInk" defaultChecked={!!editor.ink}/>{t('ink')}</label>
+          <div className="format-strip">
+            {(['bold','italic'] as const).map((key,i)=>{
+              const Icon=i?Italic:Bold
+              return <label key={key} title={t(key)}><input type="checkbox" name={key} aria-label={t(key)}
+                defaultChecked={editor[key]??(key==='italic'&&editor.kind==='quote')}/><Icon/></label>
+            })}
+            {aligns.map((value,i)=>{
+              const Icon=[AlignLeft,AlignCenter,AlignRight][i]
+              return <label key={value} title={t(value)}><input type="radio" name="align" value={value}
+                aria-label={t(value)} defaultChecked={value===(editor.align??(editor.kind==='quote'?'center':'left'))}/><Icon/></label>
+            })}
+            <label title={t('ink')}><input type="checkbox" name="customInk" aria-label={t('ink')} defaultChecked={!!editor.ink}/>A</label>
             <input aria-label={t('ink')} type="color" name="ink" defaultValue={editor.ink||'#142d38'} onInput={e=>{
               const toggle=e.currentTarget.form?.elements.namedItem('customInk') as HTMLInputElement
               toggle.checked=true
             }}/>
           </div>
         </details>
+        <details className="more card-options" open={editor.kind==='goalCard'}><summary>{t('additional')}</summary>
+        {editor.kind==='freeText'&&<label>{t('title')}<input name="title" maxLength={120} defaultValue={editor.title}/></label>}
         <label>{t('description')}<textarea name="description" defaultValue={editor.description}/></label>
         <label>{t('category')}<select name="category" defaultValue={editor.category}><option value="">{t('none')}</option>{options}</select></label>
         <label>{t('linkedGoal')}<select name="goalId" defaultValue={editor.goalId} required={editor.kind==='goalCard' && (!items.has(editor.id)||!!editor.goalId)}>
@@ -204,6 +251,7 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
           {targets.map(g=><option key={g.id} value={g.id}>{g.scope==='longTerm'?t('longTerm'):g.scope} · {g.title}</option>)}
         </select></label>
         {editor.kind==='goalCard' && !targets.length && <small>{t('needGoal')}</small>}
+        </details>
         <details><summary>{t('layoutBox')}</summary>
           <div className="vision-fields">{(['x','y','width','height','angle'] as const).map(key=>
             <label key={key}>{key.length===1?key.toUpperCase():t(key==='angle'?key:key+'Box')}

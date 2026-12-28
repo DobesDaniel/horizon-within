@@ -1,3 +1,4 @@
+import {Views,type Display} from './Tracker'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SlidersHorizontal } from 'lucide-react'
@@ -5,11 +6,15 @@ import { categoryName, type Category } from '../domain/categories'
 
 export const statuses = ['active','upcoming','idea','successful','unsuccessful','cancelled']
 export const challengeTypes = ['dailyCompletion','dailyNumeric','frequency','cumulative','threshold','avoidance']
+export function challengeGroup(status:string){
+  if(status==='idea')return 'idea'
+  return status==='active'||status==='upcoming'?'now':'archive'
+}
 export const defaults = {group:'now',search:'',type:'',status:'',category:'',sort:'start'}
 type Filters = typeof defaults
 
-export function ChallengeBrowser({filters,change,labels,count}: {
-  filters:Filters, change:(filters:Filters)=>void, labels:Category[], count:number
+export function ChallengeBrowser({view,changeView,filters,change,labels,counts}: Display & {
+  filters:Filters, change:(filters:Filters)=>void, labels:Category[], counts:Record<string,number>
 }) {
   const {t} = useTranslation()
   const [expanded,setExpanded] = useState(false)
@@ -24,10 +29,6 @@ export function ChallengeBrowser({filters,change,labels,count}: {
     </label>
   }
   return <section className="goal-browser">
-    <div className="flex flex-wrap gap-2 groups">
-      {['now','idea','archive','all'].map(group=><button className="period" key={group} aria-pressed={filters.group===group}
-        onClick={()=>change({...filters,group,status:''})}>{t(group==='all'?'allOptions':group)}</button>)}
-    </div>
     <div className="flex flex-wrap gap-2">
       <input type="search" aria-label={t('searchChallenges')} placeholder={t('searchChallenges')}
         value={filters.search} onChange={e => change({...filters,search:e.target.value})}/>
@@ -42,8 +43,15 @@ export function ChallengeBrowser({filters,change,labels,count}: {
       {select('sort','sortGoals',['start','end','title'])}
     </div>}
     {(active > 0 || filters.search || filters.sort !== 'start') && <div className="flex items-center justify-between">
-      <span role="status">{t('matches')} · {count}</span>
+      <span role="status">{t('matches')} · {counts[filters.group]}</span>
       <button className="period" onClick={() => change(defaults)}>{t('clearFilters')}</button>
     </div>}
+    <div className="view-row">
+    <div className="track-heading groups">
+      {['now','idea','archive','all'].map(group=><button className="period" key={group} aria-pressed={filters.group===group}
+        onClick={()=>change({...filters,group,status:''})}>{t(group==='all'?'allOptions':group)} · {counts[group]}</button>)}
+    </div>
+      <Views view={view} changeView={changeView}/>
+    </div>
   </section>
 }

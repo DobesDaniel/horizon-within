@@ -49,9 +49,9 @@ export function useWorkspace(initial: Awaited<ReturnType<typeof restoreWorkspace
       setBusy(false)
     }
   }
-  function resetDemo(empty=false) {
+  function resetDemo() {
     if (busy || workspace.mode !== 'demo') return
-    content.demo = createDemoContent(empty)
+    content.demo = createDemoContent(false)
     void apply('demo')
   }
   return { ...workspace, error, busy, resetDemo, ...content[workspace.mode],
