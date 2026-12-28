@@ -1,5 +1,13 @@
 # Decisions
 
+## M7.5–M7.12
+
+- Reserve the second navigation position for Calendar without storing events. Defer Idea Pool.
+- Keep a shared palette selection and independent custom module choices. Keep category colors separate.
+- Current shows active and upcoming challenges. Past years open History. New records select their group after saving.
+- Offer undo for the last Dashboard quick write for eight seconds. Restore through the same revision-checked store. Keep daily totals distinct from cumulative increments.
+- Draw synthetic landscapes locally. Render board exports with native canvas and create a one-page raster PDF locally. No font files, external requests or runtime packages are required.
+
 ## M7.1–M7.4
 
 - Use an explicit full Local replacement with a comparison preview and confirmation. No partial import, silent merge or Demo transfer.

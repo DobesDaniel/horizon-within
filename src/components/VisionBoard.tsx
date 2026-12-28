@@ -1,3 +1,4 @@
+import {ask,notify,useDismiss} from './Feedback'
 import {useEffect,useRef,useState,type FormEvent} from 'react'
 import {useTranslation} from 'react-i18next'
 import {ImagePlus,Quote,StickyNote,Target,ArrowUp,ArrowDown} from 'lucide-react'
@@ -9,6 +10,7 @@ import {localDay,progress,type Goal,type Scope} from '../domain/goals'
 import {availableBox,kinds,place,reorder,withoutItem,type VisionItem,type Board,type Box} from '../domain/vision'
 import {PictureView,encodeImage,formats} from './PictureView'
 import {useQuickAction} from '../application/useQuickAction'
+import {ExportBoard} from './ExportBoard'
 import {BoardCanvas,useCanvas} from './BoardCanvas'
 import './vision.css'
 
@@ -37,6 +39,7 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
   const [saved,setSaved]=useState(false)
   const [reload,retry]=useState(0)
   const dialog=useRef<HTMLDialogElement>(null)
+  const close=useDismiss(dialog,busy)
   const canvas=useCanvas()
   const {fit}=canvas
   useEffect(()=>{
@@ -77,6 +80,7 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
           setFilter('')
           fit(Object.values(result.freeform.boxes))
         }
+        if(!id)notify()
         dialog.current?.close()
       }
     } catch (e) {setError(e instanceof Error && e.message==='imageError'?'imageError':'boardError')}
@@ -147,15 +151,20 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
       {[-1,1].map(dir=><button key={dir} className="period" aria-label={t(dir<0?'lowerCard':'raiseCard')}
         disabled={!current || !ids[ids.indexOf(selected)+dir]} onClick={()=>board && commit(reorder(board,selected,order.indexOf(ids[ids.indexOf(selected)+dir])))}>
         {dir<0?<ArrowDown/>:<ArrowUp/>}</button>)}
-      <button className="period" disabled={!current} onClick={()=>{if(board && window.confirm(t('deleteCard')))void commit(withoutItem(board,selected),undefined,'')}}>{t('remove')}</button>
+      <button className="period" disabled={!current} onClick={async()=>{if(board && await ask(t('deleteCard')))void commit(withoutItem(board,selected),undefined,'')}}>{t('remove')}</button>
       <small role="status">{busy?t('boardSaving'):saved?t('boardSaved'):''}</small>
     </fieldset>
+    <div className="vision-tools"><ExportBoard store={store} viewport={canvas.viewport} view={canvas.view} cards={ids.map(id=>{
+      const item=items.get(id)!
+      const category=labels.find(c=>c.id===item.category)
+      return {box:boxes[id],item,goal:links.get(item.goalId),category:category?categoryName(category,t):undefined}
+    })}/></div>
     <BoardCanvas canvas={canvas} ids={ids} boxes={boxes} selected={selected} select={select} busy={busy}
       render={render} empty={board?t(filter?'boardFiltered':'boardEmpty'):''} save={(id,b)=>board && commit(place(board,id,b))}/>
-    <dialog ref={dialog} className="editor goal-editor" aria-labelledby="card-heading" onCancel={e=>{if(busy)e.preventDefault()}}
+    <dialog onCancel={close.cancel} ref={dialog} className="editor goal-editor" aria-labelledby="card-heading"
       onClose={()=>{setEditor(undefined);if(error!=='boardError')setError('')}}>
       {editor && box && <form onSubmit={submit}>
-        <h2 id="card-heading">{t(editor.kind)}</h2>
+        <h2 id="card-heading">{t(editor.kind)}{close.button}</h2>
         {editor.kind==='image' && <>
           <label>{t('image')}<input type="file" name="file" accept={formats} required={!editor.picture}/></label>
           <label>{t('altText')}<input name="alt" required pattern=".*\S.*" defaultValue={editor.alt}/></label>
@@ -179,7 +188,7 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
         </details>
         {problem}
         <button className="primary" disabled={busy}>{t(busy?'boardSaving':'save')}</button>
-        <button type="button" disabled={busy} onClick={()=>dialog.current?.close()}>{t('cancel')}</button>
+        <button type="button" disabled={busy} onClick={close.dismiss}>{t('cancel')}</button>
       </form>}
     </dialog>
   </section>

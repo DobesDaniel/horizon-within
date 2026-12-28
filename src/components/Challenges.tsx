@@ -1,3 +1,4 @@
+import {ask,notify,useDismiss} from './Feedback'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {useQuickAction} from '../application/useQuickAction'
@@ -30,15 +31,34 @@ function resultLabel(item: Challenge, log?: Challenge['logs'][number]) {
   return result === 'completed' ? 'keptRule' : 'brokeRule'
 }
 
+export function endDate(start:string,days:number){
+  if(!start)return ''
+  const date=new Date(start)
+  date.setUTCDate(date.getUTCDate()+days-1)
+  return date.getUTCFullYear()>9999?'9999-12-31':date.toISOString().slice(0,10)
+}
+function Dates({item}:{item:Challenge}){
+  const {t}=useTranslation()
+  const [start,setStart]=useState(item.start)
+  const [duration,setDuration]=useState(item.revision?0:30)
+  const [end,setEnd]=useState(item.end)
+  return <>
+    <div className="flex gap-2">{[7,30,90].map(days=><button type="button" key={days} aria-pressed={days===duration} onClick={()=>{setDuration(days);setEnd(endDate(start,days))}}>{days} {t('calendarDays')}</button>)}</div>
+    <div className="horizon-row">
+      <label>{t('startDay')}<input type="date" name="start" required value={start} onChange={e=>{setStart(e.target.value);if(duration)setEnd(endDate(e.target.value,duration))}}/></label>
+      <label>{t('challengeEnd')}<input type="date" name="end" required value={end} onChange={e=>{setDuration(0);setEnd(e.target.value)}}/></label>
+    </div>
+  </>
+}
 function blank(start = ''): Challenge {
   return {id:crypto.randomUUID(), revision:0, title:'', description:'', motivation:'', category:'',
-    type:'dailyCompletion', target:1, unit:'', percent:100, start, end:start, cancelled:false, logs:[]}
+    type:'dailyCompletion', target:1, unit:'', percent:100, start, end:endDate(start,30), cancelled:false, logs:[]}
 }
 
 const normalize = (text:string) => text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim()
 
 export function Challenges({weekStart,store,categories,scope,goals}: Props) {
-  const [filters,setFilters] = useState(defaults)
+  const [filters,setFilters] = useState({...defaults,group:typeof scope==="number"&&scope<new Date().getFullYear()?"archive":"now"})
   const [targets,setTargets] = useState<Goal[]>([])
   const {t,i18n} = useTranslation()
   const [rows,setRows] = useState<Challenge[]>([])
@@ -50,6 +70,7 @@ export function Challenges({weekStart,store,categories,scope,goals}: Props) {
   const [editor,setEditor] = useState<Editor>()
   const [retry,setRetry] = useState(0)
   const dialog = useRef<HTMLDialogElement>(null)
+  const close=useDismiss(dialog,busy)
   const today = localDay()
   const start = scope === 'longTerm' || scope === new Date().getFullYear() ? today : String(scope).padStart(4,'0')+'-01-01'
   const dateText = (date:string) => new Date(date+'T12:00:00').toLocaleDateString(i18n.language)
@@ -89,8 +110,13 @@ export function Challenges({weekStart,store,categories,scope,goals}: Props) {
       if (remove) await store.remove(item)
       else await store.save(item)
       setRows(await store.list())
-      if (!item.revision || (original && !original.start && item.start)) setFilters(defaults)
+      const previous=rows.find(row=>row.id===item.id)
+      if (!remove && (!previous || previous.cancelled!==item.cancelled || previous.start!==item.start || previous.end!==item.end)){
+        const status=challengeProgress(item,localDay()).status
+        setFilters({...defaults,group:status==='idea'?'idea':['active','upcoming'].includes(status)?'now':'archive'})
+      }
       setOutside(!remove && !inScope(item,scope) ? dateText(item.start) : '')
+      notify()
       dialog.current?.close()
     } catch { setError('challengeError') }
     finally { setBusy(false) }
@@ -134,7 +160,8 @@ export function Challenges({weekStart,store,categories,scope,goals}: Props) {
   const problem = error && <p role="alert">{t(error)}</p>
   const scoped = rows.filter(row => inScope(row,scope))
   const visible = scoped.map(item => ({item,result:challengeProgress(item,today)})).filter(({item,result}) =>
-    (!filters.status || filters.status === result.status)
+    (filters.group==='all'||(filters.group==='now'?['active','upcoming'].includes(result.status):filters.group==='idea'?result.status==='idea':['successful','unsuccessful','cancelled'].includes(result.status)))
+    && (!filters.status || filters.status === result.status)
     && (!filters.category || filters.category === (item.category || 'none'))
     && (!filters.type || filters.type === item.type)
     && normalize(item.title).includes(normalize(filters.search)))
@@ -211,13 +238,13 @@ export function Challenges({weekStart,store,categories,scope,goals}: Props) {
             <div className="flex flex-wrap gap-2">
               {!item.cancelled && item.start && item.start <= last && <button className="period action" disabled={busy}
                 onClick={() => setEditor({item,date:last})}>{t(logLabel(item))}</button>}
-              {!item.cancelled && !item.start && <button className="period action" onClick={() => setEditor({item:{...item,start,end:start}})}>{t('scheduleIdea')}</button>}
+              {!item.cancelled && !item.start && <button className="period action" onClick={() => setEditor({item:{...item,start,end:endDate(start,30)}})}>{t('scheduleIdea')}</button>}
               <button className="period" disabled={busy} onClick={() => setEditor({item})}>{t('edit')}</button>
-              {item.start && <button className="period" disabled={busy} onClick={() => {
-                if (item.cancelled || window.confirm(t('confirmCancel'))) void commit({...item,cancelled:!item.cancelled})
+              {item.start && <button className="period" disabled={busy} onClick={async()=>{
+                if (item.cancelled || await ask(t('confirmCancel'),'cancelChallenge')) void commit({...item,cancelled:!item.cancelled})
               }}>{t(item.cancelled ? 'resumeChallenge' : 'cancelChallenge')}</button>}
-              <button className="period" aria-label={t('remove')+' '+item.title} disabled={busy} onClick={() => {
-                if (window.confirm(t('deleteChallenge',{name:item.title}))) void commit(item,true)
+              <button className="period" aria-label={t('remove')+' '+item.title} disabled={busy} onClick={async()=>{
+                if (await ask(t('deleteChallenge',{name:item.title}))) void commit(item,true)
               }}><Trash2 size={17}/></button>
             </div>
             {item.start && <ChallengeCalendar weekStart={weekStart} item={item} today={today} scope={scope} busy={busy} edit={(date,logId) => setEditor({item,date,logId})}/>}
@@ -230,8 +257,8 @@ export function Challenges({weekStart,store,categories,scope,goals}: Props) {
                     {typeof log.value === 'number' && ' · '+readingText(item,log.value,number)}<p>{log.note}</p></div>
                   {!item.cancelled && <>
                     <button className="period" disabled={busy} onClick={() => setEditor({item,date:log.date,logId:log.id})}>{t('editEntry')}</button>
-                    <button className="period" disabled={busy} aria-label={t('removeEntry')} onClick={() => {
-                      if (window.confirm(t('removeEntry')+'?')) void commit({...item,logs:item.logs.filter(l => l !== log)})
+                    <button className="period" disabled={busy} aria-label={t('removeEntry')} onClick={async()=>{
+                      if (await ask(t('removeEntry')+'?')) void commit({...item,logs:item.logs.filter(l => l !== log)})
                     }}><Trash2 size={16}/></button>
                   </>}
                 </div>)}
@@ -240,9 +267,9 @@ export function Challenges({weekStart,store,categories,scope,goals}: Props) {
         })}
       </section>
     })}
-    <dialog className="editor goal-editor" ref={dialog} aria-labelledby="challenge-title" onClose={() => {setEditor(undefined);setError('')}}>
+    <dialog onCancel={close.cancel} className="editor goal-editor" ref={dialog} aria-labelledby="challenge-title" onClose={() => {setEditor(undefined);setError('')}}>
       {editor && mode && <form onSubmit={submit}>
-        <h2 id="challenge-title">{t(editor.date !== undefined ? editor.logId ? 'editEntry' : logLabel(mode) : !mode.start ? 'idea' : mode.revision ? 'editChallenge' : 'newChallenge')}</h2>
+        <h2 id="challenge-title">{t(editor.date !== undefined ? editor.logId ? 'editEntry' : logLabel(mode) : !mode.start ? 'idea' : mode.revision ? 'editChallenge' : 'newChallenge')}{close.button}</h2>
         {editor.date !== undefined ? <>
           <strong>{mode.title}</strong>
           <label>{t('entryDate')}<input type="date" required min={mode.start} max={mode.end < today ? mode.end : today}
@@ -287,10 +314,8 @@ export function Challenges({weekStart,store,categories,scope,goals}: Props) {
             <label>{t('unit')}<input name="unit" maxLength={24} readOnly={!!mode.logs.length} defaultValue={mode.unit}/></label>
             {mode.type === 'cumulative' && <p>{t('cumulativeHelp')}</p>}
           </>}
-          {mode.start && <>
-            <label>{t('startDay')}<input type="date" name="start" required defaultValue={mode.start}/></label>
-            <label>{t('challengeEnd')}<input type="date" name="end" required defaultValue={mode.end}/></label>
-          </>}
+          {mode.start && <Dates item={mode}/>}
+          <details className="more" open={!!mode.revision}><summary>{t('additional')}</summary>
           {mode.type !== 'cumulative' && <label>{t(mode.type === 'frequency' ? 'successPercent' : 'dayPercent')}<input type="number" name="percent" required min="1" max="100" defaultValue={mode.percent}/></label>}
           <label>{t('linkedGoal')}<select name="goalId" defaultValue={mode.goalId}>
             <option value="">{t('none')}</option>
@@ -300,11 +325,11 @@ export function Challenges({weekStart,store,categories,scope,goals}: Props) {
             <option value="">—</option>{labels.map(c => <option key={c.id} value={c.id}>{categoryName(c,t)}</option>)}
           </select></label>
           <label>{t('description')}<textarea name="description" defaultValue={mode.description}/></label>
-          <label>{t('motivation')}<textarea name="motivation" defaultValue={mode.motivation}/></label>
+          <label>{t('motivation')}<textarea name="motivation" defaultValue={mode.motivation}/></label></details>
         </>}
         {problem}
         <button className="primary" disabled={busy}>{t('save')}</button>
-        <button type="button" onClick={() => dialog.current?.close()}>{t('cancel')}</button>
+        <button type="button" onClick={close.dismiss}>{t('cancel')}</button>
       </form>}
     </dialog>
   </section>

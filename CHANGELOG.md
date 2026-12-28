@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### M7.5–M7.12
+
+- Added module palettes, remembered annual selection and Calendar placeholder.
+- Added confirmation dialogs, notifications and protection for edited forms.
+- Simplified goals and challenges with optional criteria, duration presets and grouped browsing.
+- Added quick Dashboard writes and undo. Moved widget controls to Settings.
+- Added bilingual synthetic Demo data and an empty demo action.
+- Added local Vision Board PNG and PDF exports with framing and previews.
+- Extended browser coverage for the new interactions.
+
 ### M7.1–M7.4
 
 - Added week-start defaults, storage information and version, license and repository details.

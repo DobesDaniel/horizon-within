@@ -1,5 +1,9 @@
 # Design system
 
+## M7.5–M7.12
+
+Horizon, Ocean and Sunset assign a color to each module. Light and dark variants use the same semantic tokens. Custom stores one choice per module. Settings uses the Dashboard accent. Keep five module links on the bottom bar and Settings at the top on mobile. Show annual and long-term selection side by side. Keep optional fields collapsed on creation and provide an explicit dismiss button. Use confirmation dialogs for destructive operations and short feedback for successful saves.
+
 ## Settings and backup (M7.1–M7.4)
 
 Keep destructive actions separate from export. Show current and incoming counts in a labeled modal with an explicit acknowledgment and a cancel action. Use native file and radio inputs. Usage figures wrap on narrow screens. Display Local errors inline and announce operation status.

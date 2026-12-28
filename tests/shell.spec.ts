@@ -3,11 +3,11 @@ import { test, expect } from '@playwright/test'
 test('local preferences survive reload, mode changes and demo reset', async ({page}) => {
   await page.goto('./#/settings')
   const shell = page.locator('.shell')
-  await page.getByRole('radio', {name:'Green'}).check()
+  await page.getByRole('radio', {name:'Ocean'}).check()
   expect(await page.evaluate(() => indexedDB.databases())).toEqual([])
   await page.getByText('Switch to Local').click()
   await expect(shell).toHaveAttribute('data-accent','teal')
-  await page.getByRole('radio', {name:'Rose'}).check()
+  await page.getByRole('radio', {name:'Sunset'}).check()
   await expect(page.locator('.preferences')).toHaveAttribute('aria-busy','false')
   await page.getByRole('radio', {name:'Dark'}).check()
   await expect(page.locator('.preferences')).toHaveAttribute('aria-busy','false')
@@ -15,16 +15,16 @@ test('local preferences survive reload, mode changes and demo reset', async ({pa
   await expect(page.locator('h1')).toHaveText('Nastavení')
   await page.reload()
   await expect(shell).toHaveAttribute('data-theme','dark')
-  await expect(shell).toHaveAttribute('data-accent','rose')
+  await expect(shell).toHaveAttribute('data-accent','coral')
   await page.getByText('Přejít do dema').click()
-  await page.getByRole('radio', {name:'Blue'}).check()
-  page.once('dialog', dialog => dialog.accept())
+  await page.getByRole('radio', {name:'Ocean'}).check()
   await page.getByText('Reset Demo').click()
+  await page.locator('.confirm .accept').click()
   await expect(shell).toHaveAttribute('data-accent','teal')
   await page.reload()
   await page.getByText('Switch to Local').click()
   await expect(page.locator('h1')).toHaveText('Nastavení')
-  await expect(shell).toHaveAttribute('data-accent','rose')
+  await expect(shell).toHaveAttribute('data-accent','coral')
 })
 
 test('a failed write restores the previous accent', async ({page}) => {
@@ -34,9 +34,9 @@ test('a failed write restores the previous accent', async ({page}) => {
   await page.evaluate(() => {
     IDBObjectStore.prototype.put = () => { throw new DOMException('Full', 'QuotaExceededError') }
   })
-  await page.getByRole('radio', {name:'Rose'}).click()
+  await page.getByRole('radio', {name:'Sunset'}).click()
   await expect(page.getByRole('alert')).toBeVisible()
-  await expect(page.getByRole('radio', {name:'Teal'})).toBeChecked()
+  await expect(page.getByRole('radio', {name:'Horizon'})).toBeChecked()
 })
 
 test('blocked IndexedDB leaves demo usable', async ({page}) => {
@@ -44,7 +44,7 @@ test('blocked IndexedDB leaves demo usable', async ({page}) => {
   await page.goto('./#/settings')
   await page.getByText('Switch to Local').click()
   await expect(page.getByRole('alert')).toBeVisible()
-  await page.getByRole('radio', {name:'Blue'}).check()
+  await page.getByRole('radio', {name:'Ocean'}).check()
   await expect(page.locator('.badge')).toHaveText('Demo')
 })
 
@@ -53,8 +53,8 @@ for (const width of [320, 768, 1366]) {
     await page.setViewportSize({ width, height: 800 })
     await page.goto('./')
     const links = page.locator('nav a')
-    await expect(links).toHaveCount(5)
-    const headings = ['Dashboard', 'Vision Board', 'Goal Tracker', 'Challenge Tracker', 'Settings']
+    await expect(links).toHaveCount(6)
+    const headings = ['Dashboard', 'Calendar', 'Challenge Tracker', 'Goal Tracker', 'Vision Board', 'Settings']
     for (const [index, link] of (await links.all()).entries()) {
       await link.click()
       await expect(link).toHaveAttribute('aria-current', 'page')
@@ -66,10 +66,10 @@ for (const width of [320, 768, 1366]) {
     await page.emulateMedia({ colorScheme: 'dark' })
     const shell = page.locator('.shell')
     await expect(shell).toHaveCSS('color-scheme', 'dark')
-    await page.getByRole('radio', { name: 'Tyrkysová' }).focus()
+    await page.getByRole('radio', { name: 'Horizon' }).focus()
     await page.keyboard.press('ArrowRight')
-    await expect(page.getByRole('radio', { name: 'Modrá' })).toBeFocused()
-    await expect(page.getByRole('radio', { name: 'Modrá' })).toBeChecked()
+    await expect(page.getByRole('radio', { name: 'Ocean' })).toBeFocused()
+    await expect(page.getByRole('radio', { name: 'Ocean' })).toBeChecked()
     await expect(shell).toHaveAttribute('data-accent', 'blue')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     await page.screenshot({path: 'test-results/settings-' + width + '.png', fullPage: true})
@@ -77,19 +77,19 @@ for (const width of [320, 768, 1366]) {
     await expect(shell).toHaveCSS('color-scheme', 'light')
     await page.getByText('Tmavý').click()
     await expect(shell).toHaveCSS('color-scheme', 'dark')
-    await links.nth(1).click()
+    await links.nth(4).click()
     await page.reload()
     await expect(page.locator('h1')).toHaveText('Vision Board')
-    await expect(shell).toHaveAttribute('data-accent', 'teal')
+    await expect(shell).toHaveAttribute('data-accent', 'violet')
     await links.first().click()
     await page.screenshot({path: 'test-results/home-' + width + '.png', fullPage: true})
   })
 }
 
-test('all accent labels meet 4.5:1 on the active background', async ({page}) => {
+test('all palette labels meet 4.5:1 on the active background', async ({page}) => {
   await page.goto('./#/settings')
-  const options = page.locator('input[name=accent]')
-  await expect(options).toHaveCount(6)
+  const options = page.locator('input[name=palette]')
+  await expect(options).toHaveCount(4)
   for (const theme of ['Light', 'Dark']) {
     await page.getByRole('radio', {name: theme}).check()
     for (const option of await options.all()) {

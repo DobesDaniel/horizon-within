@@ -36,6 +36,7 @@ export function validateData(data:Omit<Snapshot,'images'>) {
   const {preferences,categories,goals,challenges,boards}=data
   const prefs=readPreferences(preferences)
   for(const key of Object.keys(prefs) as (keyof Preferences)[]) {
+    if(['lastYear','palette','custom'].includes(key)&&preferences[key]===undefined)continue
     check(JSON.stringify(prefs[key])===JSON.stringify(preferences[key]))
   }
   const today=localDay()
@@ -56,6 +57,7 @@ export function validateData(data:Omit<Snapshot,'images'>) {
   const parents=new Set(goals.filter(g=>g.scope==='longTerm').map(g=>g.id))
   for(const g of goals) {
     revision(g.revision)
+    check(g.criteria===undefined||text(g.criteria))
     check(scope(g.scope)&&category(g.category)&&[g.title,g.description,g.motivation,g.deadline].every(text))
     check(['active','paused','cancelled'].includes(g.state)&&['','high','medium','low'].includes(g.priority))
     check(['completion','count','numeric','threshold','milestone','consistency'].includes(g.type))

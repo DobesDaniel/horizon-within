@@ -1,0 +1,124 @@
+import type {Box,VisionItem} from '../domain/vision'
+import type {BoardStore} from './BoardStore'
+import {progress,localDay,type Goal} from '../domain/goals'
+
+export type Region={x:number,y:number,width:number,height:number}
+export type Card={item:VisionItem,box:Box,goal?:Goal,category?:string}
+export function bounds(cards:Card[]):Region {
+  let x=Infinity,y=Infinity,right=-Infinity,bottom=-Infinity
+  for(const {box:b} of cards){
+    const r=b.angle*Math.PI/180,c=Math.abs(Math.cos(r)),s=Math.abs(Math.sin(r))
+    const dx=(b.width*c+b.height*s)/2,dy=(b.height*c+b.width*s)/2
+    const cx=b.x+b.width/2,cy=b.y+b.height/2
+    x=Math.min(x,cx-dx);right=Math.max(right,cx+dx)
+    y=Math.min(y,cy-dy);bottom=Math.max(bottom,cy+dy)
+  }
+  return {x,y,width:right-x,height:bottom-y}
+}
+export function guide(width:number,height:number,aspect:number):Region{
+  const w=Math.min(width-24,(height-24)*aspect)
+  return {x:(width-w)/2,y:(height-w/aspect)/2,width:w,height:w/aspect}
+}
+
+export async function render(cards:Card[],store:BoardStore,width:number,height:number,margin:number,
+  region:Region,background:string,results:boolean,t:(key:string)=>string) {
+  const canvas=document.createElement('canvas')
+  canvas.width=width;canvas.height=height
+  const ctx=canvas.getContext('2d')!
+  if(background){ctx.fillStyle=background;ctx.fillRect(0,0,width,height)}
+  const w=width-2*margin,h=height-2*margin
+  const scale=Math.min(w/region.width,h/region.height)
+  ctx.beginPath();ctx.rect(margin,margin,w,h);ctx.clip()
+  ctx.translate(width/2,height/2);ctx.scale(scale,scale)
+  ctx.translate(-region.x-region.width/2,-region.y-region.height/2)
+  for(const {item,goal,box:b,category} of cards){
+    ctx.save()
+    ctx.translate(b.x+b.width/2,b.y+b.height/2);ctx.rotate(b.angle*Math.PI/180)
+    ctx.translate(-b.width/2,-b.height/2)
+    ctx.beginPath();ctx.roundRect(0,0,b.width,b.height,16)
+    ctx.fillStyle=item.kind==='quote'?'#dcefe9':'#ffffff';ctx.fill()
+    ctx.strokeStyle='#c9d8d6';ctx.stroke();ctx.clip()
+    if(item.kind==='note'){ctx.fillStyle='#136e67';ctx.fillRect(0,0,b.width,6)}
+    const lines:{text:string,font:string,color:string,height:number}[]=[]
+    function add(value:string|undefined,font:string,color:string,lineHeight:number){
+      if(!value)return
+      ctx.font=font
+      for(const paragraph of value.split('\n')){
+        let line=''
+        for(const word of paragraph.split(/(\s+)/)){
+          if(line&&ctx.measureText(line+word).width>b.width-32){
+            lines.push({text:line,font,color,height:lineHeight});line=''
+          }
+          line+=word
+        }
+        lines.push({text:line,font,color,height:lineHeight})
+      }
+    }
+    const ink='#18212f',accent='#136e67'
+    add(category,'13px Segoe UI',accent,18)
+    add(item.title,'bold 17px Segoe UI',ink,24)
+    if(goal){
+      const p=progress(goal,localDay())
+      const amount=p.measurement?[p.measurement.current??'–',p.measurement.op,goal.target,goal.unit].join(' '):
+        p.weekly?p.weekly.successful+' / '+p.weekly.closed:p.total+' / '+goal.target
+      add(goal.title+(results?' · '+t(p.status)+' · '+amount:''),'bold 16px Segoe UI',accent,22)
+    }
+    const quote=item.kind==='quote'
+    add(quote?'“'+item.body+'”':item.body,quote?'italic 22px Georgia':'16px Segoe UI',ink,quote?28:22)
+    add(item.description,'14px Segoe UI','#475569',20)
+    const total=lines.reduce((n,l)=>n+l.height,0)
+    let top=Math.max(12,(b.height-total)/2)
+    const pic=item.picture??(item.kind==='goalCard'?goal?.cover:undefined)
+    if(pic){
+      const blob=await store.image(pic.id)
+      if(!blob)throw Error('Missing image')
+      const bitmap=await createImageBitmap(blob)
+      const pad=total?12:0
+      const iw=b.width-2*pad,ih=total?Math.max(b.height*.26,b.height-total-36):b.height
+      const factor=Math.max(iw/bitmap.width,ih/bitmap.height)
+      const sw=iw/factor,sh=ih/factor
+      ctx.drawImage(bitmap,(bitmap.width-sw)/2,(bitmap.height-sh)/2,sw,sh,pad,pad,iw,ih)
+      bitmap.close()
+      top=ih+24
+    }
+    ctx.textBaseline='top';ctx.textAlign=quote?'center':'left'
+    for(const line of lines){
+      ctx.font=line.font;ctx.fillStyle=line.color
+      ctx.fillText(line.text,quote?b.width/2:16,top,b.width-32)
+      top+=line.height
+    }
+    ctx.restore()
+  }
+  return canvas
+}
+
+// A single-page PDF with one JPEG image. Stream lengths and xref offsets are byte counts.
+export function pdf(jpeg:Blob,width:number,height:number,a4:boolean){
+  const landscape=width>height
+  const w=a4?(landscape?297:210)*72/25.4:width*.75
+  const h=a4?(landscape?210:297)*72/25.4:height*.75
+  const parts:BlobPart[]=['%PDF-1.4\n']
+  const offsets:number[]=[]
+  let length=9
+  function append(value:string|Blob){
+    parts.push(value)
+    length+=typeof value==='string'?value.length:value.size
+  }
+  function object(content:string,stream?:Blob){
+    offsets.push(length)
+    append(offsets.length+' 0 obj\n<< '+content+' >>\n')
+    if(stream){append('stream\n');append(stream);append('\nendstream\n')}
+    append('endobj\n')
+  }
+  object('/Type /Catalog /Pages 2 0 R')
+  object('/Type /Pages /Kids [3 0 R] /Count 1')
+  object('/Type /Page /Parent 2 0 R /MediaBox [0 0 '+w+' '+h+'] /Resources << /XObject << /Board 4 0 R >> >> /Contents 5 0 R')
+  object('/Type /XObject /Subtype /Image /Width '+width+' /Height '+height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.size,jpeg)
+  const draw=new Blob(['q '+w+' 0 0 '+h+' 0 0 cm /Board Do Q'])
+  object('/Length '+draw.size,draw)
+  const start=length
+  append('xref\n0 6\n0000000000 65535 f \n')
+  for(const offset of offsets)append(String(offset).padStart(10,'0')+' 00000 n \n')
+  append('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n')
+  return new Blob(parts,{type:'application/pdf'})
+}

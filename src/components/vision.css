@@ -1,3 +1,9 @@
+.guide {position:absolute;pointer-events:none;z-index:2;outline:2px solid var(--accent);box-shadow:0 0 0 2000px #1117}
+.guide div{border:2px dashed var(--accent)}
+.export fieldset,.formats {display:grid;gap:10px}
+.formats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.export img{max-height:54dvh;object-fit:contain;margin:auto}
+.export input[type=color]{height:42px}
 .vision {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .vision-tools {display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
 .vision-tools .period {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;max-width:100%}

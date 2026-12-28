@@ -1,11 +1,12 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 
+import {uxEn,uxCs} from './refinementLabels'
 import {backupEn,backupCs} from './backupLabels'
 import {dashEn,dashCs} from './dashboardLabels'
 import {boardEn,boardCs} from './visionLabels'
 const en = {
-  ...backupEn,...boardEn,...dashEn,
+  ...uxEn,...backupEn,...boardEn,...dashEn,
   calendar: 'Calendar', prevMonth: 'Previous month', nextMonth: 'Next month', futureDay: 'Future',
   recorded: 'Entries', linkedGoal: 'Linked goal', linkedChallenges: 'Linked challenges',
   keepChallenges: 'Linked challenges and their history will be kept.',
@@ -105,7 +106,7 @@ const en = {
   navigation: 'Main navigation', skip: 'Skip to content',
 }
 const cs: typeof en = {
-  ...backupCs,...boardCs,...dashCs,
+  ...uxCs,...backupCs,...boardCs,...dashCs,
   calendar: 'Kalendář', prevMonth: 'Předchozí měsíc', nextMonth: 'Další měsíc', futureDay: 'Budoucí den',
   recorded: 'Počet záznamů', linkedGoal: 'Propojený cíl', linkedChallenges: 'Propojené výzvy',
   keepChallenges: 'Propojené výzvy a jejich historie zůstanou zachované.',

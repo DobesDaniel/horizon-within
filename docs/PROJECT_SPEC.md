@@ -32,7 +32,11 @@ Cloud quota proposal: 75 MB of uploaded images per account, 10 accounts = 750 MB
 - Challenges have arbitrary start/end dates, can overlap and cross years. Proposed: show them in each intersecting year without duplication. Optional links between annual and long-term goals; no required hierarchy. Define date boundaries and time zone semantics before implementation.
 
 ## 5. Main modules (MVP)
-Dashboard, Vision Board, Goal Tracker, Challenge Tracker, Settings. No separate Habit Tracker, Journal, Statistics, Bucket List or Calendar module. Calendar and statistics may appear within relevant modules.
+Dashboard, Calendar (placeholder only), Challenge Tracker, Goal Tracker, Vision Board, Settings. No separate Habit Tracker, Journal, Statistics or Bucket List. Existing challenge calendars remain available. Full Calendar and Idea Pool are deferred.
+
+### Approved refinements before Cloud (M7.5–M7.12)
+
+Use Horizon, Ocean, Sunset or Custom module colors independently of appearance mode. Keep the last annual selection while visiting Long-term. Move dashboard customization to Settings. Provide quick progress actions, undo, confirmation and discard dialogs. Default Demo to linked, localized synthetic records with an empty option. Simplify creation with optional fields behind disclosures, annual or long-term goal selection, completion criteria, 7/30/90-day challenge durations and current/upcoming browsing by default. Export board visuals locally with A4, desktop, phone and custom presets.
 
 ### 5.1 Vision Board
 One long-term board and one board per year. Default Freeform Canvas, supporting images, quotes/mottos, text notes/visions and linked goal cards. Optional title, description, category and goal link; linked progress is derived from the goal. Images from upload or direct URL (proposed; external URLs can break or leak request metadata). Manual ordering/layering, position and size; evaluate rotation and touch pan/zoom with Codex. Category filtering. Allow useful mobile editing, not just viewing. Keep content IDs and data separate from layout-specific coordinates, sizes, order and presentation preferences. Later selectable Masonry and Bento layouts (approximately three designs total), without duplicating content or losing freeform layout. No image search, AI generation, Pinterest integration, public sharing or full image editor in MVP.

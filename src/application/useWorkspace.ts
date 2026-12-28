@@ -5,7 +5,7 @@ import i18n from '../i18n'
 
 const modeKey = 'horizon-within:mode'
 const stores = { demo: createDemoStore(), local: localStore }
-const content = { demo: createDemoContent(), local: { boards:localBoards, categories: localCategories, goals: localGoals, challenges: localChallenges } }
+const content = { demo: createDemoContent(false), local: { boards:localBoards, categories: localCategories, goals: localGoals, challenges: localChallenges } }
 
 export async function restoreWorkspace() {
   const demo: Workspace = { mode: 'demo', preferences: defaults() }
@@ -39,6 +39,7 @@ export function useWorkspace(initial: Awaited<ReturnType<typeof restoreWorkspace
         try { localStorage.setItem(modeKey, mode) }
         catch { setError('modeError') }
       }
+      if(mode==='demo')content.demo.translate?.(preferences.language==='cs')
       await i18n.changeLanguage(preferences.language)
       setWorkspace({ mode, preferences })
     } catch {
@@ -48,9 +49,9 @@ export function useWorkspace(initial: Awaited<ReturnType<typeof restoreWorkspace
       setBusy(false)
     }
   }
-  function resetDemo() {
+  function resetDemo(empty=false) {
     if (busy || workspace.mode !== 'demo') return
-    content.demo = createDemoContent()
+    content.demo = createDemoContent(empty)
     void apply('demo', defaults())
   }
   return { ...workspace, error, busy, resetDemo, ...content[workspace.mode],

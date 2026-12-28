@@ -1,5 +1,9 @@
 # Browser storage
 
+## M7.5–M7.12
+
+Local preferences include palette, custom module colors and lastYear. Older preferences with a non-default accent initialize a matching custom set. Older v1 backups without these fields still load. The optional criteria field on completion goals stores plain text. No schema upgrade is required. Demo uses independent maps with locally drawn landscapes. Quick writes and undo use the existing optimistic revision checks.
+
 ## M7.1–M7.4
 
 The existing preferences row gains weekStart (0 Sunday, 1 Monday). Missing values default to Monday. Dexie remains at version 5. Backup reads the six application tables in one transaction. Restoration and deletion compare current records and immutable image keys to the preview inside a single write transaction before replacement. Revisions for restored goals, challenges and boards advance past matching current revisions. A failed write aborts the transaction. Local mode selection stays outside the backup. See [backup v1](BACKUP.md).

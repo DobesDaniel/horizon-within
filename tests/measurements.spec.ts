@@ -7,7 +7,7 @@ test('Czech local threshold keeps best result until corrected', async ({page}) =
   await expect(page.locator('.badge')).toHaveText('Local')
   await page.getByRole('combobox').selectOption('cs')
   await expect(page.locator('h1')).toHaveText('Nastavení')
-  await page.locator('nav a').nth(2).click()
+  await page.locator('nav a').nth(3).click()
   await page.getByText('Přidat cíl').click()
   const d = page.getByRole('dialog')
   const save = async () => {
@@ -40,7 +40,10 @@ test('Czech local threshold keeps best result until corrected', async ({page}) =
 })
 
 test('numeric performance in Demo is never cumulative', async ({page}) => {
-  await page.goto('./#/goals')
+  await page.goto('./#/settings')
+  await page.getByText('Start with empty demo').click()
+  await page.locator('.confirm .accept').click()
+  await page.locator('nav a[href$="/goals"]').click()
   await page.getByText('Add goal').click()
   const d = page.getByRole('dialog')
   await d.getByLabel('Name').fill('Run')

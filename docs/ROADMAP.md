@@ -29,11 +29,25 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M7.2 | Backup export | Versioned snapshot of all periods and image bytes |
 | M7.3 | Restore and deletion | Validate, preview and atomically replace or clear Local |
 | M7.4 | Recovery checks | Round trip, malformed files, rollback, stale previews and mobile review |
+| M7.5 | Design and navigation | Module palettes, remembered year, calendar placeholder and settings alignment |
+| M7.6 | Dialogs and notifications | Confirmation, discard protection and save feedback |
+| M7.7 | Goal creation | Select period, describe completion and disclose optional fields |
+| M7.8 | Challenge creation and browsing | Duration presets, optional fields and current/history groups |
+| M7.9 | Dashboard interactions | Inline writes, undo and settings-only customization |
+| M7.10 | Demo experience | Linked bilingual samples with relative dates and empty mode |
+| M7.11 | Vision Board export | A4 PDF, desktop, phone, custom, framing and preview |
+| M7.12 | UX stabilization | Verify migration, mobile layouts, exports and recovery |
 | M8 | Cloud | Approved hosting, email recovery, RLS, quotas and account isolation |
 | M9 | Landing and polish | Accessibility, responsiveness and performance review |
 | M10 | Release readiness | CI, security checks, licensing and approved deployment |
 
-M1 through M7.4 are complete. M8 (Cloud) awaits approval. PWA and additional layouts follow the first release.
+M1 through M7.12 are complete. M8 (Cloud) awaits approval. PWA and additional layouts follow the first release.
+
+## Ideas for later review
+
+- Calendar currently has a navigation placeholder only. Full event views and calendar actions remain deferred.
+
+- **Idea Pool / Notes** — Capture free-form text without creating a goal or challenge. Explore plain text (possibly .txt) or individual cards similar to Vision Board. Format and scope remain open. No milestone, navigation entry or implementation is planned yet.
 
 ## Historical cross-reference
 

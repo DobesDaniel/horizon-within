@@ -1,4 +1,5 @@
 import {localBoardStorage,demoBoardStorage,detachItemLinks,imageChange} from './boards'
+import {samples} from './samples'
 import Dexie from 'dexie'
 import type { ChallengeStore } from '../application/ChallengeStore'
 import { validChallenge, type Challenge } from '../domain/challenges'
@@ -110,11 +111,12 @@ export const localCategories: CategoryStore = {
   }),
 }
 
-export function createDemoContent() {
+export function createDemoContent(empty=true) {
   const daily = new Map<string,Challenge>()
   const records = new Map<string, Goal>()
   const items = new Map(defaultCategories().map(item => [item.id, item]))
   const memory = demoBoardStorage(records,items)
+  const translate=empty?undefined:samples(records,daily,memory.boards,memory.images)
   const categories: CategoryStore = {
     async list() { return Array.from(items.values(), item => ({ ...item })) },
     async save(item) { items.set(item.id, { ...item }) },
@@ -163,7 +165,7 @@ export function createDemoContent() {
       daily.delete(item.id)
     },
   }
-  return { categories, goals, challenges, boards:memory.store }
+  return { categories, goals, challenges, boards:memory.store,translate }
 }
 const preferences = db.table<Preferences, string>('preferences')
 

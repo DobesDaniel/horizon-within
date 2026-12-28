@@ -1,3 +1,4 @@
+import {ask,notify,useDismiss} from './Feedback'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {useQuickAction} from '../application/useQuickAction'
@@ -16,10 +17,10 @@ import { comparisons, decimal, localDay, measured, progress, validGoal, type Ent
 import type { ChallengeStore } from '../application/ChallengeStore'
 import { challengeProgress, type Challenge } from '../domain/challenges'
 
-type Props = { weekStart:0|1,boards:BoardStore, store: GoalStore, categories: CategoryStore, scope: Scope, challenges: ChallengeStore }
+type Props = { selectScope:(value:Scope)=>void, weekStart:0|1,boards:BoardStore, store: GoalStore, categories: CategoryStore, scope: Scope, challenges: ChallengeStore }
 type Editor = { kind: 'goal', goal?: Goal } | { kind: 'entry', goal: Goal, entry?: Entry }
 
-export function Goals({weekStart,boards,store, categories, scope, challenges}: Props) {
+export function Goals({selectScope,weekStart,boards,store, categories, scope, challenges}: Props) {
   const [linkedChallenges,setLinkedChallenges] = useState<Challenge[]>([])
   const {t, i18n} = useTranslation()
   const [rows, setRows] = useState<Goal[]>([])
@@ -33,15 +34,19 @@ export function Goals({weekStart,boards,store, categories, scope, challenges}: P
   const [editor, setEditor] = useState<Editor>()
   const [type, setType] = useState<Goal['type']>('completion')
   const dialog = useRef<HTMLDialogElement>(null)
+  const close=useDismiss(dialog,busy)
+  const [destination,setDestination]=useState<Scope>(scope)
+  const [parents,setParents]=useState<Goal[]>([])
   const today = localDay()
   const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6, useGrouping: false })
   const inputValue = (n?: number) => n === undefined ? '' : number.format(n)
   const format = (date: string) => new Date(date + 'T12:00:00').toLocaleDateString(i18n.language)
   useEffect(() => {
     let active = true
-    Promise.all([store.list(scope), categories.list(), scope === 'longTerm' ? store.linkedAnnual() : store.list('longTerm'), challenges.list()]).then(([goals, items, links, daily]) => {
+    Promise.all([store.list(scope), categories.list(), scope === 'longTerm' ? store.linkedAnnual() : Promise.resolve([]), challenges.list(),store.list("longTerm")]).then(([goals, items, links, daily,life]) => {
+      if(active)setParents(life)
       if (active) setLinkedChallenges(daily.filter(c => c.goalId))
-      if (active) { setRows(goals); setLabels(items); setRelated(links); setLoading(false) }
+      if (active) { setRows(goals); setLabels(items); setRelated(scope==='longTerm'?links:life); setLoading(false) }
     }).catch(() => { if (active) setError('goalError') })
     return () => {active = false}
   }, [store, categories, scope, retry, challenges])
@@ -55,6 +60,7 @@ export function Goals({weekStart,boards,store, categories, scope, challenges}: P
     }
   })
   function open(next: Editor) {
+    setDestination(scope)
     setType(next.goal?.type ?? 'completion')
     setEditor(next)
     setError('')
@@ -76,8 +82,10 @@ export function Goals({weekStart,boards,store, categories, scope, challenges}: P
         await store.save(upload ? {...goal,cover:upload.picture} : goal,upload)
       }
       if (!goal.revision) setFilters(initialFilters)
+      notify()
       dialog.current?.close()
-      setRows(await store.list(scope))
+      if(goal.scope!==scope)selectScope(goal.scope)
+      else setRows(await store.list(scope))
     } catch (error) { setError(error instanceof Error && error.message === 'imageError' ? 'imageError' : 'goalError') }
     finally { setBusy(false) }
   }
@@ -98,7 +106,7 @@ export function Goals({weekStart,boards,store, categories, scope, challenges}: P
       const old = editor.goal
       const ids = data.getAll('stepId')
       const steps = data.getAll('stepTitle').map((title,i) => ({id: String(ids[i]), title: String(title).trim()}))
-      void commit({ id: old?.id ?? crypto.randomUUID(), revision: old?.revision ?? 0, scope, type,
+      void commit({ id: old?.id ?? crypto.randomUUID(), revision: old?.revision ?? 0, scope:destination, type, criteria:field("criteria"),
         title: field('title'), description: field('description'), motivation: field('motivation'),
         target: measured(type) ? decimal(field('target')) : type === 'count' ? Number(field('target')) : 1,
         ...(type === 'milestone' && {steps, target: steps.length}),
@@ -113,7 +121,7 @@ export function Goals({weekStart,boards,store, categories, scope, challenges}: P
         category: field('category'),
         longTermId: field('longTermId') || undefined,
         priority: field('priority') as Goal['priority'], deadline: field('deadline'),
-        state: field('state') as Goal['state'], cover:data.has('removeCover') ? undefined : old?.cover,
+        state: old ? field('state') as Goal['state'] : 'active', cover:data.has('removeCover') ? undefined : old?.cover,
         entries: old?.entries ?? [] }, false, data.get('cover') as File)
     }
   }
@@ -160,6 +168,7 @@ export function Goals({weekStart,boards,store, categories, scope, challenges}: P
           <strong>{t(scope === 'longTerm' ? 'annualLinks' : 'longTermLink')}</strong>
           {links.map(link => <p key={link.id}>{typeof link.scope === 'number' && link.scope+' · '}{link.title} · {t(progress(link,today).status)}</p>)}
         </div>}
+        {item.criteria && <p><b>{t("criteria")}</b> · {item.criteria}</p>}
         {item.description && <p>{item.description}</p>}
         {item.motivation && <p><b>{t('motivation')} · </b>{item.motivation}</p>}
         <div className="flex flex-wrap gap-3 text-sm">
@@ -189,8 +198,8 @@ export function Goals({weekStart,boards,store, categories, scope, challenges}: P
         {item.steps?.map(step => {
           const done = item.entries.find(e => e.stepId === step.id)
           return <label className="goal-step" key={step.id}>
-            <input type="checkbox" checked={!!done} disabled={busy || item.state !== 'active'} onChange={() => {
-              if (done && !window.confirm(t('undoStep'))) return
+            <input type="checkbox" checked={!!done} disabled={busy || item.state !== 'active'} onChange={async()=>{
+              if (done && !await ask(t('undoStep'),'undoStep')) return
               const entries = done ? item.entries.filter(e => e.id !== done.id)
                 : [...item.entries,{id:crypto.randomUUID(), stepId:step.id, amount:1, date:localDay(), note:''}]
               void commit({...item,entries})
@@ -202,8 +211,8 @@ export function Goals({weekStart,boards,store, categories, scope, challenges}: P
             <button disabled={busy} className="period action" onClick={() => open({kind:'entry',goal:item})}>
               {t(weekly ? 'addActivity' : measurement ? 'logMeasurement' : item.type === 'count' ? 'logProgress' : 'finishGoal')}</button>}
           <button className="period" onClick={() => open({kind:'goal',goal:item})}><Pencil size={16}/>{t('edit')}</button>
-          <button className="period" disabled={busy} aria-label={t('remove')+' '+item.title} onClick={() => {
-            if (window.confirm(t('deleteGoal',{name:item.title}) + (scope === 'longTerm' ? ' '+t('unlinkNotice') : '')
+          <button className="period" disabled={busy} aria-label={t('remove')+' '+item.title} onClick={async()=>{
+            if (await ask(t('deleteGoal',{name:item.title}) + (scope === 'longTerm' ? ' '+t('unlinkNotice') : '')
               + (linked.length ? ' '+t('keepChallenges') : ''))) void commit(item,true)
           }}><Trash2 size={17}/></button>
         </div>
@@ -215,19 +224,26 @@ export function Goals({weekStart,boards,store, categories, scope, challenges}: P
               <div><time dateTime={e.date}>{format(e.date)}</time>{item.steps?.find(step => step.id === e.stepId)?.title ??
                 (weekly ? t('activity') : measurement ? value(e.amount) : item.type === 'count' ? '+' + e.amount : t('completed'))}<p>{e.note}</p></div>
               <button className="period" aria-label={t('editEntry')} onClick={() => open({kind:'entry',goal:item,entry:e})}><Pencil size={16}/></button>
-              <button className="period" disabled={busy} aria-label={t('removeEntry')} onClick={() => {
-                if (window.confirm(t('removeEntry')+'?')) void commit({...item, entries:item.entries.filter(x => x.id !== e.id)})
+              <button className="period" disabled={busy} aria-label={t('removeEntry')} onClick={async()=>{
+                if (await ask(t('removeEntry')+'?')) void commit({...item, entries:item.entries.filter(x => x.id !== e.id)})
               }}><Trash2 size={16}/></button>
             </div>)}
         </details>
       </article>
     })}
-    <dialog className="editor goal-editor" ref={dialog} aria-labelledby="goal-dialog"
+    <dialog onCancel={close.cancel} className="editor goal-editor" ref={dialog} aria-labelledby="goal-dialog"
       onClose={() => {setEditor(undefined); setError('')}}>
       {editor && <form onSubmit={submit}>
-        <h2 id="goal-dialog">{t(editor.kind === 'goal' ? goal ? 'editGoal' : 'addGoal' : entry ? 'editEntry' : 'logProgress')}</h2>
+        <h2 id="goal-dialog">{t(editor.kind === 'goal' ? goal ? 'editGoal' : 'addGoal' : entry ? 'editEntry' : 'logProgress')}{close.button}</h2>
         {editor.kind === 'goal' ? <>
           <label>{t('title')}<input name="title" required maxLength={120} pattern=".*\S.*" defaultValue={goal?.title}/></label>
+          <label>{t('description')}<textarea rows={2} name="description" defaultValue={goal?.description}/></label>
+          {!goal&&<div className="horizon-row">
+            <label>{t('horizonLabel')}<select value={destination==='longTerm'?'life':'year'} onChange={e=>setDestination(e.target.value==='life'?'longTerm':typeof scope==='number'?scope:new Date().getFullYear())}>
+              <option value="year">{t('annual')}</option><option value="life">{t('longTerm')}</option>
+            </select></label>
+            {destination!=='longTerm'&&<label>{t('year')}<input type="number" min="1" max="9999" required value={destination||''} onChange={e=>setDestination(Number(e.target.value))}/></label>}
+          </div>}
           <label>{t('goalType')}<select value={type} disabled={Boolean(goal)} onChange={e => setType(e.target.value as Goal['type'])}>
             <option value="completion">{t('completion')}</option><option value="count">{t('count')}</option>
             <option value="numeric">{t('numeric')}</option><option value="threshold">{t('threshold')}</option>
@@ -246,10 +262,12 @@ export function Goals({weekStart,boards,store, categories, scope, challenges}: P
             <p>{t('measureHelp')}</p>
           </>}
           {type === 'count' && <label>{t('targetAmount')}<input name="target" type="number" min="1" required defaultValue={goal?.target}/></label>}
-          {scope !== 'longTerm' && <label>{t('longTermLink')}<select name="longTermId" defaultValue={goal?.longTermId}>
+          {type==='completion'&&<label>{t('criteria')}<input name="criteria" defaultValue={goal?.criteria}/></label>}
+          <details className="more" open={!!goal}><summary>{t('additional')}</summary>
+          {destination !== 'longTerm' && <label>{t('longTermLink')}<select name="longTermId" defaultValue={goal?.longTermId}>
             <option value="">{t('none')}</option>
-            {related.map(link => <option key={link.id} value={link.id}>{link.title}</option>)}
-          </select>{!related.length && <small>{t('createParent')}</small>}</label>}
+            {parents.map(link => <option key={link.id} value={link.id}>{link.title}</option>)}
+          </select>{!parents.length && <small>{t('createParent')}</small>}</label>}
           <label>{t('category')}<select name="category" defaultValue={goal?.category}>
             <option value="">—</option>{labels.map(c => <option key={c.id} value={c.id}>{categoryName(c,t)}</option>)}
           </select></label>
@@ -257,13 +275,12 @@ export function Goals({weekStart,boards,store, categories, scope, challenges}: P
             <option value="">—</option>{['low','medium','high'].map(p => <option key={p} value={p}>{t(p)}</option>)}
           </select></label>
           {type !== 'consistency' && <label>{t('deadline')}<input type="date" name="deadline" defaultValue={goal?.deadline}/></label>}
-          <label>{t('goalState')}<select name="state" defaultValue={goal?.state}>
+          {goal&&<label>{t('goalState')}<select name="state" defaultValue={goal?.state}>
             {['active','paused','cancelled'].map(s => <option key={s} value={s}>{t(s)}</option>)}
-          </select></label>
+          </select></label>}
           <label>{t('cover')}<input type="file" name="cover" accept={formats}/></label>
           {goal?.cover && <label><input type="checkbox" name="removeCover"/>{t('removeCover')}</label>}
-          <label>{t('description')}<textarea name="description" defaultValue={goal?.description}/></label>
-          <label>{t('motivation')}<textarea name="motivation" defaultValue={goal?.motivation}/></label>
+          <label>{t('motivation')}<textarea name="motivation" defaultValue={goal?.motivation}/></label></details>
         </> : <>
           <strong>{goal?.title}</strong>
           {measured(type) && <label>{t('reading')} {goal?.unit}<input name="amount" inputMode="decimal" required defaultValue={inputValue(entry?.amount)}/></label>}
@@ -275,7 +292,7 @@ export function Goals({weekStart,boards,store, categories, scope, challenges}: P
         </>}
         {problem}
         <button className="primary" disabled={busy}>{t('save')}</button>
-        <button type="button" onClick={() => dialog.current?.close()}>{t('cancel')}</button>
+        <button type="button" onClick={close.dismiss}>{t('cancel')}</button>
       </form>}
     </dialog>
   </section>

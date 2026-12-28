@@ -1,11 +1,11 @@
-import {useEffect,useState} from 'react'
-import {Link} from 'react-router'
+import {useEffect,useState,useRef} from 'react'
+import {Link,useLocation} from 'react-router'
 import {useTranslation} from 'react-i18next'
 import {ArrowDown,ArrowUp,CalendarDays,CheckCircle2,Clock,Flag,History,Images,LayoutGrid,SlidersHorizontal,Sunrise,Target,Zap} from 'lucide-react'
 import type {useWorkspace} from '../application/useWorkspace'
 import {calendarProgress,canRecord,dashboardData} from '../domain/dashboard'
-import {progress,type Goal,type Scope} from '../domain/goals'
-import {dayResult,individualLogs,type Challenge} from '../domain/challenges'
+import {decimal,measured,progress,type Goal,type Scope} from '../domain/goals'
+import {clockText,parseClock,dayResult,individualLogs,type Challenge} from '../domain/challenges'
 import {kinds,type Board} from '../domain/vision'
 import {widgets,type Widget} from '../domain/workspace'
 import {branding} from '../config/branding'
@@ -20,12 +20,15 @@ type Snapshot={goals:Goal[],challenges:Challenge[],board:Board}
 export function Options({preferences,update,busy}:Pick<Props,'preferences'|'update'|'busy'>) {
   const {t}=useTranslation()
   const {order,hidden}=preferences
+  const {hash}=useLocation()
+  const panel=useRef<HTMLDetailsElement>(null)
+  useEffect(()=>{if(hash==='#widgets'&&panel.current){panel.current.open=true;panel.current.scrollIntoView()}},[hash])
   function move(i:number,step:number) {
     const next=[...order]
     next.splice(i+step,0,...next.splice(i,1))
     void update({order:next})
   }
-  return <details className="dash-options">
+  return <details ref={panel} className="dash-options">
     <summary className="period"><SlidersHorizontal size={17}/>{t('customize')}</summary>
     <fieldset disabled={busy} className="panel">
       {order.map((id,i)=><div key={id}>
@@ -45,6 +48,28 @@ export default function Dashboard(props:Props) {
   const [snapshot,setSnapshot]=useState<Snapshot>()
   const [failed,setFailed]=useState(false)
   const [retry,setRetry]=useState(0)
+  const [undo,setUndo]=useState<Goal|Challenge>()
+  const [writing,setWriting]=useState(false)
+  const [writeError,setWriteError]=useState(false)
+  const lock=useRef(false)
+  async function write(next:Goal|Challenge,previous?:Goal|Challenge){
+    if(lock.current)return
+    lock.current=true
+    setWriting(true)
+    setWriteError(false)
+    try{
+      if('entries' in next)await goals.save(next)
+      else await challenges.save(next)
+      setUndo(previous?{...previous,revision:next.revision+1}:undefined)
+      setRetry(n=>n+1)
+    }catch{setWriteError(true);setUndo(undefined)}
+    finally{setTimeout(()=>{lock.current=false;setWriting(false)},400)}
+  }
+  useEffect(()=>{
+    if(!undo)return
+    const timer=setTimeout(()=>setUndo(undefined),8000)
+    return ()=>clearTimeout(timer)
+  },[undo])
   const today=props.today
   useEffect(()=>{
     const refresh=()=>setRetry(n=>n+1)
@@ -67,13 +92,37 @@ export default function Dashboard(props:Props) {
   const empty=(label:string,path:string)=><Link className="dash-empty" to={path}>{t(label)} ↗</Link>
   const check=(c:Challenge)=>{
     const logs=c.logs.filter(l=>l.date===today)
-    return <Link key={c.id} className="dash-line" to="/challenges" state={{action:'checkIn',id:c.id}}>
-      <b>{c.title}</b><span>{individualLogs(c)?t('recorded')+' · '+logs.length:t(dayResult(c,logs[0]))} · {t('checkIn')}</span>
+    function log(value:number|boolean){
+      const many=individualLogs(c)
+      const entries=many?c.logs:c.logs.filter(l=>l.date!==today)
+      void write({...c,logs:[...entries,{date:today,value,note:many?'':logs[0]?.note??'',...(many&&{id:crypto.randomUUID()})}]},c)
+    }
+    const current=logs[0]?.value
+    const result=dayResult(c,logs[0])
+    const label=c.type==='avoidance'&&result!=='noEntry'?(result==='completed'?'keptRule':'brokeRule'):result
+    return <div key={c.id} className="quick-row"><Link className="dash-line" to="/challenges" state={{action:'checkIn',id:c.id}}>
+      <b>{c.title}</b><span>{individualLogs(c)?t('recorded')+' · '+logs.length:t(label)} ↗</span>
     </Link>
+      {c.type==='frequency'?<button className="period" onClick={()=>log(true)}>+1</button>
+        :c.type==='dailyCompletion'||c.type==='avoidance'?<>
+          <button className="period" aria-label={t('completed')+' '+c.title} aria-pressed={current===true} disabled={current===true} onClick={()=>log(true)}>✓</button>
+          {c.type==='avoidance'&&<button className="period" aria-pressed={current===false} disabled={current===false} aria-label={t('brokeRule')+' '+c.title} onClick={()=>log(false)}>×</button>}
+        </>:<QuickValue key={c.revision} name={c.title} time={c.readingType==='time'} unit={c.unit}
+          current={typeof current==='number'&&!individualLogs(c)?current:undefined} save={log} increment={c.type==='cumulative'}/>}
+    </div>
   }
-  const record=(g:Goal)=><Link key={g.id} className="dash-line" to="/goals" state={{action:'record',id:g.id}}>
+  const record=(g:Goal)=>{
+    const add=(amount:number,stepId?:string)=>write({...g,entries:[...g.entries,{id:crypto.randomUUID(),date:today,amount,note:'',...(stepId&&{stepId})}]},g)
+    const steps=g.steps?.filter(s=>!g.entries.some(e=>e.stepId===s.id))
+    return <div key={g.id} className="quick-row"><Link className="dash-line" to="/goals" state={{action:'record',id:g.id}}>
     <b>{g.title}</b><span>{t(progress(g,today).status)} ↗</span>
   </Link>
+    {canRecord(g,today)&&(!g.schedule?.end||g.schedule.end>=today)&&
+      (steps?steps.map(s=><button key={s.id} className="period" onClick={()=>add(1,s.id)}>✓ {s.title}</button>):
+        measured(g.type)?<QuickValue key={g.revision} name={g.title} unit={g.unit} save={v=>add(v)}/>:
+        <button className="period" aria-label={t('logProgress')+' '+g.title} onClick={()=>add(1)}>{g.type==='completion'?'✓':'+1'}</button>)}
+    </div>
+  }
   const eligible=data.scoped.filter(g=>canRecord(g,today))
   function content(id:Widget) {
     switch(id) {
@@ -135,14 +184,30 @@ export default function Dashboard(props:Props) {
     }
   }
   return <section className="dash">
-    <div className="dash-head"><time dateTime={today}>{date(today)}</time><Options {...props}/></div>
-    {!visible.length && <p className="panel">{t('allHidden')}</p>}
-    <div className="dash-grid">{visible.map(id=>{
+    <div className="dash-head"><time dateTime={today}>{date(today)}</time></div>
+    {writeError&&<p role="alert">{t('quickError')} <button className="period" onClick={()=>{setWriteError(false);setRetry(n=>n+1)}}>{t('reloadDash')}</button></p>}
+    {undo&&<div className="toast" role="status">{t('boardSaved')} · {undo.title} <button disabled={writing} onClick={()=>write(undo)}>{t('undo')}</button></div>}
+    {!visible.length && <Link className="panel" to="/settings#widgets">{t('customize')} ↗</Link>}
+    <fieldset disabled={writing} className="dash-grid">{visible.map(id=>{
       const Icon=icons[id]
       return <article className="panel" key={id} data-widget={id}>
         <h2><Icon size={20}/>{t(id==='overview' && scope==='longTerm'?'lifeOverview':id)}{id==='overview' && scope!=='longTerm'?' · '+scope:''}</h2>
         {content(id)}
       </article>
-    })}</div>
+    })}</fieldset>
   </section>
+}
+
+function QuickValue({name,time,unit,current,save,increment}:{name:string,time?:boolean,unit?:string,current?:number,save:(v:number)=>void,increment?:boolean}){
+  const {t}=useTranslation()
+  return <form className="quick-value" onSubmit={e=>{
+    e.preventDefault()
+    const value=String(new FormData(e.currentTarget).get('value'))
+    save(time?parseClock(value):decimal(value))
+  }}>
+    {increment&&[1,5].map(n=><button className="period" key={n} type="button" onClick={()=>save(n)}>+{n}</button>)}
+    <input key={current} type={time?'time':'text'} inputMode={time?undefined:'decimal'} aria-label={name}
+      defaultValue={time&&current!==undefined?clockText(current):current} required name="value"/>
+    {unit}<button className="period">{t('save')}</button>
+  </form>
 }

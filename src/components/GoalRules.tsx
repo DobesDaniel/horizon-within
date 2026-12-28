@@ -33,7 +33,7 @@ export function ScheduleFields({goal, today,weekStart}: {goal?: Goal, today: str
     <label>{t('weekStart')}<select name="weekStart" defaultValue={s?.weekStart ?? weekStart}>
       <option value="1">{t('monday')}</option><option value="0">{t('sunday')}</option>
     </select></label>
-    <label>{t('successPercent')}<input type="number" name="successPercent" min="1" max="100" required defaultValue={s?.successPercent ?? 100}/></label>
-    <p>{t('scheduleHelp')}</p>
+    <details className="more" open={!!goal}><summary>{t('successPercent')}</summary><label>{t('successPercent')}<input type="number" name="successPercent" min="1" max="100" required defaultValue={s?.successPercent ?? 100}/></label>
+    <p>{t('scheduleHelp')}</p></details>
   </>
 }

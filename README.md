@@ -6,7 +6,11 @@ A free, source-available personal development workspace by Daniel Dobeš.
 
 ## Workspace preview
 
-Explore five screens and switch between English and Czech. In Settings, choose System, Light or Dark and one of six accent colors. Use Tab to move between groups and arrow keys to select an option.
+Explore the linked sample workspace in English or Czech. Settings → Reset Demo regenerates it relative to today. Start with empty demo clears the temporary workspace instead. Reloading starts a fresh sample session. Local stays separate.
+
+Use the year and Long-term buttons to switch quickly. The arrow selects a different year or follows the current year. Calendar is a placeholder between Dashboard and Challenge Tracker. On mobile, use the gear at the top to open Settings.
+
+Choose System, Light or Dark and one of three palettes (Horizon, Ocean or Sunset). Custom assigns colors independently to each module. Settings uses the Dashboard color.
 
 ## Settings and backup
 
@@ -20,11 +24,11 @@ Storage reports stored image sizes separately from the browser estimate, which c
 
 ## Dashboard
 
-Open Customize dashboard on the Dashboard or in Settings. Check the widgets you want, move them with the arrows or restore the default layout. The same order applies across periods. Local remembers changes in this browser. Demo resets on refresh. Choose Startup page in Settings to change where the app opens from its root address. Bookmarked screens still open directly.
+Open Customize dashboard in Settings. Check the widgets you want, move them with the arrows or restore the default layout. The same order applies across periods. Local remembers changes in this browser. Demo resets on refresh. Choose Startup page in Settings to change where the app opens from its root address. Bookmarked screens still open directly.
 
 Year overview shows completed goals, successful scheduled challenges and board card count. Year progress counts calendar days through today. Long-term replaces the annual overview and omits the year bar. Priority goals lists open high-priority goals. Upcoming deadlines includes overdue goals and challenge end dates. Recent activity shows the five latest dated progress entries and challenge logs. Vision board preview shows up to four top-layer cards.
 
-Use Quick actions to add a goal, challenge, idea or vision item. Expand Log progress to select a goal. Milestones open their checklist. Today’s check-in opens the original challenge form, including an existing daily entry when applicable. Return to Dashboard to see the updated results.
+Use Quick actions to add a goal, challenge, idea or vision item. Log progress and Today’s check-in support inline entries. Tap a checkmark to complete, +1 to count, or enter a reading. Daily values replace the day’s total. Cumulative entries add increments. Select the title to open the full editor or checklist. Undo restores the previous record for eight seconds after the last quick save while the Dashboard stays open.
 
 ## Vision Board
 
@@ -34,7 +38,15 @@ Drag a card to move it and use its corner to resize it. Pan the background, pinc
 
 Choose JPEG, PNG or WebP files up to 20 MiB and 40 megapixels for cards or goal covers. Provide alternative text for board images. Photos are resized locally. Keep originals separately. Replacing or deleting an image removes its stored copy. No remote image requests are made.
 
+### Export a visual
+
+Choose Export board. A4 uses a single PDF page with 10 mm margins by default and optional landscape orientation. Desktop (3840 × 2160) and Phone (1440 × 2560) produce PNG files. Custom offers PNG or PDF from 64 to 8192 pixels per side, up to 16 megapixels. The board fits the visible category selection by default. Use Frame on board to pan and zoom before reopening export. Review the preview before downloading. The image renderer uses a light print style and embeds raster content in PDF. Use a Local backup for editable data.
+
 ## Trackers
+
+Choose a year or Long-term when adding a goal. Completion criteria are optional for one-time goals. Open Additional options to assign a category, priority, deadline, motivation, cover or related goal. Tracking starts active.
+
+New challenges default to 30 days including the start date. Use 7, 30 or 90 days or edit the end date. Required success defaults to 100% where applicable. Open Additional options to adjust it or add a goal link. Current includes active and upcoming challenges. Ideas, History and All are separate views. Past years open on History.
 
 Open Challenge Tracker to save an undated idea or schedule a challenge directly. Daily completion records a completed or missed day. Daily numeric target compares a single absolute daily reading with a positive minimum. Enter the day's total, not a new increment. Use Check in to select a date. Saving replaces that day's reading and note. Deleting the entry returns it to No entry.
 

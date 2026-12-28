@@ -1,3 +1,4 @@
+import {ask,notify,useDismiss} from './Feedback'
 import { useEffect, useRef, useState } from 'react'
 import { BookOpen, Briefcase, Heart, House, Leaf, Pencil, Plane, Trash2, Users, Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -15,6 +16,7 @@ export function Categories({ store }: { store: CategoryStore }) {
   const [failed, setFailed] = useState(false)
   const [busy, setBusy] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
+  const close=useDismiss(dialog,busy)
   useEffect(() => {
     let active = true
     store.list().then(rows => { if (active) setItems(rows) }, () => { if (active) setFailed(true) })
@@ -31,6 +33,7 @@ export function Categories({ store }: { store: CategoryStore }) {
       if (remove) await store.remove(item.id)
       else await store.save(item)
       setItems(await store.list())
+      notify()
       dialog.current?.close()
     } catch {
       setFailed(true)
@@ -50,15 +53,15 @@ export function Categories({ store }: { store: CategoryStore }) {
         <Icon size={20} data-accent={item.color}/>
         <span>{name(item)}</span>
         <button disabled={busy} aria-label={t('edit') + ' ' + name(item)} onClick={() => setDraft(item)}><Pencil size={17}/></button>
-        <button disabled={busy} aria-label={t('remove') + ' ' + name(item)} onClick={() => {
-          if (window.confirm(t('deleteCategory', { name: name(item) }))) void commit(item, true)
+        <button disabled={busy} aria-label={t('remove') + ' ' + name(item)} onClick={async()=>{
+          if (await ask(t('deleteCategory', { name: name(item) }))) void commit(item, true)
         }}><Trash2 size={17}/></button>
       </div>
     })}
     <button className="period mt-3" disabled={busy} onClick={() => setDraft({
       id: '', name: '', color: 'teal', icon: 'heart',
     })}>{t('addCategory')}</button>
-    <dialog className="editor" ref={dialog} aria-labelledby="category-title" onClose={() => setDraft(null)}>
+    <dialog onCancel={close.cancel} className="editor" ref={dialog} aria-labelledby="category-title" onClose={() => setDraft(null)}>
       {draft && <form onSubmit={event => {
         event.preventDefault()
         const title = String(new FormData(event.currentTarget).get('title')).trim()
@@ -66,7 +69,7 @@ export function Categories({ store }: { store: CategoryStore }) {
         void commit({ ...draft, id: draft.id || crypto.randomUUID(),
           name: title === name(draft) ? draft.name : title })
       }}>
-        <h2 id="category-title">{t(draft.id ? 'edit' : 'addCategory')}</h2>
+        <h2 id="category-title">{t(draft.id ? 'edit' : 'addCategory')}{close.button}</h2>
         {error}
         <label>{t('title')}<input name="title" defaultValue={name(draft)} required maxLength={60} pattern=".*\S.*"/></label>
         <fieldset><legend>{t('icon')}</legend><div className="pick">
@@ -82,7 +85,7 @@ export function Categories({ store }: { store: CategoryStore }) {
             <span className="swatch" data-accent={color}/></button>)}
         </div></fieldset>
         <button className="primary" disabled={busy}>{t('save')}</button>
-        <button type="button" onClick={() => dialog.current?.close()}>{t('cancel')}</button>
+        <button type="button" onClick={close.dismiss}>{t('cancel')}</button>
       </form>}
     </dialog>
   </section>

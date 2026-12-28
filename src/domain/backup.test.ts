@@ -60,6 +60,20 @@ test('unsupported versions are rejected even with a matching checksum',async()=>
   await expect(decodeBackup(new Blob([header.buffer,bytes,hash]))).rejects.toThrow()
 })
 
+test('M7.4 backups without module colors and last year keep the chosen accent',async()=>{
+  const data=sample()
+  const preferences={...data.preferences,accent:'rose',period:2024,palette:undefined,custom:undefined,lastYear:undefined}
+  const manifest={...data,preferences,images:[],hashes:[],format:'horizon-within',version:1,exportedAt:new Date().toISOString()}
+  const bytes=new TextEncoder().encode(JSON.stringify(manifest))
+  const header=new DataView(new ArrayBuffer(4))
+  header.setUint32(0,bytes.length)
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')
+  const restored=await decodeBackup(new Blob([header.buffer,bytes,hash]))
+  expect(restored.preferences.palette).toBe('custom')
+  expect(restored.preferences.custom.goals).toBe('rose')
+  expect(restored.preferences.lastYear).toBe(2024)
+})
+
 test('invalid layouts, duplicated identities, histories and missing references are rejected',()=>{
   for(const mutate of [
     (s:ReturnType<typeof sample>)=>s.boards[0].freeform.order.push('i'),

@@ -1,29 +1,30 @@
 import { StrictMode, lazy, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router'
-import { Flag, Images, LayoutGrid, Monitor, Moon, Settings, Sunrise, Sun, Target } from 'lucide-react'
+import {Palette} from "./components/Palette"
+import {Feedback,ask,notify} from "./components/Feedback"
+import { CalendarDays,Flag, Images, LayoutGrid, Monitor, Moon, Settings, Sunrise, Sun, Target } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {localDay} from './domain/goals'
 import { branding } from './config/branding'
 import { ChoiceGroup } from './components/ChoiceGroup'
 import i18n from './i18n'
 import { restoreWorkspace, useWorkspace } from './application/useWorkspace'
-import { accents, themes } from './domain/workspace'
+import { modules,palettes, themes } from './domain/workspace'
 import { Categories } from './components/Categories'
 import { PeriodPicker } from './components/PeriodPicker'
 import './style.css'
+import './refinement.css'
 
 const Goals = lazy(async () => ({default:(await import('./components/Goals')).Goals}))
 const VisionBoard = lazy(() => import('./components/VisionBoard'))
 
-const modules = [
-  { id: 'vision-board', short: 'board', icon: Images, hint: 'visionHint' },
-  { id: 'goals', short: 'targets', icon: Target, hint: 'goalHint' },
-  { id: 'challenges', short: 'trials', icon: Flag, hint: 'challengeHint' },
-]
 const pages = [
   { id: 'dashboard', short: 'home', icon: LayoutGrid },
-  ...modules,
+  { id: 'calendar', short: 'calendar', icon: CalendarDays },
+  { id: 'challenges', short: 'trials', icon: Flag },
+  { id: 'goals', short: 'targets', icon: Target },
+  { id: 'vision-board', short: 'board', icon: Images },
   { id: 'settings', short: 'settings', icon: Settings },
 ]
 const themeIcons = { system: Monitor, light: Sun, dark: Moon }
@@ -46,7 +47,7 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
     return ()=>{clearInterval(timer);window.removeEventListener('focus',refresh)}
   },[])
   const scope = preferences.period === 'current' ? Number(today.slice(0,4)) : preferences.period
-  const { theme, accent, language } = preferences
+  const { theme, language } = preferences
   const { pathname } = useLocation()
   const page = pages.find(p => '/' + p.id === pathname.toLowerCase().replace(/\/+$/, ''))
   useEffect(() => {
@@ -57,13 +58,16 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
     window.scrollTo(0, 0)
     document.getElementById('content')?.focus({ preventScroll: true })
   }, [pathname])
+  const colors=preferences.palette==='custom'?preferences.custom:palettes[preferences.palette]
+  const accent=colors[modules.find(id=>id===page?.id)??'dashboard']
   return <div className="shell" data-theme={theme} data-accent={accent}>
+    <Feedback/>
     <button className="skip" onClick={() => document.getElementById('content')?.focus()}>{t('skip')}</button>
     <aside>
       <Link to="/dashboard" className="brand" aria-label={branding.name}><Sunrise size={30}/><span>{branding.name}</span></Link>
       <nav aria-label={t('navigation')}>
         {pages.map(({id, short, icon: Icon}) =>
-          <NavLink key={id} to={'/' + id}>
+          <NavLink aria-label={t(id)} key={id} to={'/' + id}>
             <Icon size={20}/><span className="full">{t(id)}</span><span className="brief">{t(short)}</span>
           </NavLink>)}
       </nav>
@@ -71,13 +75,14 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
     <main id="content" tabIndex={-1}>
       <header className="flex flex-wrap items-center gap-2">
         <h1 className="mr-auto">{page && t(page.id)}</h1>
-        <PeriodPicker key={mode} period={preferences.period} busy={busy} select={period => update({period})}/>
+        {page?.id!=='settings'&&<PeriodPicker lastYear={preferences.lastYear} key={mode} period={preferences.period} busy={busy} select={period => update({period,...(period!=='longTerm'&&{lastYear:period})})}/>}
         <Link className="badge" to="/settings">{t(mode)}</Link>
       </header>
       {error && <p role="alert" className="panel mb-4">{t(error)}</p>}
       <Routes>
+        <Route path="/calendar" element={<section className="panel empty"><span className="tile"><CalendarDays/></span><h2>{t('soon')}</h2></section>}/>
         <Route path="/dashboard" element={<Suspense fallback={<p role="status">…</p>}><Dashboard today={today} {...workspace} scope={scope} key={mode+scope}/></Suspense>}/>
-        <Route path="/goals" element={<Suspense fallback={<p role="status">…</p>}><Goals weekStart={preferences.weekStart} boards={boards} key={mode + scope} scope={scope} store={goals} categories={categories} challenges={challenges}/></Suspense>}/>
+        <Route path="/goals" element={<Suspense fallback={<p role="status">…</p>}><Goals selectScope={period=>update({period})} weekStart={preferences.weekStart} boards={boards} key={mode + scope} scope={scope} store={goals} categories={categories} challenges={challenges}/></Suspense>}/>
         <Route path="/challenges" element={<Suspense fallback={<p role="status">…</p>}><Challenges weekStart={preferences.weekStart} key={mode + scope} scope={scope} store={challenges} categories={categories} goals={goals}/></Suspense>}/>
         <Route path="/vision-board" element={<Suspense fallback={<p role="status">…</p>}>
           <VisionBoard key={mode + scope} scope={scope} store={boards} categories={categories} goals={goals}/>
@@ -90,9 +95,10 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
               <button disabled={busy} onClick={() => switchMode(mode === 'demo' ? 'local' : 'demo')}>
                 {t(mode === 'demo' ? 'useLocal' : 'useDemo')}
               </button>
-              {mode === 'demo' && <button disabled={busy} onClick={() => {
-                if (window.confirm(t('confirmReset'))) resetDemo()
+              {mode === 'demo' && <button disabled={busy} onClick={async() => {
+                if (await ask(t('confirmReset'),'resetDemo')) {resetDemo();notify()}
               }}>{t('resetDemo')}</button>}
+              {mode==='demo'&&<button disabled={busy} onClick={async()=>{if(await ask(t('confirmReset'),'emptyDemo'))resetDemo(true)}}>{t('emptyDemo')}</button>}
             </div>
           </div>
           <h2 className="settings-title">{t('generalSettings')}</h2>
@@ -120,10 +126,7 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
               const Icon = themeIcons[id]
               return { id, label: t(id), icon: <Icon size={19} aria-hidden/> }
             })}/>
-          <ChoiceGroup name="accent" legend={t('accent')} value={accent} onChange={accent => update({accent})}
-            options={accents.map(id => ({
-              id, label: t(id), icon: <span className="swatch" data-accent={id}/>,
-            }))}/>
+          <Palette prefs={preferences} update={update}/>
           <p>{t('layouts')} · {t('layoutInfo')}</p>
           <div className="dash"><Suspense fallback={null}><DashboardOptions {...workspace}/></Suspense></div>
           <Categories key={mode+generation} store={categories}/>

@@ -1,6 +1,20 @@
 .dash {container-type:inline-size}
 .dash-head {position:relative;margin-bottom:16px}
-.dash-head time {position:absolute;top:11px;color:var(--muted)}
+.dash-grid {min-width:0}
+.quick-row,.quick-value {display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.quick-row+.quick-row {border-top:1px solid var(--line);margin-top:5px}
+.quick-row a {flex:1 1 135px;min-width:0;flex-direction:column;align-items:flex-start;gap:2px;justify-content:center}
+.quick-row a span {text-align:left}
+.quick-row {padding:5px 0}
+.quick-row button[aria-pressed=true] {background:var(--accent);color:var(--surface);opacity:1}
+@container(max-width:440px){
+  .quick-value {width:100%;margin-bottom:5px}
+  .quick-value input {flex:1;min-width:60px}
+  .quick-value:has(button[type=button]) input {flex-basis:60%}
+}
+.quick-row button {min-width:44px;background:var(--wash);color:var(--accent)}
+.quick-value input {border:1px solid var(--muted);border-radius:8px;padding:8px;width:98px}
+.dash-head time {color:var(--muted)}
 .dash .dash-options summary.period {display:flex;width:fit-content;margin-left:auto}
 .dash .period {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;cursor:pointer;font-size:14px}
 .dash button[hidden] {display:none}

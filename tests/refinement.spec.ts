@@ -4,13 +4,12 @@ test('annual links survive reload and unlink without losing local progress', asy
   await page.goto('./#/settings')
   await page.getByText('Switch to Local').click()
   await expect(page.locator('.badge')).toHaveText('Local')
-  await page.locator('nav a').nth(2).click()
+  await page.locator('nav a').nth(3).click()
   const d = page.getByRole('dialog')
-  const period = page.locator('header .period')
+  const period = page.locator('header .year-menu')
   async function switchScope(longTerm: boolean) {
-    await period.click()
-    await d.getByText(longTerm ? 'Long-term' : /Follow current year/).click()
-    await expect(period).toHaveText(longTerm ? 'Long-term' : String(new Date().getFullYear()))
+    await page.locator('.period-switch button').nth(longTerm?2:0).click()
+    await expect(page.locator('.period-switch [aria-pressed=true]')).toHaveText(longTerm?'Long-term':String(new Date().getFullYear()))
     await expect(period).toBeEnabled()
   }
   await switchScope(true)
@@ -21,6 +20,7 @@ test('annual links survive reload and unlink without losing local progress', asy
   await switchScope(false)
   await page.getByText('Add goal').click()
   await d.getByLabel('Name').fill('First step')
+  if(await d.locator('.more:not([open])').count())await d.locator('.more:not([open]) summary').last().click()
   await d.getByLabel('Long-term goal').selectOption({label:'Life vision'})
   await d.getByText('Save').click()
   await page.getByText('Mark complete').click()
@@ -30,8 +30,8 @@ test('annual links survive reload and unlink without losing local progress', asy
   await expect(page.locator('.related-goals')).toContainText('Life vision')
   await switchScope(true)
   await expect(page.locator('.related-goals')).toContainText('First step')
-  page.once('dialog',dialog => dialog.accept())
   await page.getByLabel('Delete Life vision').click()
+  await page.locator('.confirm .accept').click()
   await expect(page.getByText('No goals for this period yet')).toBeVisible()
   await switchScope(false)
   await expect(page.locator('article .badge')).toHaveText('Completed')
@@ -41,7 +41,10 @@ test('annual links survive reload and unlink without losing local progress', asy
 
 test('mobile filtering, sorting, empty results and weekly pagination', async ({page}) => {
   await page.setViewportSize({width:320,height:780})
-  await page.goto('./#/goals')
+  await page.goto('./#/settings')
+  await page.getByText('Start with empty demo').click()
+  await page.locator('.confirm .accept').click()
+  await page.locator('nav a[href$="/goals"]').click()
   const d = page.getByRole('dialog')
   for (const title of ['Alpha','Čtení']) {
     await page.getByText('Add goal').click()
@@ -50,6 +53,7 @@ test('mobile filtering, sorting, empty results and weekly pagination', async ({p
       await d.getByLabel('Goal type').selectOption('consistency')
       await d.getByLabel('Start date').fill('2023-01-02')
       await d.getByLabel('End date').fill('2023-03-05')
+      if(await d.locator('.more:not([open])').count())await d.locator('.more:not([open]) summary').last().click()
       await d.getByLabel('Priority').selectOption('high')
     }
     await d.getByText('Save').click()

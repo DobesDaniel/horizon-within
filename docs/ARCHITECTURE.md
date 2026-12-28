@@ -1,5 +1,9 @@
 # Architecture
 
+## Interaction refinements (M7.5–M7.12)
+
+Feedback hosts confirmations and transient status messages. The dashboard delegates quick writes to the original stores and refreshes the snapshot. Module palettes resolve from the active route. Demo sample maps are separate from IndexedDB. ExportBoard derives visible layers and crop bounds from the current view. The renderer uses stored image blobs and domain goal progress. Framing and output choices are transient.
+
 ## Settings and backup (M7.1–M7.4)
 
 BackupPanel owns the temporary file selection, preview and confirmation. The backup codec validates structure, references, rule invariants, checksums and image decoding before any writes. The Local adapter reads and replaces snapshots with Dexie. No file parsing or image decoding runs inside write transactions. After replacement the shell reloads preferences and remounts category controls. Challenge Tracker loads on demand.
@@ -16,7 +20,7 @@ BoardStore reads a period snapshot, saves a revision with an optional upload and
 
 ## Shell
 
-The Vite entry point loads the React shell, i18next resources and Tailwind styles. HashRouter serves five screens under the repository base path. The root opens the preferred startup screen. Unknown paths fall back to Dashboard.
+The Vite entry point loads the React shell, i18next resources and Tailwind styles. HashRouter serves six routes including a calendar placeholder under the repository base path. The root opens the preferred startup screen. Unknown paths fall back to Dashboard.
 
 The workspace hook coordinates mode changes and preference updates through PreferenceStore. Demo uses memory and Local uses Dexie. The domain validates preferences independently of React. On startup the selected workspace supplies language, theme and accent before rendering. ChoiceGroup renders controlled native radio groups. See [browser storage](DATABASE.md).
 

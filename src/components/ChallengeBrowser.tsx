@@ -5,7 +5,7 @@ import { categoryName, type Category } from '../domain/categories'
 
 export const statuses = ['active','upcoming','idea','successful','unsuccessful','cancelled']
 export const challengeTypes = ['dailyCompletion','dailyNumeric','frequency','cumulative','threshold','avoidance']
-export const defaults = {search:'',type:'',status:'',category:'',sort:'start'}
+export const defaults = {group:'now',search:'',type:'',status:'',category:'',sort:'start'}
 type Filters = typeof defaults
 
 export function ChallengeBrowser({filters,change,labels,count}: {
@@ -16,7 +16,7 @@ export function ChallengeBrowser({filters,change,labels,count}: {
   const active = [filters.type,filters.category,filters.status].filter(Boolean).length
   function select(key:keyof Filters,label:string,values:string[]) {
     return <label>{t(label)}
-      <select value={filters[key]} onChange={event => change({...filters,[key]:event.target.value})}>
+      <select value={filters[key]} onChange={event => change({...filters,...(key==="status"&&{group:"all"}),[key]:event.target.value})}>
         {key !== 'sort' && <option value="">{t('allOptions')}</option>}
         {values.map(value => <option key={value} value={value}>{t(value)}</option>)}
         {key === 'category' && labels.map(c => <option key={c.id} value={c.id}>{categoryName(c,t)}</option>)}
@@ -24,6 +24,10 @@ export function ChallengeBrowser({filters,change,labels,count}: {
     </label>
   }
   return <section className="goal-browser">
+    <div className="flex flex-wrap gap-2 groups">
+      {['now','idea','archive','all'].map(group=><button className="period" key={group} aria-pressed={filters.group===group}
+        onClick={()=>change({...filters,group,status:''})}>{t(group==='all'?'allOptions':group)}</button>)}
+    </div>
     <div className="flex flex-wrap gap-2">
       <input type="search" aria-label={t('searchChallenges')} placeholder={t('searchChallenges')}
         value={filters.search} onChange={e => change({...filters,search:e.target.value})}/>
