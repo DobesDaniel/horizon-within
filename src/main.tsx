@@ -1,4 +1,4 @@
-import { StrictMode, useEffect } from 'react'
+import { StrictMode, lazy, Suspense, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router'
 import { ArrowUpRight, Flag, Images, LayoutGrid, Monitor, Moon, Settings, Sunrise, Sun, Target } from 'lucide-react'
@@ -9,10 +9,12 @@ import i18n from './i18n'
 import { restoreWorkspace, useWorkspace } from './application/useWorkspace'
 import { accents, themes } from './domain/workspace'
 import { Categories } from './components/Categories'
-import { Goals } from './components/Goals'
 import { Challenges } from './components/Challenges'
 import { PeriodPicker } from './components/PeriodPicker'
 import './style.css'
+
+const Goals = lazy(async () => ({default:(await import('./components/Goals')).Goals}))
+const VisionBoard = lazy(() => import('./components/VisionBoard'))
 
 const modules = [
   { id: 'vision-board', short: 'board', icon: Images, hint: 'visionHint' },
@@ -46,7 +48,7 @@ function Dashboard() {
 
 function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspace>> }) {
   const { t } = useTranslation()
-  const { mode, preferences, update, switchMode, error, busy, resetDemo, categories, goals, challenges } = useWorkspace(initial)
+  const { mode, preferences, update, switchMode, error, busy, resetDemo, boards, categories, goals, challenges } = useWorkspace(initial)
   const scope = preferences.period === 'current' ? new Date().getFullYear() : preferences.period
   const { theme, accent, language } = preferences
   const { pathname } = useLocation()
@@ -79,14 +81,11 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
       {error && <p role="alert" className="panel mb-4">{t(error)}</p>}
       <Routes>
         <Route path="/dashboard" element={<Dashboard/>}/>
-        <Route path="/goals" element={<Goals key={mode + scope} scope={scope} store={goals} categories={categories} challenges={challenges}/>}/>
+        <Route path="/goals" element={<Suspense fallback={<p role="status">…</p>}><Goals boards={boards} key={mode + scope} scope={scope} store={goals} categories={categories} challenges={challenges}/></Suspense>}/>
         <Route path="/challenges" element={<Challenges key={mode + scope} scope={scope} store={challenges} categories={categories} goals={goals}/>}/>
-        {modules.filter(m => m.id === 'vision-board').map(({id, icon: Icon, hint}) => <Route key={id} path={'/' + id} element={
-          <section className="panel empty">
-            <span className="tile"><Icon/></span><h2>{t(hint)}</h2>
-            <p>{t('empty')}</p><Link to="/dashboard">{t('back')}</Link>
-          </section>
-        }/>)}
+        <Route path="/vision-board" element={<Suspense fallback={<p role="status">…</p>}>
+          <VisionBoard key={mode + scope} scope={scope} store={boards} categories={categories} goals={goals}/>
+        </Suspense>}/>
         <Route path="/settings" element={<section className="panel preferences" aria-busy={busy}>
           <div className="workspace">
             <h2 className="font-semibold">{t('workspace')} · {t(mode)}</h2>

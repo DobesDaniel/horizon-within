@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { createDemoContent, createDemoStore, localCategories, localGoals, localChallenges, localStore } from '../data/preferences'
+import { createDemoContent, createDemoStore, localCategories, localGoals, localBoards, localChallenges, localStore } from '../data/preferences'
 import { defaults, type Mode, type Preferences, type Workspace } from '../domain/workspace'
 import i18n from '../i18n'
 
 const modeKey = 'horizon-within:mode'
 const stores = { demo: createDemoStore(), local: localStore }
-const content = { demo: createDemoContent(), local: { categories: localCategories, goals: localGoals, challenges: localChallenges } }
+const content = { demo: createDemoContent(), local: { boards:localBoards, categories: localCategories, goals: localGoals, challenges: localChallenges } }
 
 export async function restoreWorkspace() {
   const demo: Workspace = { mode: 'demo', preferences: defaults() }

@@ -1,5 +1,11 @@
 # Architecture
 
+## Vision Board (M5.1–M5.5)
+
+BoardStore reads a period snapshot, saves a revision with an optional upload and resolves image IDs. VisionItem holds content. Freeform order lists IDs from back to front and boxes map IDs to geometry. New layouts can reuse items without changing these maps. The canvas previews gestures locally and submits one change on release. Goal summaries reuse domain progress on board load. PictureView releases object URLs when the source changes or unmounts.
+
+## Shell
+
 The Vite entry point loads the React shell, i18next resources and Tailwind styles. HashRouter serves five screens under the repository base path. The root and unknown paths lead to the dashboard.
 
 The workspace hook coordinates mode changes and preference updates through PreferenceStore. Demo uses memory and Local uses Dexie. The domain validates preferences independently of React. On startup the selected workspace supplies language, theme and accent before rendering. ChoiceGroup renders controlled native radio groups. See [browser storage](DATABASE.md).

@@ -1,0 +1,31 @@
+.vision {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.vision-tools {display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.vision-tools .period {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;max-width:100%}
+.vision-tools svg {width:18px;height:18px}
+.vision-tools select {flex:1;min-width:min(165px,100%)!important;text-overflow:ellipsis}
+.vision-tools button:disabled {opacity:.5;cursor:default}
+.vision small {color:var(--muted)}
+.vision-tools small {min-width:4.5em}
+.vision-window {isolation:isolate}
+.vision-window {position:relative;overflow:clip;height:clamp(340px,56dvh,780px);touch-action:none;user-select:none;cursor:grab;border:1px solid var(--line);border-radius:20px;background:radial-gradient(var(--line) 1.3px,transparent 1.4px) 0 0/19px 19px,var(--surface)}
+.vision-window>p {position:absolute;inset:0;display:grid;place-items:center;padding:25px;text-align:center;color:var(--muted);background:radial-gradient(ellipse at bottom,var(--wash),transparent 75%)}
+.vision-plane {transform-origin:0 0}
+.vision-card {position:absolute;cursor:move;text-align:left;border-radius:16px;background:var(--surface);box-shadow:0 5px 16px #13233320,0 0 0 1px var(--line)}
+.vision-card[aria-pressed=true] {outline:3px solid var(--accent);outline-offset:2px}
+.vision-card:focus-visible {z-index:1}
+.vision-content {display:flex;flex-direction:column;justify-content:safe center;gap:6px;height:100%;border-radius:inherit;padding:16px;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap}
+.vision-content.quote {background:var(--wash);text-align:center}
+.vision-content.quote>span {font:italic 1.4em/1.35 Georgia,serif}
+.vision-content.note {border-top:6px solid var(--accent)}
+.vision-content strong {color:var(--accent)}
+.vision-content img {object-fit:cover;min-height:26%;width:100%;flex:1;border-radius:10px}
+.vision-content.image:has(img:only-child) {padding:0}
+.vision-content img:only-child {border-radius:inherit}
+.vision-card [data-resize] {position:absolute;bottom:-6px;right:-6px;transform-origin:bottom right;background:var(--accent);color:var(--surface);border-radius:50%;width:40px;height:40px;text-align:center;line-height:40px;cursor:nwse-resize}
+.vision-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:600px){
+  .vision-tools:first-of-type button {flex:1 1 43%}
+  .vision-tools select {flex-basis:100%}
+  .vision-tools .period {font-size:14px;padding:4px}
+  .vision-tools small {font-size:12px}
+}

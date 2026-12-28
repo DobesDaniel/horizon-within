@@ -6,7 +6,17 @@ A free, source-available personal development workspace by Daniel Dobeš.
 
 ## Foundation preview
 
-Explore five screens and switch between English and Czech. In Settings, choose System, Light or Dark and one of six accent colors. Use Tab to move between groups and arrow keys to select an option. Board editing is planned.
+Explore five screens and switch between English and Czech. In Settings, choose System, Light or Dark and one of six accent colors. Use Tab to move between groups and arrow keys to select an option.
+
+## Vision Board
+
+Choose a year or Long-term. Add a note, quote, image or goal card. Assign a category to filter the board and link any card to a goal. Reopen the board after changing goals to see updated results. Deleting a goal keeps its cards.
+
+Drag a card to move it and use its corner to resize it. Pan the background, pinch to zoom or use the zoom buttons. Fit to view brings all visible cards back. Select a covered card from the list to edit it or change its layer. With a card focused, arrows move one unit and Shift + arrows move ten. Edit → Position and size provides precise coordinates, dimensions and rotation. Moves save on release. Demo data lasts until reset or reload. Local data stays in this browser.
+
+Choose JPEG, PNG or WebP files up to 20 MiB and 40 megapixels for cards or goal covers. Provide alternative text for board images. Photos are resized locally. Keep originals separately. Replacing or deleting an image removes its stored copy. No remote image requests are made.
+
+## Trackers
 
 Open Challenge Tracker to save an undated idea or schedule a challenge directly. Daily completion records a completed or missed day. Daily numeric target compares a single absolute daily reading with a positive minimum. Enter the day's total, not a new increment. Use Check in to select a date. Saving replaces that day's reading and note. Deleting the entry returns it to No entry.
 

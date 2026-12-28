@@ -44,6 +44,9 @@
 .week-row + .week-row {border-top: 1px solid var(--line)}
 .week-row strong {margin-left: auto}
 .week-results button:disabled {opacity: .55; cursor: default}
+.goal > img {width:100%;height:180px;object-fit:cover;border-radius:14px}
+.editor input[type=checkbox] {display:inline-block;width:20px;height:20px;margin-right:8px;vertical-align:middle}
+.editor input[type=file] {max-width:100%;font-size:14px}
 .goal-editor small {color: var(--muted)}
 @media(max-width: 520px) {
   .week-row span:first-child {width: 100%}
@@ -122,6 +125,7 @@
 }
 :focus-visible {outline: 3px solid var(--accent); outline-offset: 3px}
 .skip {position: fixed; top: -100px; background: var(--surface); padding: 12px}
+.skip:not(:focus) {clip-path:inset(100%);pointer-events:none}
 .skip:focus {top: 10px; left: 10px; z-index: 3}
 aside {background: var(--surface); border-right: 1px solid var(--line); padding: 36px 16px}
 .brand, nav a {display: flex; align-items: center; gap: 12px}

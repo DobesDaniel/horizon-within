@@ -16,14 +16,18 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M4.2 | Frequency and Cumulative | Weekly frequency and cumulative totals |
 | M4.3 | Threshold and Avoidance | Boundary comparisons and explicit avoidance check-ins |
 | M4.4 | Challenge History and Refinement | Calendar, filters, history and goal links |
-| M5 | Vision Board | Mobile editing, image handling and independent layout |
+| M5.1 | Board foundation | Separate period content and layout in Demo and Local |
+| M5.2 | Images | Optimize uploads, manage goal covers and release unused blobs |
+| M5.3 | Freeform editor | Move, resize, rotate and layer cards |
+| M5.4 | Content and goals | Filter categories, derive progress and preserve detached cards |
+| M5.5 | Responsive editing | Verify keyboard, touch, pinch zoom and recovery |
 | M6 | Dashboard | Eleven configurable widgets and shared actions |
 | M7 | Settings and backup | Validated round trip including images |
 | M8 | Cloud | Approved hosting, email recovery, RLS, quotas and account isolation |
 | M9 | Landing and polish | Accessibility, responsiveness and performance review |
 | M10 | Release readiness | CI, security checks, licensing and approved deployment |
 
-M1 through M4.4 are complete. All six challenge types, monthly calendars, search, filters and goal links are available. M5 (Vision Board) awaits approval. Goal cover images remain part of the shared asset work in M5. PWA and additional layouts follow the first release.
+M1 through M5.5 are complete. M6 (Dashboard) awaits approval. PWA and additional layouts follow the first release.
 
 ## Historical cross-reference
 

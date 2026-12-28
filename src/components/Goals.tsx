@@ -5,6 +5,8 @@ import { GoalBrowser, WeekResults } from './GoalBrowser'
 import { goalList, initialFilters } from '../domain/goalList'
 import { CheckCircle2, Hash, Pencil, Plus, Target, Trash2 } from 'lucide-react'
 import type { CategoryStore } from '../application/PreferenceStore'
+import type { BoardStore } from '../application/BoardStore'
+import { PictureView, encodeImage, formats } from './PictureView'
 import type { GoalStore } from '../application/GoalStore'
 import { categoryName, type Category } from '../domain/categories'
 import { comparisons, decimal, localDay, measured, progress, validGoal, type Entry, type Goal, type Scope } from '../domain/goals'
@@ -12,10 +14,10 @@ import { comparisons, decimal, localDay, measured, progress, validGoal, type Ent
 import type { ChallengeStore } from '../application/ChallengeStore'
 import { challengeProgress, type Challenge } from '../domain/challenges'
 
-type Props = { store: GoalStore, categories: CategoryStore, scope: Scope, challenges: ChallengeStore }
+type Props = { boards:BoardStore, store: GoalStore, categories: CategoryStore, scope: Scope, challenges: ChallengeStore }
 type Editor = { kind: 'goal', goal?: Goal } | { kind: 'entry', goal: Goal, entry?: Entry }
 
-export function Goals({store, categories, scope, challenges}: Props) {
+export function Goals({boards,store, categories, scope, challenges}: Props) {
   const [linkedChallenges,setLinkedChallenges] = useState<Challenge[]>([])
   const {t, i18n} = useTranslation()
   const [rows, setRows] = useState<Goal[]>([])
@@ -49,7 +51,7 @@ export function Goals({store, categories, scope, challenges}: Props) {
   }
   useEffect(() => { if (editor) dialog.current?.showModal() }, [editor])
 
-  async function commit(goal: Goal, remove = false) {
+  async function commit(goal: Goal, remove = false,file?:File) {
     if (busy) return
     if (!remove && !validGoal(goal, localDay())) {
       setError(goal.type === 'consistency' ? 'invalidSchedule' : measured(goal.type) ? 'invalidMeasurement' : 'invalidGoal')
@@ -59,11 +61,14 @@ export function Goals({store, categories, scope, challenges}: Props) {
     setError('')
     try {
       if (remove) await store.remove(goal)
-      else await store.save(goal)
+      else {
+        const upload = file?.name ? await encodeImage(file) : undefined
+        await store.save(upload ? {...goal,cover:upload.picture} : goal,upload)
+      }
       if (!goal.revision) setFilters(initialFilters)
       dialog.current?.close()
       setRows(await store.list(scope))
-    } catch { setError('goalError') }
+    } catch (error) { setError(error instanceof Error && error.message === 'imageError' ? 'imageError' : 'goalError') }
     finally { setBusy(false) }
   }
 
@@ -98,7 +103,8 @@ export function Goals({store, categories, scope, challenges}: Props) {
         category: field('category'),
         longTermId: field('longTermId') || undefined,
         priority: field('priority') as Goal['priority'], deadline: field('deadline'),
-        state: field('state') as Goal['state'], entries: old?.entries ?? [] })
+        state: field('state') as Goal['state'], cover:data.has('removeCover') ? undefined : old?.cover,
+        entries: old?.entries ?? [] }, false, data.get('cover') as File)
     }
   }
 
@@ -130,6 +136,7 @@ export function Goals({store, categories, scope, challenges}: Props) {
       const category = labels.find(c => c.id === item.category)
       const Icon = measurement ? Target : item.type === 'count' ? Hash : CheckCircle2
       return <article className="panel goal" key={item.id}>
+        {item.cover && <PictureView store={boards} picture={item.cover} alt={item.title}/>}
         <div className="flex items-center flex-wrap gap-2">
           <Icon size={18}/>{t(item.type)}
           {category && <span className="category-label" data-accent={category.color}>{categoryName(category,t)}</span>}
@@ -244,6 +251,8 @@ export function Goals({store, categories, scope, challenges}: Props) {
           <label>{t('goalState')}<select name="state" defaultValue={goal?.state}>
             {['active','paused','cancelled'].map(s => <option key={s} value={s}>{t(s)}</option>)}
           </select></label>
+          <label>{t('cover')}<input type="file" name="cover" accept={formats}/></label>
+          {goal?.cover && <label><input type="checkbox" name="removeCover"/>{t('removeCover')}</label>}
           <label>{t('description')}<textarea name="description" defaultValue={goal?.description}/></label>
           <label>{t('motivation')}<textarea name="motivation" defaultValue={goal?.motivation}/></label>
         </> : <>

@@ -1,0 +1,178 @@
+import {useEffect,useRef,useState,type FormEvent} from 'react'
+import {useTranslation} from 'react-i18next'
+import {ImagePlus,Quote,StickyNote,Target,ArrowUp,ArrowDown} from 'lucide-react'
+import type {BoardStore} from '../application/BoardStore'
+import type {GoalStore} from '../application/GoalStore'
+import type {CategoryStore} from '../application/PreferenceStore'
+import {categoryName,type Category} from '../domain/categories'
+import {localDay,progress,type Goal,type Scope} from '../domain/goals'
+import {availableBox,kinds,place,reorder,withoutItem,type VisionItem,type Board,type Box} from '../domain/vision'
+import {PictureView,encodeImage,formats} from './PictureView'
+import {BoardCanvas,useCanvas} from './BoardCanvas'
+import './vision.css'
+
+type Props={store:BoardStore,goals:GoalStore,categories:CategoryStore,scope:Scope}
+const icons={image:ImagePlus,quote:Quote,note:StickyNote,goalCard:Target}
+function GoalSummary({goal}:{goal:Goal}) {
+  const {t,i18n}=useTranslation()
+  const number=new Intl.NumberFormat(i18n.language,{maximumFractionDigits:6})
+  const {status,measurement,weekly,total}=progress(goal,localDay())
+  return <strong>{goal.title} · {t(status)}<br/>
+    {measurement ? [measurement.current===undefined?'—':number.format(measurement.current),measurement.op,number.format(goal.target),goal.unit].join(' ')
+      : weekly ? t('successfulWeeks')+' '+weekly.successful+' / '+weekly.closed : total+' / '+goal.target}
+  </strong>
+}
+
+export default function VisionBoard({store,scope,goals,categories}:Props) {
+  const {t}=useTranslation()
+  const [board,setBoard]=useState<Board>()
+  const [targets,setTargets]=useState<Goal[]>([])
+  const [labels,setLabels]=useState<Category[]>([])
+  const [filter,setFilter]=useState('')
+  const [selected,select]=useState('')
+  const [editor,setEditor]=useState<VisionItem>()
+  const [error,setError]=useState('')
+  const [busy,setBusy]=useState(false)
+  const [saved,setSaved]=useState(false)
+  const [reload,retry]=useState(0)
+  const dialog=useRef<HTMLDialogElement>(null)
+  const canvas=useCanvas()
+  const {fit}=canvas
+  useEffect(()=>{
+    let active=true
+    Promise.all([store.load(scope),goals.all(),categories.list()]).then(([data,rows,items])=>{
+      if (!active) return
+      setBoard(data)
+      setTargets(rows)
+      setLabels(items)
+      fit(Object.values(data.freeform.boxes))
+    }).catch(()=>{if(active)setError('boardError')})
+    return ()=>{active=false}
+  // Fit only on load, preserving the camera during edits.
+  },[store,goals,categories,scope,reload])
+  useEffect(()=>{if(editor)dialog.current?.showModal()},[editor])
+
+  async function commit(next:Board,file?:File,id?:string) {
+    if (busy) return
+    setBusy(true)
+    setSaved(false)
+    setError('')
+    try {
+      const upload=file?.name ? await encodeImage(file) : undefined
+      if (upload) next={...next,items:next.items.map(i=>i.id===id?{...i,picture:upload.picture}:i)}
+      const result=await store.save(next,upload)
+      setBoard(result)
+      setSaved(true)
+      if (id!==undefined) {
+        select(id)
+        if (id) {
+          setFilter('')
+          fit(Object.values(result.freeform.boxes))
+        }
+        dialog.current?.close()
+      }
+    } catch (e) {setError(e instanceof Error && e.message==='imageError'?'imageError':'boardError')}
+    finally {setBusy(false)}
+  }
+  function submit(e:FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (!editor || !board) return
+    const data=new FormData(e.currentTarget)
+    const field=(key:string)=>String(data.get(key)??'').trim()
+    const item={...editor,title:field('title'),description:field('description'),category:field('category'),
+      goalId:field('goalId'),alt:field('alt'),body:field('body')}
+    if (item.kind==='goalCard' && !item.goalId && !item.title) return setError('needGoal')
+    if ((item.kind==='note'||item.kind==='quote')&&!item.body) return setError('blankCard')
+    const box={x:+field('x'),y:+field('y'),width:+field('width'),height:+field('height'),angle:+field('angle')}
+    const items=board.items.filter(i=>i.id!==item.id)
+    void commit(place({...board,items:[...items,item]},item.id,box),data.get('file') as File,item.id)
+  }
+  const problem=error && <p role="alert">{t(error)}</p>
+  const items=new Map(board?.items.map(i=>[i.id,i]))
+  const links=new Map(targets.map(g=>[g.id,g]))
+  const {order,boxes}=board?.freeform ?? {order:[],boxes:{} as Record<string,Box>}
+  const ids=order.filter(id=>!filter || items.get(id)?.category===filter)
+  const current=items.get(selected)
+  const box=editor && (boxes[editor.id] ?? availableBox(canvas.initialBox(),Object.values(boxes)))
+  const options=labels.map(c=><option key={c.id} value={c.id}>{categoryName(c,t)}</option>)
+  function render(id:string) {
+    const item=items.get(id)!
+    const goal=links.get(item.goalId)
+    const picture=item.picture ?? (item.kind==='goalCard'?goal?.cover:undefined)
+    const category=labels.find(c=>c.id===item.category)
+    return <span className={'vision-content '+item.kind}>
+      {picture && <PictureView store={store} picture={picture} alt={item.alt || goal?.title || ''}/>}
+      {category && <small>{categoryName(category,t)}</small>}
+      {item.title && <b>{item.title}</b>}
+      {goal ? <GoalSummary goal={goal}/> : item.kind==='goalCard' && <small>{t('unlinked')}</small>}
+      {item.body && <span>{item.kind==='quote'?'“'+item.body+'”':item.body}</span>}
+      {item.description && <small>{item.description}</small>}
+    </span>
+  }
+  return <section className="vision">
+    {!editor && problem}
+    {!editor && error && <button className="period" onClick={()=>{setBoard(undefined);setError('');select('');setFilter('');retry(reload+1)}}>{t('reloadBoard')}</button>}
+    {!board && !error && <p role="status">…</p>}
+    <fieldset disabled={busy || !board} className="vision-tools">
+      {kinds.map(kind=>{
+        const Icon=icons[kind]
+        return <button key={kind} className="period" onClick={()=>setEditor({kind,id:crypto.randomUUID(),title:'',body:'',description:'',alt:'',category:filter,goalId:''})}><Icon/>{t(kind)}</button>
+      })}
+      <select className="period" aria-label={t('category')} value={filter} onChange={e=>{
+        const value=e.target.value
+        setFilter(value);select('')
+        fit(order.filter(id=>!value || items.get(id)?.category===value).map(id=>boxes[id]))
+      }}><option value="">{t('category')} · {t('allOptions')}</option>{options}</select>
+    </fieldset>
+    <fieldset disabled={busy || !board} className="vision-tools">
+      <select className="period" aria-label={t('layer')} value={selected} onChange={e=>{
+        select(e.target.value)
+        if(e.target.value)fit([boxes[e.target.value]])
+      }}>
+        <option value="">{t('layer')} ({ids.length})</option>
+        {ids.map((id,index)=>{
+          const i=items.get(id)!
+          return <option key={id} value={id}>{index+1} · {(i.title||i.body||i.alt||links.get(i.goalId)?.title||t(i.kind)).slice(0,50)}</option>
+        })}
+      </select>
+      <button className="period" disabled={!current} onClick={()=>setEditor(current)}>{t('edit')}</button>
+      {[-1,1].map(dir=><button key={dir} className="period" aria-label={t(dir<0?'lowerCard':'raiseCard')}
+        disabled={!current || !ids[ids.indexOf(selected)+dir]} onClick={()=>board && commit(reorder(board,selected,order.indexOf(ids[ids.indexOf(selected)+dir])))}>
+        {dir<0?<ArrowDown/>:<ArrowUp/>}</button>)}
+      <button className="period" disabled={!current} onClick={()=>{if(board && window.confirm(t('deleteCard')))void commit(withoutItem(board,selected),undefined,'')}}>{t('remove')}</button>
+      <small role="status">{busy?t('boardSaving'):saved?t('boardSaved'):''}</small>
+    </fieldset>
+    <BoardCanvas canvas={canvas} ids={ids} boxes={boxes} selected={selected} select={select} busy={busy}
+      render={render} empty={board?t(filter?'boardFiltered':'boardEmpty'):''} save={(id,b)=>board && commit(place(board,id,b))}/>
+    <dialog ref={dialog} className="editor goal-editor" aria-labelledby="card-heading" onCancel={e=>{if(busy)e.preventDefault()}}
+      onClose={()=>{setEditor(undefined);if(error!=='boardError')setError('')}}>
+      {editor && box && <form onSubmit={submit}>
+        <h2 id="card-heading">{t(editor.kind)}</h2>
+        {editor.kind==='image' && <>
+          <label>{t('image')}<input type="file" name="file" accept={formats} required={!editor.picture}/></label>
+          <label>{t('altText')}<input name="alt" required pattern=".*\S.*" defaultValue={editor.alt}/></label>
+        </>}
+        {(editor.kind==='note'||editor.kind==='quote') && <label>{t('cardText')}<textarea required name="body" defaultValue={editor.body}/></label>}
+        <label>{t('title')}<input name="title" maxLength={120} defaultValue={editor.title}/></label>
+        <label>{t('description')}<textarea name="description" defaultValue={editor.description}/></label>
+        <label>{t('category')}<select name="category" defaultValue={editor.category}><option value="">{t('none')}</option>{options}</select></label>
+        <label>{t('linkedGoal')}<select name="goalId" defaultValue={editor.goalId} required={editor.kind==='goalCard' && (!items.has(editor.id)||!!editor.goalId)}>
+          <option value="">{t('none')}</option>
+          {targets.map(g=><option key={g.id} value={g.id}>{g.scope==='longTerm'?t('longTerm'):g.scope} · {g.title}</option>)}
+        </select></label>
+        {editor.kind==='goalCard' && !targets.length && <small>{t('needGoal')}</small>}
+        <details><summary>{t('layoutBox')}</summary>
+          <div className="vision-fields">{(['x','y','width','height','angle'] as const).map(key=>
+            <label key={key}>{key.length===1?key.toUpperCase():t(key==='angle'?key:key+'Box')}
+              <input type="number" name={key} required defaultValue={box[key]}
+                min={{x:-10000,y:-10000,width:160,height:120,angle:-180}[key]}
+                max={{x:10000,y:10000,width:1600,height:1600,angle:180}[key]}/>
+            </label>)}</div>
+        </details>
+        {problem}
+        <button className="primary" disabled={busy}>{t(busy?'boardSaving':'save')}</button>
+        <button type="button" disabled={busy} onClick={()=>dialog.current?.close()}>{t('cancel')}</button>
+      </form>}
+    </dialog>
+  </section>
+}

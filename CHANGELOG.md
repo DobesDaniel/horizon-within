@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+### M5.5
+
+- Added touch pan and pinch, keyboard movement, precise fields, zoom and fit controls in English and Czech.
+
+### M5.4
+
+- Added category filtering, linked goal progress and safe unlinking on deletion.
+
+### M5.3
+
+- Added note, quote, image and goal editing with positioning, sizing, rotation and layer controls.
+
+### M5.2
+
+- Added optimized device uploads, image cleanup and optional goal covers.
+
+### M5.1
+
+- Added separate annual and long-term boards with independent content and freeform layout in Demo and Local.
+
 ### M4.4
 
 - Added monthly challenge calendars, date-based check-ins, activity selection and progress indicators.

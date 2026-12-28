@@ -1,3 +1,4 @@
+import {localBoardStorage,demoBoardStorage,detachItemLinks,imageChange} from './boards'
 import Dexie from 'dexie'
 import type { ChallengeStore } from '../application/ChallengeStore'
 import { validChallenge, type Challenge } from '../domain/challenges'
@@ -26,6 +27,9 @@ db.version(2).stores({ categories: 'id' }).upgrade(async tx => {
 })
 db.version(3).stores({ goals: 'id,scope,category' })
 db.version(4).stores({ challenges: 'id,category' })
+db.version(5).stores({boards:'scope',images:''})
+const {boards,images,store:localBoards} = localBoardStorage(db)
+export {localBoards}
 db.on('populate', tx => tx.table('categories').bulkAdd(defaultCategories()))
 const goals = db.table<Goal, string>('goals')
 function detach(goal: Goal | Challenge) {
@@ -52,16 +56,23 @@ export const localGoals: GoalStore = {
   all: () => goals.toArray(),
   list: scope => goals.where('scope').equals(scope).toArray(),
   linkedAnnual: () => goals.filter(g => !!g.longTermId).toArray(),
-  save: goal => db.transaction('rw', goals, categories, async () => {
+  save: (goal,upload) => db.transaction('rw', [goals,categories,images], async () => {
     const linked = !goal.category || Boolean(await categories.get(goal.category))
     const parent = goal.longTermId ? await goals.get(goal.longTermId) : undefined
-    await goals.put(nextGoal(goal, await goals.get(goal.id), linked, parent))
+    const old = await goals.get(goal.id)
+    const next = nextGoal(goal,old,linked,parent)
+    const removed = imageChange(old?.cover?[old.cover]:[],goal.cover?[goal.cover]:[],upload)
+    if (upload) await images.add(upload.blob,upload.picture.id)
+    await images.bulkDelete(removed)
+    await goals.put(next)
   }),
-  remove: goal => db.transaction('rw', goals, challengeTable, async () => {
+  remove: goal => db.transaction('rw', [goals,challengeTable,boards,images], async () => {
     const existing = await goals.get(goal.id)
     checkRevision(goal, existing)
     if (existing?.scope === 'longTerm') await goals.filter(g => g.longTermId === goal.id).modify(unlink)
     await challengeTable.filter(item => item.goalId === goal.id).modify(detachGoal)
+    if (existing?.cover) await images.delete(existing.cover.id)
+    await boards.toCollection().modify(board => { detachItemLinks(board,'goalId',goal.id,existing?.title) })
     await goals.delete(goal.id)
   }),
 }
@@ -91,9 +102,10 @@ export const localChallenges: ChallengeStore = {
 export const localCategories: CategoryStore = {
   list: () => categories.toArray(),
   async save(category) { await categories.put(category) },
-  remove: id => db.transaction('rw', categories, goals, challengeTable, async () => {
+  remove: id => db.transaction('rw', [categories,goals,challengeTable,boards], async () => {
     await challengeTable.where('category').equals(id).modify(detach)
     await goals.where('category').equals(id).modify(detach)
+    await boards.toCollection().modify(board => { detachItemLinks(board,'category',id) })
     await categories.delete(id)
   }),
 }
@@ -102,12 +114,14 @@ export function createDemoContent() {
   const daily = new Map<string,Challenge>()
   const records = new Map<string, Goal>()
   const items = new Map(defaultCategories().map(item => [item.id, item]))
+  const memory = demoBoardStorage(records,items)
   const categories: CategoryStore = {
     async list() { return Array.from(items.values(), item => ({ ...item })) },
     async save(item) { items.set(item.id, { ...item }) },
     async remove(id) {
       for (const item of daily.values()) if (item.category === id) detach(item)
       for (const goal of records.values()) if (goal.category === id) detach(goal)
+      for (const board of memory.boards.values()) detachItemLinks(board,'category',id)
       items.delete(id)
     },
   }
@@ -115,15 +129,25 @@ export function createDemoContent() {
     async all() { return structuredClone([...records.values()]) },
     async linkedAnnual() { return structuredClone([...records.values()].filter(g => g.longTermId)) },
     async list(scope) { return structuredClone([...records.values()].filter(g => g.scope === scope)) },
-    async save(goal) {
+    async save(goal,upload) {
       const next = nextGoal(goal, records.get(goal.id), !goal.category || items.has(goal.category),
         goal.longTermId ? records.get(goal.longTermId) : undefined)
+      const cover = records.get(goal.id)?.cover
+      const removed = imageChange(cover?[cover]:[],next.cover?[next.cover]:[],upload)
+      if (upload) {
+        if (memory.images.has(upload.picture.id)) throw new Error('Duplicate image')
+        memory.images.set(upload.picture.id,upload.blob)
+      }
+      removed.forEach(id => memory.images.delete(id))
       records.set(goal.id, structuredClone(next))
     },
     async remove(goal) {
       checkRevision(goal, records.get(goal.id))
       for (const child of records.values()) if (child.longTermId === goal.id) unlink(child)
       for (const item of daily.values()) if (item.goalId === goal.id) detachGoal(item)
+      const old = records.get(goal.id)
+      if (old?.cover) memory.images.delete(old.cover.id)
+      for (const board of memory.boards.values()) detachItemLinks(board,'goalId',goal.id,old?.title)
       records.delete(goal.id)
     },
   }
@@ -139,7 +163,7 @@ export function createDemoContent() {
       daily.delete(item.id)
     },
   }
-  return { categories, goals, challenges }
+  return { categories, goals, challenges, boards:memory.store }
 }
 const preferences = db.table<Preferences, string>('preferences')
 

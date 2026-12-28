@@ -1,5 +1,11 @@
 # Design system
 
+## Vision Board (M5.3–M5.5)
+
+A dotted surface separates the canvas from the page. Notes use an accent edge, quotes use Georgia and goal summaries include text status. The selected card has an outline and resize grip. Use the card list for overlapping items and Edit for full text and numeric geometry. Touch gestures are confined to the canvas. Toolbars wrap on narrow screens.
+
+## Foundations
+
 The preview uses a system sans-serif stack with Georgia for the brand tagline. Edit product identity in src/config/branding.ts and semantic tokens in src/style.css.
 
 Use surface and background tokens for hierarchy, ink for titles, muted for supporting text, line for boundaries and accent with wash for selection. The initial accent is teal. The decorative landscape is an original SVG. Respect the system color scheme unless Light or Dark is selected.

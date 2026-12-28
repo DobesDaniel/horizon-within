@@ -1,0 +1,125 @@
+import {useRef,useState,type PointerEvent,type ReactNode} from 'react'
+import {useTranslation} from 'react-i18next'
+import {bound,clamp,type Box} from '../domain/vision'
+
+type Point={x:number,y:number}
+type View=Point & {z:number}
+type Drag={view:View,start:Point,id:string,resize:boolean,distance:number,box?:Box}
+function gesture(points:Map<number,Point>) {
+  const [a,b]=points.values()
+  return b ? {start:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+    : {start:a,distance:1}
+}
+function zoom(v:View,a:Point,b:Point,factor:number) {
+  const z=clamp(v.z*factor,.005,4)
+  return {x:b.x-(a.x-v.x)*z/v.z,y:b.y-(a.y-v.y)*z/v.z,z}
+}
+
+export function useCanvas() {
+  const viewport=useRef<HTMLDivElement>(null)
+  const [view,setView]=useState<View>({x:0,y:0,z:1})
+  function center() {
+    return {x:(viewport.current?.clientWidth ?? 0)/2,y:(viewport.current?.clientHeight ?? 0)/2}
+  }
+  function fit(boxes:Box[]) {
+    const mid=center()
+    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity
+    for (const {x,y,width,height,angle} of boxes) {
+      const c=Math.abs(Math.cos(angle*Math.PI/180)),s=Math.abs(Math.sin(angle*Math.PI/180))
+      const w=(width*c+height*s)/2,h=(height*c+width*s)/2
+      left=Math.min(left,x+width/2-w)
+      right=Math.max(right,x+width/2+w)
+      top=Math.min(top,y+height/2-h)
+      bottom=Math.max(bottom,y+height/2+h)
+    }
+    const z=Math.min(1,(2*mid.x-36)/(right-left),(2*mid.y-36)/(bottom-top))
+    setView(boxes.length ? {x:mid.x-z*(left+right)/2,y:mid.y-z*(top+bottom)/2,z} : {x:0,y:0,z:1})
+  }
+  function initialBox() {
+    const mid=center()
+    return bound({x:(mid.x-view.x)/view.z-128,y:(mid.y-view.y)/view.z-104,width:256,height:208,angle:0})
+  }
+  return {viewport,view,setView,center,fit,initialBox}
+}
+
+type Props={
+  canvas:ReturnType<typeof useCanvas>,ids:string[],boxes:Record<string,Box>,selected:string,busy:boolean,
+  select:(id:string)=>void,save:(id:string,box:Box)=>void,render:(id:string)=>ReactNode,empty:string
+}
+export function BoardCanvas({canvas,ids,boxes,selected,busy,select,save,render,empty}:Props) {
+  const {t}=useTranslation()
+  const {viewport,view,setView,fit,center}=canvas
+  const points=useRef(new Map<number,Point>())
+  const drag=useRef<Drag|undefined>(undefined)
+  const [preview,setPreview]=useState<{id:string,box:Box}>()
+  function track(e:PointerEvent<HTMLDivElement>) {
+    const rect=e.currentTarget.getBoundingClientRect()
+    points.current.set(e.pointerId,{x:e.clientX-rect.left,y:e.clientY-rect.top})
+    return gesture(points.current)
+  }
+  function start(e:PointerEvent<HTMLDivElement>) {
+    if (busy || e.button!==0 || points.current.size>=2) return
+    const target=e.target as HTMLElement
+    const id=points.current.size ? '' : target.closest<HTMLElement>('[data-item]')?.dataset.item ?? ''
+    e.currentTarget.setPointerCapture(e.pointerId)
+    setPreview(undefined)
+    drag.current={view,id,resize:target.hasAttribute('data-resize'),...track(e)}
+    if (points.current.size===1) select(id)
+  }
+  function move(e:PointerEvent<HTMLDivElement>) {
+    const d=drag.current
+    if (!d || !points.current.has(e.pointerId)) return
+    const {start:a,distance}=track(e)
+    if (!d.id) return setView(zoom(d.view,d.start,a,distance/d.distance))
+    const dx=(a.x-d.start.x)/d.view.z,dy=(a.y-d.start.y)/d.view.z
+    const box=boxes[d.id]
+    if (!box || (!d.box && Math.hypot(dx,dy)*d.view.z<3)) return
+    const r=box.angle*Math.PI/180,c=Math.cos(r),s=Math.sin(r)
+    const width=clamp(box.width+dx*c+dy*s,160,1600)
+    const height=clamp(box.height+dy*c-dx*s,120,1600)
+    const dw=width-box.width,dh=height-box.height
+    d.box=bound(d.resize ? {...box,width,height,x:box.x+(dw*(c-1)-dh*s)/2,y:box.y+(dh*(c-1)+dw*s)/2}
+      : {...box,x:box.x+dx,y:box.y+dy})
+    setPreview({id:d.id,box:d.box})
+  }
+  function finish(e:PointerEvent<HTMLDivElement>) {
+    if (!points.current.delete(e.pointerId)) return
+    const d=drag.current
+    drag.current=undefined
+    setPreview(undefined)
+    if (d?.box && e.type==='pointerup') save(d.id,d.box)
+  }
+  return <>
+    <div className="vision-window" ref={viewport} onPointerDown={start} onPointerMove={move}
+      onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}>
+      {!ids.length && <p>{empty}</p>}
+      <div className="vision-plane" style={{transform:'translate('+view.x+'px,'+view.y+'px) scale('+view.z+')'}}>
+        {ids.map(id=>{
+          const box=preview?.id===id ? preview.box : boxes[id]
+          return <button type="button" className="vision-card" data-item={id} key={id} aria-pressed={selected===id}
+            style={{left:box.x,top:box.y,width:box.width,height:box.height,transform:'rotate('+box.angle+'deg)'}}
+            onFocus={e=>{if(e.currentTarget.matches(':focus-visible')) fit([boxes[id]])}}
+            onClick={e=>{if (!e.detail) select(id)}}
+            onKeyDown={e=>{
+              const delta:Record<string,number[]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}
+              if (!delta[e.key] || busy) return
+              e.preventDefault()
+              const [x,y]=delta[e.key],step=e.shiftKey?10:1
+              select(id)
+              save(id,bound({...box,x:box.x+x*step,y:box.y+y*step}))
+            }}>
+            {render(id)}
+            {selected===id && <span data-resize="" aria-hidden="true" style={{transform:'scale('+clamp(1/view.z,.5,3)+')'}}>↘</span>}
+          </button>
+        })}
+      </div>
+    </div>
+    <div className="vision-tools">
+      <button className="period" aria-label={t('zoomOut')} onClick={()=>setView(zoom(view,center(),center(),.8))}>−</button>
+      <span>{Math.round(view.z*100)}%</span>
+      <button className="period" aria-label={t('zoomIn')} onClick={()=>setView(zoom(view,center(),center(),1.25))}>+</button>
+      <button className="period" onClick={()=>fit(ids.map(id=>boxes[id]))}>{t('fitBoard')}</button>
+    </div>
+    <small>{t('boardHelp')}</small>
+  </>
+}

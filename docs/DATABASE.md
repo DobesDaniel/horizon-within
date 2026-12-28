@@ -1,5 +1,11 @@
 # Browser storage
 
+## M5.1–M5.5
+
+Dexie version 5 adds boards keyed by numeric year or longTerm and images keyed by random IDs. Existing records remain valid without covers. A missing board starts at revision zero. Items and optional goal covers own image metadata. The images store contains blobs only. Every replacement uses a new ID.
+
+Board saves check revisions and referenced goals and categories. A single transaction updates the owner, inserts the new blob and deletes obsolete blobs. Goal deletion removes its cover and clears links across boards. Category deletion clears the category field. Both increment affected board revisions. On write failure reload the board to see the last committed version. Demo mirrors ownership in memory.
+
 ## M4.4
 
 Schema 4 supports an optional goalId on each challenge, including ideas. The active store verifies that the goal exists before saving. Local goal deletion clears matching challenge references and increments their revisions inside the goal deletion transaction. Demo applies the same rules in memory. Calendar days and reverse links are derived, without additional tables.

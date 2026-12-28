@@ -1,5 +1,12 @@
 # Decisions
 
+## M5.1–M5.5
+
+- Use HTML buttons, CSS transforms and Pointer Events. Native controls support keyboard access without a canvas dependency. Rotation is stored in degrees. Camera and filters are transient.
+- Accept local raster uploads only. Remote URLs would expose requests to third parties and can break. Target 200 KB with WebP where supported, limit the long edge to 1600 pixels and keep the result even if the size target cannot be reached at reasonable quality.
+- Allow cross-period goal links like Challenge Tracker. Preserve detached cards and fall back to the former goal name if a goal card has no custom title.
+- Load Vision Board and Goal Tracker on demand to keep the initial bundle small.
+
 ## M4.4
 
 - Group by derived status, then sort by start date, end date or localized title. Filters apply to the selected period and reset when switching periods or modes.

@@ -4,6 +4,7 @@ export type Scope = number | 'longTerm'
 export type Step = { id: string, title: string }
 export type Entry = { id: string, date: string, amount: number, note: string, stepId?: string }
 export type Goal = {
+  cover?: import('./vision').Picture
   id: string
   revision: number
   scope: Scope
