@@ -1,5 +1,9 @@
 # Browser storage
 
+## M7.1–M7.4
+
+The existing preferences row gains weekStart (0 Sunday, 1 Monday). Missing values default to Monday. Dexie remains at version 5. Backup reads the six application tables in one transaction. Restoration and deletion compare current records and immutable image keys to the preview inside a single write transaction before replacement. Revisions for restored goals, challenges and boards advance past matching current revisions. A failed write aborts the transaction. Local mode selection stays outside the backup. See [backup v1](BACKUP.md).
+
 ## M6.4
 
 The existing preferences row now includes startup, order and hidden. No new indexes or database version are required. On read, missing or unsupported startup values fall back to Dashboard. Widget IDs are deduplicated and unknown IDs discarded. Missing widgets append in default order. Demo returns independent arrays. Local writes use the existing transactional preference merge and restore the previous UI on failure. Dashboard counts and activity are derived and never persisted.

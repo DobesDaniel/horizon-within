@@ -23,14 +23,14 @@ export function StepFields({goal}: {goal?: Goal}) {
   </fieldset>
 }
 
-export function ScheduleFields({goal, today}: {goal?: Goal, today: string}) {
+export function ScheduleFields({goal, today,weekStart}: {goal?: Goal, today: string,weekStart:0|1}) {
   const {t} = useTranslation()
   const s = goal?.schedule
   return <>
     <label>{t('weeklyTarget')}<input type="number" min="1" name="target" required defaultValue={goal?.target ?? 3}/></label>
     <label>{t('startDay')}<input type="date" name="start" required defaultValue={s?.start ?? today}/></label>
     <label>{t('endDay')}<input type="date" name="end" defaultValue={s?.end}/></label>
-    <label>{t('weekStart')}<select name="weekStart" defaultValue={s?.weekStart ?? 1}>
+    <label>{t('weekStart')}<select name="weekStart" defaultValue={s?.weekStart ?? weekStart}>
       <option value="1">{t('monday')}</option><option value="0">{t('sunday')}</option>
     </select></label>
     <label>{t('successPercent')}<input type="number" name="successPercent" min="1" max="100" required defaultValue={s?.successPercent ?? 100}/></label>

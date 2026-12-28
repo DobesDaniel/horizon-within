@@ -16,10 +16,10 @@ import { comparisons, decimal, localDay, measured, progress, validGoal, type Ent
 import type { ChallengeStore } from '../application/ChallengeStore'
 import { challengeProgress, type Challenge } from '../domain/challenges'
 
-type Props = { boards:BoardStore, store: GoalStore, categories: CategoryStore, scope: Scope, challenges: ChallengeStore }
+type Props = { weekStart:0|1,boards:BoardStore, store: GoalStore, categories: CategoryStore, scope: Scope, challenges: ChallengeStore }
 type Editor = { kind: 'goal', goal?: Goal } | { kind: 'entry', goal: Goal, entry?: Entry }
 
-export function Goals({boards,store, categories, scope, challenges}: Props) {
+export function Goals({weekStart,boards,store, categories, scope, challenges}: Props) {
   const [linkedChallenges,setLinkedChallenges] = useState<Challenge[]>([])
   const {t, i18n} = useTranslation()
   const [rows, setRows] = useState<Goal[]>([])
@@ -234,7 +234,7 @@ export function Goals({boards,store, categories, scope, challenges}: Props) {
             <option value="milestone">{t('milestone')}</option><option value="consistency">{t('consistency')}</option>
           </select></label>
           {type === 'milestone' && <StepFields goal={goal}/>}
-          {type === 'consistency' && <ScheduleFields goal={goal} today={today}/>}
+          {type === 'consistency' && <ScheduleFields weekStart={weekStart} goal={goal} today={today}/>}
           {measured(type) && <>
             <label>{t('compare')}<select key={type} name="comparison" defaultValue={goal?.comparison}>
               {comparisons.filter(op => type === 'threshold' || op.length === 2).map(op =>

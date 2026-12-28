@@ -162,6 +162,21 @@ header {margin-bottom: 30px}
 .empty {text-align: center; padding: 60px 24px}
 .empty a {display: inline-block; color: var(--accent); margin-top: 22px; text-decoration: underline}
 .preferences {display: grid; gap: 24px; max-width: 760px}
+.preferences {grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.preferences > * {min-width:0}
+.settings-title,.backup-area h2 {display:flex;align-items:center;gap:8px;font-size:19px;font-weight:650}
+.backup-area {display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.backup-area h2,.settings-title {border-top:1px solid var(--line);padding-top:18px}
+.backup-area progress {width:100%;accent-color:var(--accent)}
+.backup-area input[type=file] {display:block;min-width:0;max-width:100%;font-size:14px;width:100%;margin-top:8px;padding:12px;border:1px dashed var(--muted);border-radius:12px}
+.backup-area button {justify-content:center;min-height:44px}
+.backup-area button:disabled {opacity:.55;cursor:default}
+.backup-area .danger,.backup-area [role=alert] {color:light-dark(#a11d27,#ffafb5)}
+.storage-counts {display:flex;gap:8px;flex-wrap:wrap}
+.storage-counts div {background:var(--wash);border-radius:12px;padding:8px;flex:1 1 95px;font-size:13px}
+.storage-counts dd {font-size:18px;font-weight:650}
+.preferences .startup legend {float:none;width:auto}
+.preferences .startup fieldset {min-width:0}
 .startup summary {cursor:pointer;font-weight:600}
 .startup label {display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
 .startup input {accent-color:var(--accent);width:18px;height:18px}

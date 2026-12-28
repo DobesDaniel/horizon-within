@@ -1,0 +1,13 @@
+# Local backup v1
+
+A .hwb file begins with four bytes giving the UTF-8 JSON manifest length as an unsigned big-endian integer. The manifest contains format, version, exportedAt, preferences, categories, goals, challenges, boards and an ordered image ID list with SHA-256 checksums. A 64-character lowercase ASCII SHA-256 checksum of the manifest follows the JSON. Checksums detect accidental corruption but do not prove who created the file. Raw image bytes follow in list order with lengths and dimensions taken from the owning records. The manifest limit is 32 MiB. Binary payloads are sliced separately. No compression, encryption, authentication or external image requests are involved.
+
+Export a consistent Local snapshot across all periods. Validate the entire file before offering replacement. Show a preview and require explicit confirmation. Replace all Local records in a single transaction, never merge. Cancel leaves Local unchanged. Deletion uses the same transaction with default categories and preferences and no personal content. Both operations preserve Demo and the selected mode. A changed Local snapshot invalidates the preview. Close other tabs before restoring. Keep a separate trusted copy before replacing or deleting data.
+
+## Compatibility and recovery
+
+- Use HTTPS or localhost for the browser cryptography API. The file stays in the browser until you download it. The app does not upload it.
+- Version 1 accepts JPEG, PNG and WebP assets with a maximum edge of 1600 pixels and at most 20 MiB per asset. The manifest limit excludes the image payloads. Available browser memory, disk space and IndexedDB quota can impose further limits.
+- Validation checks version, preferences, unique IDs, periods, category and goal links, dates, progress rules, board geometry, asset ownership, checksums and decoded image dimensions. Unsupported versions are rejected. A valid checksum alone does not establish trust.
+- If the preview becomes stale, reopen Settings and select the file again. If storage is full, keep the backup, free space outside the workspace and retry. Never clear site data to troubleshoot without a verified copy.
+- Local deletion clears the application stores and recreates initial preferences and categories. It does not erase the browser profile, downloaded files or unrelated applications on the same origin.

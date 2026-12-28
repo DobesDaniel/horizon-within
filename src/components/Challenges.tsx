@@ -13,7 +13,7 @@ import type { GoalStore } from '../application/GoalStore'
 import { progress, type Goal } from '../domain/goals'
 import { comparisons, decimal, localDay, type Comparison, type Scope } from '../domain/goals'
 
-type Props = { store: ChallengeStore, categories: CategoryStore, scope: Scope, goals: GoalStore }
+type Props = { weekStart:0|1,store: ChallengeStore, categories: CategoryStore, scope: Scope, goals: GoalStore }
 type Editor = { item: Challenge, date?: string, logId?: string }
 
 function logLabel(item: Challenge) {
@@ -37,7 +37,7 @@ function blank(start = ''): Challenge {
 
 const normalize = (text:string) => text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim()
 
-export function Challenges({store,categories,scope,goals}: Props) {
+export function Challenges({weekStart,store,categories,scope,goals}: Props) {
   const [filters,setFilters] = useState(defaults)
   const [targets,setTargets] = useState<Goal[]>([])
   const {t,i18n} = useTranslation()
@@ -220,7 +220,7 @@ export function Challenges({store,categories,scope,goals}: Props) {
                 if (window.confirm(t('deleteChallenge',{name:item.title}))) void commit(item,true)
               }}><Trash2 size={17}/></button>
             </div>
-            {item.start && <ChallengeCalendar item={item} today={today} scope={scope} busy={busy} edit={(date,logId) => setEditor({item,date,logId})}/>}
+            {item.start && <ChallengeCalendar weekStart={weekStart} item={item} today={today} scope={scope} busy={busy} edit={(date,logId) => setEditor({item,date,logId})}/>}
             {item.start && <details><summary>{t('history')} ({item.logs.length})</summary>
               {weekly && <WeekResults weekly={weekly} format={dateText}/>}
               {!item.logs.length && <p>{t('noEntries')}</p>}
@@ -277,7 +277,7 @@ export function Challenges({store,categories,scope,goals}: Props) {
           </>}
           {mode.type === 'frequency' && <>
             <label>{t('weeklyTarget')}<input name="target" type="number" min="1" required defaultValue={mode.weekStart === undefined ? 3 : mode.target}/></label>
-            <label>{t('weekStart')}<select name="weekStart" defaultValue={mode.weekStart ?? 1}>
+            <label>{t('weekStart')}<select name="weekStart" defaultValue={mode.weekStart ?? weekStart}>
               <option value="1">{t('monday')}</option><option value="0">{t('sunday')}</option>
             </select></label>
             <p>{t('frequencyHelp')}</p>

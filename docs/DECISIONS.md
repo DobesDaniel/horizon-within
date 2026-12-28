@@ -1,5 +1,12 @@
 # Decisions
 
+## M7.1–M7.4
+
+- Use an explicit full Local replacement with a comparison preview and confirmation. No partial import, silent merge or Demo transfer.
+- Use the documented binary .hwb container to avoid Base64 expansion and external libraries. Keep SHA-256 integrity checks separate from file authenticity and confidentiality.
+- Keep weekly boundaries on saved records. The workspace default affects new rules and calendar views without recalculating existing weekly results.
+- Show image bytes and an optional browser estimate separately. Browser quotas are not guaranteed capacity.
+
 ## M6.1–M6.4
 
 - Use one widget order and visibility set per mode. Long-term suppresses year progress without changing preferences. Explicit hash routes take precedence over startup.

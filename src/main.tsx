@@ -10,7 +10,6 @@ import i18n from './i18n'
 import { restoreWorkspace, useWorkspace } from './application/useWorkspace'
 import { accents, themes } from './domain/workspace'
 import { Categories } from './components/Categories'
-import { Challenges } from './components/Challenges'
 import { PeriodPicker } from './components/PeriodPicker'
 import './style.css'
 
@@ -29,12 +28,15 @@ const pages = [
 ]
 const themeIcons = { system: Monitor, light: Sun, dark: Moon }
 
+const Challenges=lazy(async()=>({default:(await import('./components/Challenges')).Challenges}))
+const BackupPanel=lazy(()=>import('./components/BackupPanel'))
 const DashboardOptions=lazy(async()=>({default:(await import('./components/Dashboard')).Options}))
 const Dashboard=lazy(()=>import('./components/Dashboard'))
 
 function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspace>> }) {
   const { t } = useTranslation()
   const workspace=useWorkspace(initial)
+  const [generation,setGeneration]=useState(0)
   const { mode, preferences, update, switchMode, error, busy, resetDemo, boards, categories, goals, challenges } = workspace
   const [today,setToday]=useState(()=>localDay())
   useEffect(()=>{
@@ -75,8 +77,8 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
       {error && <p role="alert" className="panel mb-4">{t(error)}</p>}
       <Routes>
         <Route path="/dashboard" element={<Suspense fallback={<p role="status">…</p>}><Dashboard today={today} {...workspace} scope={scope} key={mode+scope}/></Suspense>}/>
-        <Route path="/goals" element={<Suspense fallback={<p role="status">…</p>}><Goals boards={boards} key={mode + scope} scope={scope} store={goals} categories={categories} challenges={challenges}/></Suspense>}/>
-        <Route path="/challenges" element={<Challenges key={mode + scope} scope={scope} store={challenges} categories={categories} goals={goals}/>}/>
+        <Route path="/goals" element={<Suspense fallback={<p role="status">…</p>}><Goals weekStart={preferences.weekStart} boards={boards} key={mode + scope} scope={scope} store={goals} categories={categories} challenges={challenges}/></Suspense>}/>
+        <Route path="/challenges" element={<Suspense fallback={<p role="status">…</p>}><Challenges weekStart={preferences.weekStart} key={mode + scope} scope={scope} store={challenges} categories={categories} goals={goals}/></Suspense>}/>
         <Route path="/vision-board" element={<Suspense fallback={<p role="status">…</p>}>
           <VisionBoard key={mode + scope} scope={scope} store={boards} categories={categories} goals={goals}/>
         </Suspense>}/>
@@ -93,11 +95,26 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
               }}>{t('resetDemo')}</button>}
             </div>
           </div>
+          <h2 className="settings-title">{t('generalSettings')}</h2>
           <label>{t('language')}
             <select value={language} onChange={event => void update({language: event.target.value === 'cs' ? 'cs' : 'en'})}>
               <option value="en">English</option><option value="cs">Čeština</option>
             </select>
           </label>
+          <details className="startup">
+            <summary>{t('startup')} · {t(preferences.startup)}</summary>
+            <fieldset disabled={busy}><legend>{t('startup')}</legend>
+              {pages.map(({id})=><label key={id}><input type="radio" name="startup" value={id}
+                checked={preferences.startup===id} onChange={()=>void update({startup:id as typeof preferences.startup})}/>{t(id)}</label>)}
+            </fieldset>
+          </details>
+          <div className="startup">
+            <fieldset disabled={busy}><legend>{t('weekStart')}</legend>
+              {([1,0] as const).map(day=><label key={day}><input type="radio" name="weekStart"
+                checked={preferences.weekStart===day} onChange={()=>void update({weekStart:day})}/>{t(day?'monday':'sunday')}</label>)}
+            </fieldset>
+            <p>{t('weekHint')}</p>
+          </div>
           <ChoiceGroup name="theme" legend={t('theme')} value={theme} onChange={theme => update({theme})}
             options={themes.map(id => {
               const Icon = themeIcons[id]
@@ -107,15 +124,17 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
             options={accents.map(id => ({
               id, label: t(id), icon: <span className="swatch" data-accent={id}/>,
             }))}/>
-          <details className="startup">
-            <summary>{t('startup')} · {t(preferences.startup)}</summary>
-            <fieldset disabled={busy}><legend>{t('startup')}</legend>
-              {pages.map(({id})=><label key={id}><input type="radio" name="startup" value={id}
-                checked={preferences.startup===id} onChange={()=>void update({startup:id as typeof preferences.startup})}/>{t(id)}</label>)}
-            </fieldset>
-          </details>
+          <p>{t('layouts')} · {t('layoutInfo')}</p>
           <div className="dash"><Suspense fallback={null}><DashboardOptions {...workspace}/></Suspense></div>
-          <Categories key={mode} store={categories}/>
+          <Categories key={mode+generation} store={categories}/>
+          {mode==='local'?<Suspense fallback={<p role="status">…</p>}>
+            <BackupPanel disabled={busy} refresh={async()=>{await switchMode('local');setGeneration(n=>n+1)}}/>
+          </Suspense>:<div><h2 className="settings-title">{t('backupPanel')}</h2><p>{t('backupLocal')}</p></div>}
+          <div><h2 className="settings-title">{t('aboutApp')}</h2>
+            <p>{branding.name} v{branding.version}</p>
+            <p>{branding.license.replaceAll('-', ' ')}</p>
+            <a className="underline" href={branding.repository} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
         </section>}/>
         <Route path="/" element={<Navigate to={'/'+preferences.startup} replace/>}/>
         <Route path="*" element={<Navigate to="/dashboard" replace/>}/>

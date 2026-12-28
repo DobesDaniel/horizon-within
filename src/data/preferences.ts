@@ -19,7 +19,7 @@ export function createDemoStore(): PreferenceStore {
   }
 }
 
-const db = new Dexie('horizon-within-local', { autoOpen: true })
+export const db = new Dexie('horizon-within-local', { autoOpen: true })
 db.version(1).stores({ preferences: '' })
 db.version(2).stores({ categories: 'id' }).upgrade(async tx => {
   await tx.table('preferences').toCollection().modify({ period: 'current' })

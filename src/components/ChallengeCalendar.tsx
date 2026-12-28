@@ -5,6 +5,7 @@ import { dayResult, individualLogs, type Challenge } from '../domain/challenges'
 import type { Scope } from '../domain/goals'
 
 type Props = {
+  weekStart:0|1
   item: Challenge
   today: string
   scope: Scope
@@ -14,7 +15,7 @@ type Props = {
 
 const marks = {completed:'✓',missed:'×',noEntry:'–',futureDay:'○',recorded:'+'}
 
-export function ChallengeCalendar({item,today,scope,busy,edit}: Props) {
+export function ChallengeCalendar({weekStart,item,today,scope,busy,edit}: Props) {
   const {t,i18n} = useTranslation()
   const [open,setOpen] = useState(false)
   const [view,setView] = useState('')
@@ -26,7 +27,7 @@ export function ChallengeCalendar({item,today,scope,busy,edit}: Props) {
     ? today.slice(0,7) : String(scope).padStart(4,'0')+'-01')
   const month = requested < first ? first : requested > last ? last : requested
   const date = new Date(month+'-01T00:00:00Z')
-  const offset = (date.getUTCDay()+7-(item.weekStart ?? 1))%7
+  const offset = (date.getUTCDay()+7-(item.weekStart ?? weekStart))%7
   const monthTitle = date.toLocaleDateString(i18n.language,{month:'long',year:'numeric',timeZone:'UTC'})
   const end = new Date(date)
   end.setUTCMonth(end.getUTCMonth()+1,0)
@@ -47,7 +48,7 @@ export function ChallengeCalendar({item,today,scope,busy,edit}: Props) {
         <button className="period" aria-label={t('nextMonth')} disabled={month === last} onClick={() => move(1)}><ChevronRight/></button>
       </div>
       <div className="month-grid">
-        {Array.from({length:7},(_,i) => <span key={i}>{new Date(Date.UTC(2024,0,i+(item.weekStart ?? 1)))
+        {Array.from({length:7},(_,i) => <span key={i}>{new Date(Date.UTC(2024,0,i+(item.weekStart ?? weekStart)))
           .toLocaleDateString(i18n.language,{weekday:'short',timeZone:'UTC'})}</span>)}
         {Array.from({length:end.getUTCDate()},(_,i) => {
           const iso = month+'-'+String(i+1).padStart(2,'0')

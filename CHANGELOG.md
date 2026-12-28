@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### M7.1–M7.4
+
+- Added week-start defaults, storage information and version, license and repository details.
+- Added versioned Local export with all periods, history, preferences and image bytes.
+- Added validated restore, conflict detection and confirmed Local deletion with transactional rollback.
+- Added codec and browser regression coverage.
+
 ### M6.1–M6.4
 
 - Replaced the introductory dashboard with eleven configurable widgets for annual and long-term workspaces.

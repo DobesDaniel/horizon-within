@@ -12,6 +12,7 @@ export const widgets = ['overview','quickActions','todayList','priorityGoals','a
   'boardPreview','recentActivity','deadlines','yearProgress','lifeGoals'] as const
 export type Widget = typeof widgets[number]
 export type Preferences = {
+  weekStart:0|1
   startup: typeof startPages[number]
   order: Widget[]
   hidden: Widget[]
@@ -23,7 +24,7 @@ export type Preferences = {
 export type Workspace = { mode: Mode, preferences: Preferences }
 
 export function defaults(): Preferences {
-  return { startup:'dashboard', order:[...widgets], hidden:[], accent: 'teal', theme: 'system', language: 'en', period: 'current' }
+  return { weekStart:1, startup:'dashboard', order:[...widgets], hidden:[], accent: 'teal', theme: 'system', language: 'en', period: 'current' }
 }
 
 export function readPreferences(value: unknown): Preferences {
@@ -35,9 +36,9 @@ export function readPreferences(value: unknown): Preferences {
   if (!accents.includes(accent) || !themes.includes(theme) || !languages.includes(language)) {
     throw new Error('Unsupported preference')
   }
-  const {startup,order,hidden} = value as Preferences
+  const {startup,order,hidden,weekStart} = value as Preferences
   const known = (list:unknown):Widget[] => Array.isArray(list)
     ? [...new Set(list.filter(id => widgets.includes(id)))] : []
-  return { accent, theme, language, period, startup:startPages.includes(startup)?startup:'dashboard',
+  return { accent, theme, language, period, weekStart:weekStart===0?0:1, startup:startPages.includes(startup)?startup:'dashboard',
     order:[...new Set([...known(order),...widgets])], hidden:known(hidden) }
 }

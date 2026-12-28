@@ -1,5 +1,9 @@
 # Design system
 
+## Settings and backup (M7.1–M7.4)
+
+Keep destructive actions separate from export. Show current and incoming counts in a labeled modal with an explicit acknowledgment and a cancel action. Use native file and radio inputs. Usage figures wrap on narrow screens. Display Local errors inline and announce operation status.
+
 ## Dashboard (M6.2–M6.4)
 
 Widgets follow the saved reading order in a two-column grid. At 680 px of available width or less, switch to one column. The overview reuses the horizon artwork and central tagline. Pair icons with headings and provide text alongside the year progress bar. Use native disclosures, labeled checkboxes and move buttons for keyboard and touch personalization. Keep customization reachable when all widgets are hidden.

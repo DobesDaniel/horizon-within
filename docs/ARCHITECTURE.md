@@ -1,5 +1,9 @@
 # Architecture
 
+## Settings and backup (M7.1–M7.4)
+
+BackupPanel owns the temporary file selection, preview and confirmation. The backup codec validates structure, references, rule invariants, checksums and image decoding before any writes. The Local adapter reads and replaces snapshots with Dexie. No file parsing or image decoding runs inside write transactions. After replacement the shell reloads preferences and remounts category controls. Challenge Tracker loads on demand.
+
 ## Dashboard (M6.1–M6.4)
 
 Dashboard reads goals, challenges and the selected board in parallel on mount and window focus. A failed read offers a retry. The shell checks local date changes on focus and every 30 seconds. Pure dashboard selectors reuse goal and challenge progress rules. Widgets have stable IDs independent of layout. The board preview uses the existing image resolver.

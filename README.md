@@ -8,6 +8,16 @@ A free, source-available personal development workspace by Daniel Dobeš.
 
 Explore five screens and switch between English and Czech. In Settings, choose System, Light or Dark and one of six accent colors. Use Tab to move between groups and arrow keys to select an option.
 
+## Settings and backup
+
+Choose Monday or Sunday for calendars and new weekly schedules. Existing frequency challenges and consistency goals keep their own rules. Settings also includes language, startup page, theme, accent, dashboard controls, shared categories and app information.
+
+In Local, open Settings → Data & backup → Export backup. Check that the .hwb file downloaded and keep a private copy outside browser storage. It includes preferences, categories, all years, long-term data, history, board layouts and images. It is **not encrypted**. Demo changes are temporary and excluded.
+
+To restore, close other tabs, export the current workspace first, then choose a trusted .hwb file. Compare the counts, acknowledge the loss of current data and confirm replacement. This replaces the entire Local workspace without merging. Cancel to leave it untouched. Delete Local data uses a separate confirmation and restores defaults. Neither operation removes downloaded files.
+
+Storage reports stored image sizes separately from the browser estimate, which can include other apps on the same origin. See [backup format and limits](docs/BACKUP.md).
+
 ## Dashboard
 
 Open Customize dashboard on the Dashboard or in Settings. Check the widgets you want, move them with the arrows or restore the default layout. The same order applies across periods. Local remembers changes in this browser. Demo resets on refresh. Choose Startup page in Settings to change where the app opens from its root address. Bookmarked screens still open directly.
@@ -42,7 +52,7 @@ Search goal names with or without accents. Open Filters and sorting to combine c
 
 Create a Long-term goal first, then select it when creating or editing an annual goal. Each side shows the other goal's title and status. Progress stays independent. Deleting the long-term goal removes the links while keeping annual goals and their entries.
 
-Local goals remain in this browser profile. Demo goals disappear on reload or reset. There is no backup yet. Avoid relying on this preview as the only copy of important information.
+Local goals remain in this browser profile. Demo goals disappear on reload or reset. Use Settings to export a Local backup. Avoid relying on this preview as the only copy of important information.
 
 Open Settings or select the mode badge. The first visit starts in Demo. Switch to Local to save language, theme and accent in this browser profile. Each mode has independent settings. Returning to Demo in the same page session restores its temporary preferences. Reloading or confirming Reset Demo resets them. The last selected mode is remembered when browser storage is available.
 
@@ -85,7 +95,7 @@ Browser tests require Microsoft Edge and an available port 4173. They serve the 
 
 ## Privacy and deployment
 
-The preview uses no backend. Local preferences belong to the current browser profile and origin, including the port. Clearing site data can remove them. There is no backup or cross-device sync yet. If storage is unavailable, check site permissions and retry. See [storage details](docs/DATABASE.md). Invite-only cloud hosting and authentication require separate approval.
+The preview uses no backend. Local preferences belong to the current browser profile and origin, including the port. Clearing site data can remove them. Backups are manual. There is no cross-device sync. If storage is unavailable, check site permissions and retry. See [storage details](docs/DATABASE.md). Invite-only cloud hosting and authentication require separate approval.
 
 Vite builds static files in `dist/` for the GitHub Pages project path with hash routing. No deployment is configured. Client environment variables are public. Never put secrets in them.
 

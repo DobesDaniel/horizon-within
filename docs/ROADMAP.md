@@ -25,12 +25,15 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M6.2 | Dashboard widgets | Eleven widgets with annual and long-term views |
 | M6.3 | Quick actions | Reuse existing editors and checklist controls |
 | M6.4 | Personalization and review | Persist order, visibility and startup page, verify responsive layouts and recovery |
-| M7 | Settings and backup | Validated round trip including images |
+| M7.1 | Settings and storage | Week default, app information and Local usage |
+| M7.2 | Backup export | Versioned snapshot of all periods and image bytes |
+| M7.3 | Restore and deletion | Validate, preview and atomically replace or clear Local |
+| M7.4 | Recovery checks | Round trip, malformed files, rollback, stale previews and mobile review |
 | M8 | Cloud | Approved hosting, email recovery, RLS, quotas and account isolation |
 | M9 | Landing and polish | Accessibility, responsiveness and performance review |
 | M10 | Release readiness | CI, security checks, licensing and approved deployment |
 
-M1 through M6.4 are complete. M7 (Settings and backup) awaits approval. PWA and additional layouts follow the first release.
+M1 through M7.4 are complete. M8 (Cloud) awaits approval. PWA and additional layouts follow the first release.
 
 ## Historical cross-reference
 
