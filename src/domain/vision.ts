@@ -8,11 +8,15 @@ export const sizes=[16,24,36,52]
 export const aligns=['left','center','right']
 export const kinds = ['image','quote','note','goalCard','freeText'] as const
 export type VisionItem = {
-  locked?:boolean,boardTitle?:boolean
+  showQuotes?:boolean,locked?:boolean,boardTitle?:boolean
   paper?:string,ink?:string,font?:string,size?:number,align?:'left'|'center'|'right',bold?:boolean,italic?:boolean
   id: string, kind: typeof kinds[number], title: string, body: string, description: string,
   category: string, goalId: string, picture?: Picture, alt: string
 }
+export function displayBody(item:VisionItem){
+  return item.kind==='quote'&&item.showQuotes!==false&&item.body?'“'+item.body+'”':item.body
+}
+
 export type Box = { x:number, y:number, width:number, height:number, angle:number }
 export type Background={kind:'solid',color:string}|{kind:'gradient',color:string,end:string}|{kind:'image',picture:Picture}
 export type Output={preset:'printA4'|'desktop'|'phone'|'custom',width:number,height:number}
@@ -21,6 +25,7 @@ export function validOutput(o:Output){
     [o.width,o.height].every(n=>Number.isInteger(n)&&n>=64&&n<=8192)&&o.width*o.height<=16000000
 }
 export type Board = {
+  palette?:string[]
   background?:Background
   scope: Scope, revision: number, items: VisionItem[],
   freeform: { order:string[], boxes:Record<string,Box>,output?:Output }
@@ -83,6 +88,8 @@ const isColor=(s:unknown)=>typeof s==='string'&&/^#[0-9a-f]{6}$/i.test(s)
 export function validateBoard(board:Board) {
   const {order,boxes} = board.freeform
   if(board.freeform.output!==undefined&&!validOutput(board.freeform.output))return false
+  if(board.palette!==undefined&&(!Array.isArray(board.palette)||board.palette.length<1||
+    board.palette.length>5||!Array.from(board.palette).every(isColor)))return false
   const bg=board.background
   if(bg!==undefined){
     if(!bg||!['solid','gradient','image'].includes(bg.kind))return false
@@ -96,7 +103,7 @@ export function validateBoard(board:Board) {
       (item.ink!==undefined&&(typeof item.ink!=='string'||!/^#[0-9a-f]{6}$/i.test(item.ink)))||
       (item.font!==undefined&&!fonts.includes(item.font))||(item.size!==undefined&&!sizes.includes(item.size))||
       (item.align!==undefined&&!aligns.includes(item.align))||
-      [item.bold,item.italic,item.locked,item.boardTitle].some(value=>value!==undefined&&typeof value!=='boolean'))return false
+      [item.bold,item.italic,item.locked,item.boardTitle,item.showQuotes].some(value=>value!==undefined&&typeof value!=='boolean'))return false
     const box = boxes[item.id]
     if (!box || !order.includes(item.id) || !kinds.includes(item.kind)) return false
     const normalized = bound(box)

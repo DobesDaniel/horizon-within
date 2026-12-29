@@ -26,7 +26,8 @@ function sample(){
 test('round trip preserves Unicode, multiple periods, references and complete preferences',async()=>{
   const data=sample()
   Object.assign(data.boards[0].items[0],{kind:'freeText',font:'Georgia',ink:'#144477',size:36,bold:true,align:'center'})
-  Object.assign(data.boards[1].items[0],{paper:'#63ae94',ink:'#120518'})
+  Object.assign(data.boards[1].items[0],{showQuotes:false,paper:'#63ae94',ink:'#120518'})
+  data.boards[0].palette=['#123456','#abcdef']
   data.boards[0].background={kind:'gradient',color:'#112233',end:'#aabbcc'}
   data.boards[0].freeform.output={preset:'phone',width:1440,height:2560}
   data.boards[0].items[0].boardTitle=true

@@ -123,3 +123,7 @@ The period switch starts with Long-term. Both trackers support compact grid and 
 ## M7.26–M7.31
 
 Provide session undo and redo, suggested arrangements of existing cards, one optional free-text heading, lockable cards, locally curated English and Czech quote suggestions and per-board backgrounds in Demo and Local. Preview changes before applying a layout. Preserve links, content and layers. Use the same board records for editing, backup and export.
+
+## M7.32–M7.37
+
+Support independent board palettes in Demo and Local. Offer HorizonWithin plus eight themes, generated harmonies and up to five custom colors. Keep original colors by default in Design for me and completely random colors in Inspire me. Keep photos and locked cards intact and allow matching the board background.

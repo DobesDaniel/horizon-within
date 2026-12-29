@@ -1,12 +1,13 @@
-import {bound,clamp,papers,fonts,type Board,type Box,type VisionItem} from './vision'
+import {distribute,contrastInk} from './palettes'
+import {bound,clamp,fonts,type Board,type Box,type VisionItem} from './vision'
 
 export const layouts=['balanced','collage','focusLayout','masonry'] as const
 export type Design={
   layout:typeof layouts[number],ratio:number,variant:number,focus:string,
-  resize:boolean,rotate:boolean,overlap:boolean,keepColors:boolean,keepText:boolean
+  resize:boolean,rotate:boolean,overlap:boolean,palette?:string[],matchBackground?:boolean,keepText:boolean
 }
 export const initialDesign:Design={layout:'balanced',ratio:1,variant:0,focus:'',resize:true,
-  rotate:false,overlap:false,keepColors:true,keepText:true}
+  rotate:false,overlap:false,keepText:true}
 
 function area(b:Box){
   const angle=b.angle*Math.PI/180
@@ -33,7 +34,7 @@ export function design(board:Board,o:Design):Board|null{
   const n=Math.max(1,movable.length+(focus?2:0))
   const cols=clamp(Math.round(Math.sqrt(n*ratio*.78)),1,n)
   const rows=Math.ceil(n/cols)
-  // Vary spacing even when there are too few cards for five permutations.
+  // Vary spacing even when there are too few cards for multiple permutations.
   const spacing=[1,1.08,.96,1.14,1.04][o.variant%5]
   const width=Math.max(cols*306,rows*240*ratio)*spacing
   const cell=width/cols
@@ -101,13 +102,20 @@ export function design(board:Board,o:Design):Board|null{
   const items=board.items.map((item,i)=>{
     if(item.locked)return item
     const next={...item}
-    if(!o.keepColors){
-      next.paper=item.kind==='freeText'?'':papers[1+(i+o.variant)%7]
-      next.ink=item.kind==='freeText'?undefined:'#142d38'
-    }
+
     if(!o.keepText)Object.assign(next,{font:fonts[(i+o.variant)%fonts.length],size:item.kind==='freeText'?36:16,
       bold:!!item.boardTitle,italic:item.kind==='quote',align:'center'})
     return next
   })
-  return {...board,items,freeform:{...board.freeform,boxes:result}}
+  const next={...board,items,freeform:{...board.freeform,boxes:result}}
+  if(!o.palette?.length)return next
+  const palette=o.palette
+  next.palette=[...palette]
+  next.items=distribute(items,result,palette,o.variant)
+  if(o.matchBackground){
+    const color=palette[palette.length-1]
+    next.background={kind:'solid',color}
+    next.items=next.items.map(item=>item.kind==='freeText'&&!item.locked?{...item,ink:contrastInk(color)}:item)
+  }
+  return next
 }

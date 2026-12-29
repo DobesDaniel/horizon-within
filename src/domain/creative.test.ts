@@ -1,7 +1,9 @@
+import {presets,luminance,contrastInk,generatePalette,palettePaper} from './palettes'
+import {branding} from '../config/branding'
 import {test,expect} from 'vitest'
 import {design,layouts,initialDesign} from './design'
 import {quotes,drawQuote,quoteCard,topics,randomQuoteStyle} from './inspiration'
-import {emptyBoard,place,validateBoard,boardPictures,type Board} from './vision'
+import {displayBody,emptyBoard,place,validateBoard,boardPictures,type Board} from './vision'
 import {demoBoardStorage} from '../data/boards'
 import {historyFor,saveStep} from '../application/boardHistory'
 
@@ -108,4 +110,53 @@ test('undo and redo restore and release displaced image blobs',async()=>{
   b=await saveStep(store,b,b,undefined,'redo')
   expect(boardPictures(b)[0].id).toBe('two')
   expect([...images.keys()]).toEqual(['two'])
+})
+
+test('all palette families produce readable ink and usable quote colors',()=>{
+  const families=[...Object.values(presets),branding.palette,...[0,0.3,0.55,0.99].map(n=>generatePalette(()=>n))]
+  expect(families).toHaveLength(13)
+  for(const colors of families){
+    expect(new Set(colors).size).toBe(5)
+    expect(palettePaper(colors,colors[0]).paper).not.toBe(colors[0])
+    for(const paper of colors){
+      expect(paper).toMatch(/^#[0-9a-f]{6}$/)
+      const ink=contrastInk(paper)
+      const brightness=(color:string)=>luminance(parseInt(color.slice(1),16))+0.05
+      const ratio=brightness(ink)/brightness(paper)
+      expect(Math.max(ratio,1/ratio)).toBeGreaterThanOrEqual(4.5)
+    }
+  }
+})
+test('palette application balances cards, protects photos and locks, and matches the heading',()=>{
+  const board=fixture()
+  board.items[0].kind='image'
+  const palette=presets.ocean
+  const draft=design(board,{...initialDesign,palette,matchBackground:true})!
+  expect(draft.palette).toEqual(palette)
+  expect(draft.background).toEqual({kind:'solid',color:palette[4]})
+  expect(draft.items[7].ink).toBe(contrastInk(palette[4]))
+  for(const i of [0,4])expect(draft.items[i]).toEqual(board.items[i])
+  const counts=palette.map(color=>draft.items.filter(item=>item.paper===color).length)
+  expect(counts.reduce((a,b)=>a+b)).toBe(9)
+  expect(Math.max(...counts)-Math.min(...counts)).toBeLessThanOrEqual(1)
+  expect(board.palette).toBeUndefined()
+  expect(design(draft,initialDesign)?.items).toEqual(draft.items)
+})
+test('palette validation accepts legacy boards and rejects unsafe or oversized values',()=>{
+  const board=fixture()
+  expect(validateBoard(board)).toBe(true)
+  expect(validateBoard({...board,palette:['#ABC123']})).toBe(true)
+  for(const palette of [[],['url(a)'],['#123'],Array(6).fill('#000000'),null,'red']){
+    expect(validateBoard({...board,palette} as Board)).toBe(false)
+  }
+})
+
+test('quotation marks default on for legacy quotes and only accept boolean overrides',()=>{
+  const board=fixture()
+  const item=board.items[0]
+  expect(displayBody(item)).toBe('“Content 0”')
+  expect(displayBody({...item,showQuotes:false})).toBe('Content 0')
+  expect(displayBody({...item,kind:'note'})).toBe('Content 0')
+  Object.assign(item,{showQuotes:'false'})
+  expect(validateBoard(board)).toBe(false)
 })

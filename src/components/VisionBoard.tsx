@@ -1,16 +1,17 @@
+import {contrastInk} from '../domain/palettes'
 import {CreativeTools,Backdrop,type Tool} from './CreativeTools'
 import {historyFor,saveStep,type Direction} from '../application/boardHistory'
 import {Lock,LockOpen,Undo2,Redo2,WandSparkles,Dices,Palette} from 'lucide-react'
 import {ask,notify,useDismiss} from './Feedback'
 import {useEffect,useRef,useState,type FormEvent} from 'react'
 import {useTranslation} from 'react-i18next'
-import {Bold,Italic,AlignLeft,AlignCenter,AlignRight,Type,ImagePlus,Quote,StickyNote,Target,ArrowUp,ArrowDown} from 'lucide-react'
+import {Bold,Italic,AlignLeft,AlignCenter,AlignRight,Type,ImagePlus,Quote,StickyNote,Target,BringToFront,SendToBack} from 'lucide-react'
 import type {BoardStore} from '../application/BoardStore'
 import type {GoalStore} from '../application/GoalStore'
 import type {CategoryStore} from '../application/PreferenceStore'
 import {categoryName,type Category} from '../domain/categories'
 import {localDay,progress,type Goal,type Scope} from '../domain/goals'
-import {type Upload,papers,fonts,sizes,aligns,availableBox,kinds,place,reorder,withoutItem,type VisionItem,type Board,type Box} from '../domain/vision'
+import {displayBody,type Upload,papers,fonts,sizes,aligns,availableBox,kinds,place,reorder,withoutItem,type VisionItem,type Board,type Box} from '../domain/vision'
 import {PictureView,encodeImage,formats} from './PictureView'
 import {useQuickAction} from '../application/useQuickAction'
 import {ExportBoard} from './ExportBoard'
@@ -19,6 +20,27 @@ import './vision.css'
 
 type Props={store:BoardStore,goals:GoalStore,categories:CategoryStore,scope:Scope}
 const icons={freeText:Type,image:ImagePlus,quote:Quote,note:StickyNote,goalCard:Target}
+function LayerButton({forward,label,disabled,move}:{forward:boolean,label:string,disabled:boolean,move:()=>void}){
+  const [hint,show]=useState(false)
+  useEffect(()=>{
+    if(!hint)return
+    function dismiss(e:KeyboardEvent){if(e.key==='Escape')show(false)}
+    document.addEventListener('keydown',dismiss)
+    return ()=>document.removeEventListener('keydown',dismiss)
+  },[hint])
+  return <span className="layer-button" onPointerEnter={e=>{if(e.pointerType==='mouse')show(true)}}
+    onPointerLeave={()=>show(false)}>
+    <button className="period" aria-label={label} disabled={disabled}
+      onFocus={e=>{if(e.currentTarget.matches(':focus-visible'))show(true)}} onBlur={()=>show(false)}
+      onClick={()=>{show(false);move()}}>
+      {forward?<BringToFront/>:<SendToBack/>}
+    </button>
+    {hint&&<span role="tooltip" ref={el=>{
+      if(el)el.style.right=Math.min(0,el.parentElement!.getBoundingClientRect().right-el.offsetWidth-8)+'px'
+    }}>{label}</span>}
+  </span>
+}
+
 function GoalSummary({goal}:{goal:Goal}) {
   const {t,i18n}=useTranslation()
   const number=new Intl.NumberFormat(i18n.language,{maximumFractionDigits:6})
@@ -124,7 +146,8 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
     if (!editor || !board) return
     const data=new FormData(e.currentTarget)
     const field=(key:string)=>String(data.get(key)??'').trim()
-    const item={...editor,boardTitle:data.has('boardTitle'),paper:field('paper'),ink:data.has('customInk')?field('ink'):undefined,
+    const item={...editor,showQuotes:editor.kind==='quote'?data.has('showQuotes'):undefined,
+      boardTitle:data.has('boardTitle'),paper:field('paper'),ink:data.has('customInk')?field('ink'):undefined,
       font:field('font')||undefined,size:Number(field('size'))||undefined,align:field('align') as VisionItem['align'],
       bold:data.has('bold'),italic:data.has('italic'),title:field('title'),description:field('description'),category:field('category'),
       goalId:field('goalId'),alt:field('alt'),body:field('body')}
@@ -135,6 +158,7 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
     void commit(place({...board,items:[...items,item]},item.id,box),data.get('file') as File,item.id)
   }
   const problem=error && <p role="alert">{t(error)}</p>
+  const swatches=[...new Set([...(board?.palette??[]),...papers,editor?.paper??''])]
   const items=new Map(board?.items.map(i=>[i.id,i]))
   const links=new Map(targets.map(g=>[g.id,g]))
   const {order,boxes}=board?.freeform ?? {order:[],boxes:{} as Record<string,Box>}
@@ -163,8 +187,17 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
     if(current?.locked)return
     if(board&&await ask(t('deleteCard')))void commit(withoutItem(board,selected),undefined,'')
   }
-  function move(dir:number){
-    if(board&&!current?.locked)void commit(reorder(board,selected,order.indexOf(ids[ids.indexOf(selected)+dir])))
+  const layer=ids.indexOf(selected)
+  const destinations={layerFront:ids.length-1,raiseCard:layer+1,lowerCard:layer-1,layerBack:0}
+  type LayerAction=keyof typeof destinations
+  function canMove(action:LayerAction){
+    const target=destinations[action]
+    return !!current&&!current.locked&&layer>=0&&target!==layer&&target>=0&&target<ids.length
+  }
+  function move(action:LayerAction){
+    if(!board||!canMove(action))return
+    const target=ids[destinations[action]]
+    void commit(reorder(board,selected,order.indexOf(target)))
   }
   function render(id:string) {
     const item=items.get(id)!
@@ -172,13 +205,13 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
     const picture=item.picture ?? (item.kind==='goalCard'?goal?.cover:undefined)
     const category=labels.find(c=>c.id===item.category)
     return <span className={'vision-content '+item.kind+(item.paper||item.ink?' tinted':'')} style={{
-      backgroundColor:item.paper||undefined,color:item.ink||(item.paper==='#142d38'?'#ffffff':item.paper?'#18212f':undefined),fontFamily:item.font,
+      backgroundColor:item.paper||undefined,color:item.ink||(item.paper?contrastInk(item.paper):undefined),fontFamily:item.font,
       fontSize:item.size,textAlign:item.align,fontStyle:item.italic?'italic':undefined,fontWeight:item.bold?700:undefined}}>
       {picture && <PictureView store={store} picture={picture} alt={item.alt || goal?.title || ''}/>}
       {category && <small>{categoryName(category,t)}</small>}
       {item.title && <b>{item.title}</b>}
       {goal ? <GoalSummary goal={goal}/> : item.kind==='goalCard' && <small>{t('unlinked')}</small>}
-      {item.body && <span>{item.kind==='quote'?'“'+item.body+'”':item.body}</span>}
+      {item.body && <span>{displayBody(item)}</span>}
       {item.description && <small>{item.description}</small>}
     </span>
   }
@@ -215,9 +248,8 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
       </select>
       <button className="period" disabled={!current} title={t(current?.locked?'unlockCard':'lockCard')} aria-label={t(current?.locked?'unlockCard':'lockCard')} onClick={toggleLock}>{current?.locked?<Lock/>:<LockOpen/>}</button>
       <button className="period" disabled={!current} onClick={()=>setEditor(current)}>{t('edit')}</button>
-      {[-1,1].map(dir=><button key={dir} className="period" aria-label={t(dir<0?'lowerCard':'raiseCard')}
-        disabled={!current || current.locked || !ids[ids.indexOf(selected)+dir]} onClick={()=>move(dir)}>
-        {dir<0?<ArrowDown/>:<ArrowUp/>}</button>)}
+      {(['lowerCard','raiseCard'] as const).map(action=><LayerButton key={action} forward={action==='raiseCard'}
+        label={t(action)} disabled={!canMove(action)} move={()=>move(action)}/>)}
       <button className="period" disabled={!current||current.locked} onClick={remove}>{t('remove')}</button>
       <small role="status">{busy?t('boardSaving'):saved?t('boardSaved'):''}</small>
     </fieldset>
@@ -238,8 +270,8 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
         <button onClick={()=>setEditor(current)}>{t('edit')}</button>
         <button onClick={toggleLock}>{t(current?.locked?'unlockCard':'lockCard')}</button>
         <button onClick={duplicate}>{t('duplicate')}</button>
-        {[1,-1].map(dir=><button key={dir} disabled={current?.locked||!ids[ids.indexOf(selected)+dir]}
-          onClick={()=>move(dir)}>{t(dir>0?'raiseCard':'lowerCard')}</button>)}
+        {(['layerFront','raiseCard','lowerCard','layerBack'] as const).map(action=>
+          <button key={action} disabled={!canMove(action)} onClick={()=>move(action)}>{t(action)}</button>)}
         <button disabled={current?.locked} onClick={remove}>{t('remove')}</button>
         <button onClick={()=>menu.current?.close()}>{t('close')}</button>
       </div>
@@ -256,11 +288,20 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
           <label>{t('altText')}<input name="alt" required pattern=".*\S.*" defaultValue={editor.alt}/></label>
         </>}
         {(editor.kind==='note'||editor.kind==='freeText'||editor.kind==='quote') && <label>{t('cardText')}<textarea required name="body" defaultValue={editor.body}/></label>}
+        {editor.kind==='quote'&&<label><input type="checkbox" name="showQuotes" defaultChecked={editor.showQuotes!==false}/>{t('showQuotes')}</label>}
         {editor.kind==='freeText'&&<label><input type="checkbox" name="boardTitle" defaultChecked={editor.boardTitle}/>{t('asTitle')}
           {board?.items.some(i=>i.boardTitle&&i.id!==editor.id)&&<small>{t('titleHint')}</small>}</label>}
-        {editor.kind!=='freeText'&&<fieldset className="papers"><legend>{t('paper')}</legend>{(editor.paper&&!papers.includes(editor.paper)?[...papers,editor.paper]:papers).map((color,i)=>
+        {editor.kind!=='freeText'&&<fieldset className="papers"><legend>{t('paper')}</legend>{swatches.map(color=>
           <label key={color} style={{backgroundColor:color||'var(--surface)'}}><input type="radio" name="paper" value={color}
-          aria-label={i<papers.length?t('paper'+i):color} defaultChecked={color===(editor.paper||'')}/></label>)}</fieldset>}
+          onChange={e=>{
+            const form=e.currentTarget.form!
+            const toggle=form.elements.namedItem('customInk') as HTMLInputElement
+            if(color&&toggle.checked){
+              const input=form.elements.namedItem('ink') as HTMLInputElement
+              input.value=contrastInk(color)
+            }
+          }}
+          aria-label={papers.includes(color)?t('paper'+papers.indexOf(color)):color} defaultChecked={color===(editor.paper||'')}/></label>)}</fieldset>}
         <details className="more typography" open={editor.kind==='freeText'}><summary>{t('typography')}</summary>
           <div className="horizon-row">
             <label>{t('font')}<select name="font" defaultValue={editor.font??(editor.kind==='quote'?'Georgia':'Segoe UI')}>

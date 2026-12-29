@@ -1,4 +1,5 @@
-import type {Background,Box,VisionItem} from '../domain/vision'
+import {contrastInk} from '../domain/palettes'
+import {displayBody,type Background,type Box,type VisionItem} from '../domain/vision'
 import type {BoardStore} from './BoardStore'
 import {progress,localDay,type Goal} from '../domain/goals'
 
@@ -63,7 +64,7 @@ export async function render(cards:Card[],store:BoardStore,width:number,height:n
     const lines:{text:string,font:string,color:string,height:number}[]=[]
     function add(value:string|undefined,font:string,color:string,lineHeight:number){
       if(!value)return
-      color=item.ink||(item.paper==='#142d38'?'#ffffff':color)
+      color=item.ink||(item.paper?contrastInk(item.paper):color)
       if(item.font&&item.size){
         const small=lineHeight<=20
         const size=small?Math.round(item.size*.83):item.size
@@ -95,7 +96,7 @@ export async function render(cards:Card[],store:BoardStore,width:number,height:n
     const quote=item.kind==='quote'
     const size=item.size??(quote?22:16)
     const font=((item.italic??quote)?'italic ':'')+(item.bold?'bold ':'')+size+'px "'+(item.font||(quote?'Georgia':'Segoe UI'))+'"'
-    add(quote?'“'+item.body+'”':item.body,font,ink,size*1.35)
+    add(displayBody(item),font,ink,size*1.35)
     add(item.description,'14px Segoe UI','#475569',20)
     const total=lines.reduce((n,l)=>n+l.height,0)
     let top=Math.max(12,(b.height-total)/2)

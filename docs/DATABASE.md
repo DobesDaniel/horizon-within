@@ -81,3 +81,7 @@ Optional VisionItem presentation fields and the freeText kind share the existing
 ## M7.26–M7.31
 
 Optional VisionItem flags are locked and boardTitle. At most one freeText item can be the heading. Board.background contains a color, two gradient endpoints or one owned picture. Board.freeform.output optionally remembers an export format. Existing records need no new store, index or database version. Image ownership includes backgrounds. History is memory-only.
+
+### M7.36 Board swatches
+
+Board records may include palette as an ordered array of one to five hex colors. Existing records default to no palette. The optional field needs no index or IndexedDB version change.

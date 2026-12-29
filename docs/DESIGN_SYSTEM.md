@@ -37,3 +37,11 @@ Place tracker actions and search above status groups. Align the view switch to t
 ## M7.26–M7.31
 
 Use a dedicated creative toolbar alongside the existing card controls. The lock indicator stays outside exported content. Design preview uses the target aspect ratio. A locked card is an obstacle, and heading space is optional. Background colors belong to a board, independent of application accents. Inspire me generates a fresh background and contrasting text (at least 4.5:1), with random alignment, size, weight, italic and one of the five supported fonts. Keep the current generated background available in the card editor.
+
+## Vision Board palettes
+
+The HorizonWithin palette uses the mark's teal, gold and mint with deep ink and seafoam. The other choices are Ocean, Sunset, Forest, Pastel, Earth, Lavender, Midnight and Monochrome. Place swatches beside the name in each option and in the closed field. Only Custom palette shows editing controls below. Preview random colors before selection and keep them stable until a new draw. Generated harmonies use monochromatic, analogous, complementary or triadic hues. Automatically assigned ink targets 4.5:1 or better on solid card colors. Check manual text overrides, locked headings and text over images or gradients visually.
+
+Background color controls display centered labels over the selected fill. Use the same contrast calculation as card text. Keep the native color input over the full control with a visible keyboard focus ring and a subtle edge on pale fills.
+
+Inspire me uses a growing, styled plain-text field inside the preview. A pencil and focus outline signal editing. Keep automatic quotation marks outside the editable value and use the same display rule for previews, saved cards and exports.

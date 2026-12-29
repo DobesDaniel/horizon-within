@@ -50,7 +50,7 @@ test('local placement, drag, resize, keyboard, filtering, stacking and period is
   await d.locator('summary').last().click()
   await d.getByLabel('Rotation').fill('15')
   await save(page)
-  await page.getByLabel('Move backward').click()
+  await page.getByLabel('Send backward one layer').click()
   await expect(card).toContainText('Stay curious')
   await page.reload()
   await expect(card).toHaveAttribute('style',/rotate\(15deg\)/)

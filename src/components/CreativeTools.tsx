@@ -1,11 +1,13 @@
+import {PalettePicker,usePalette} from './PalettePicker'
+import {contrastInk, palettePaper} from '../domain/palettes'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {useTranslation} from 'react-i18next'
-import {ChevronLeft,ChevronRight,Shuffle,X} from 'lucide-react'
+import {Pencil,Shuffle,X} from 'lucide-react'
 import {bounds,render,type Card} from '../application/boardExport'
 import type {BoardStore} from '../application/BoardStore'
 import {design,initialDesign,layouts} from '../domain/design'
 import {quotes,quoteCard,drawQuote,randomQuoteStyle,topics} from '../domain/inspiration'
-import {availableBox,validOutput,type Output,type Board,type Box,type Upload,type Background} from '../domain/vision'
+import {displayBody,availableBox,validOutput,type Output,type Board,type Box,type Upload,type Background} from '../domain/vision'
 import {encodeImage,formats,PictureView} from './PictureView'
 
 type Props={board:Board,store:BoardStore,cards:Card[],focus:string,initial:Box,close:()=>void,
@@ -24,14 +26,15 @@ function DesignPanel({board,cards,store,focus,apply,busy}:Props){
   const [options,set]=useState({...initialDesign,focus})
   const [preset,pick]=useState<Output['preset']|'boardRatio'>('boardRatio')
   const [custom,resize]=useState([1920,1080])
-  const [index,show]=useState(0)
-  const [batch,shuffle]=useState(0)
+  const palette=usePalette()
+  const colors=palette.selection.colors
+  const [variant,setVariant]=useState(0)
   const rect=bounds(cards)
   const [width,height]=preset==='printA4'?[2480,3508]:preset==='phone'?[1440,2560]:preset==='desktop'?[3840,2160]:custom
   const output:Output|undefined=preset==='boardRatio'?undefined:{preset,width,height}
   const ratio=output?width/height:rect.width/rect.height
   const valid=!output||validOutput(output)
-  const draft=useMemo(()=>valid?design(board,{...options,ratio,variant:batch*5+index}):null,[board,options,ratio,batch,index,valid])
+  const draft=useMemo(()=>valid?design(board,{...options,ratio,variant,palette:colors}):null,[board,options,ratio,variant,valid,colors])
   const previewRef=useRef<HTMLDivElement>(null)
   const [ready,setReady]=useState<Board>()
   const [failed,setFailed]=useState<Board>()
@@ -49,13 +52,15 @@ function DesignPanel({board,cards,store,focus,apply,busy}:Props){
     return ()=>{active=false}
   },[draft,cards,store,ratio,t])
   const choices=cards.filter(c=>!c.item.locked&&!c.item.boardTitle)
+  const error=!valid?t('limitSize'):!draft?t('noSpace'):failed===draft?t('exportFailed'):''
   return <>
     <div className="layout-tabs">{layouts.map(layout=><button key={layout} aria-pressed={layout===options.layout}
-      onClick={()=>{set({...options,layout,rotate:layout==='collage',overlap:layout==='collage'});show(0)}}>{t(layout)}</button>)}</div>
+      onClick={()=>{set({...options,layout,rotate:layout==='collage',overlap:layout==='collage'});setVariant(0)}}>{t(layout)}</button>)}</div>
     <div className="creative-fields">
       <label>{t('ratioLabel')}<select value={preset} onChange={e=>pick(e.target.value as typeof preset)}>
         {['boardRatio','printA4','desktop','phone','custom'].map(key=><option key={key} value={key}>{t(key)}</option>)}
       </select></label>
+      <PalettePicker board={board.palette} fallback="originalColors" selection={palette.selection} onChange={palette.select}/>
       {options.layout==='focusLayout'&&<label>{t('mainCard')}<select value={choices.some(c=>c.item.id===options.focus)?options.focus:''}
         onChange={e=>set({...options,focus:e.target.value})}><option value="">{t('autoPick')}</option>
         {choices.map(({item,goal})=><option key={item.id} value={item.id}>{(item.title||item.body||item.alt||goal?.title||t(item.kind)).slice(0,48)}</option>)}
@@ -63,17 +68,16 @@ function DesignPanel({board,cards,store,focus,apply,busy}:Props){
     </div>
     {preset==='custom'&&<div className="creative-fields">{custom.map((v,i)=><label key={i}>{t(i?'heightBox':'widthBox')}
       <input type="number" min="64" max="8192" value={v||''} onChange={e=>resize(custom.map((n,j)=>i===j?Number(e.target.value):n))}/></label>)}</div>}
-    <div className="layout-preview" ref={previewRef} role="img" aria-label={t('preview')} hidden={!draft||ready!==draft}/>
-    {(!draft||ready!==draft)&&<small role="status">{!valid?t('limitSize'):!draft?t('noSpace'):failed===draft?t('exportFailed'):'…'}</small>}
-    <div className="creative-fields pager">
-      <button aria-label={t('prevDesign')} onClick={()=>show((index+4)%5)}><ChevronLeft/></button>
-      <span aria-live="polite">{index+1} / 5</span>
-      <button aria-label={t('nextDesign')} onClick={()=>show((index+1)%5)}><ChevronRight/></button>
-      <button onClick={()=>{shuffle(batch+1);show(0)}}><Shuffle size={16}/>{t('shuffle')}</button>
+    <div className="layout-preview" aria-busy={!error&&ready!==draft}>
+      <div ref={previewRef} role="img" aria-label={t('preview')} hidden={!!error}/>
+      {error&&<small role="status">{error}</small>}
     </div>
+    <button className="shuffle-design" onClick={()=>{palette.refresh();setVariant(n=>n+1)}}><Shuffle size={16}/>{t('shuffle')}</button>
     <small>{t('designHint')}</small>
     <details className="more"><summary>{t('additional')}</summary>
-      {(['keepColors','keepText','resize','rotate','overlap'] as const).map(key=><label key={key}>
+      {colors&&<label><input type="checkbox" checked={!!options.matchBackground}
+        onChange={e=>set({...options,matchBackground:e.target.checked})}/>{t('matchBackground')}</label>}
+      {(['keepText','resize','rotate','overlap'] as const).map(key=><label key={key}>
         <input type="checkbox" checked={options[key]} onChange={e=>set({...options,[key]:e.target.checked})}/>
         {t(key==='resize'?'resizeCards':key==='rotate'?'rotateCards':key==='overlap'?'overlapPhotos':key)}</label>)}
     </details>
@@ -87,9 +91,16 @@ function InspirePanel({board,initial,apply,busy}:Props){
   const [language,translate]=useState(i18n.language==='cs'?1:0)
   const [number,pick]=useState(()=>drawQuote(''))
   const [appearance,setAppearance]=useState(()=>randomQuoteStyle())
+  const palette=usePalette()
+  function restyle(){
+    const colors=palette.refresh()
+    const style=randomQuoteStyle(appearance.paper)
+    setAppearance(colors?{...style,...palettePaper(colors,appearance.paper)}:style)
+  }
   const [edited,edit]=useState<string>()
   const body=edited??quotes[number].text[language]
-  const item=quoteCard(body.trim(),appearance,'preview')
+  const [showQuotes,setShowQuotes]=useState(true)
+  const item={...quoteCard(body.trim(),appearance,'preview'),showQuotes}
   function next(value:string){
     choose(value);pick(drawQuote(value));edit(undefined)
   }
@@ -97,7 +108,7 @@ function InspirePanel({board,initial,apply,busy}:Props){
     const id=crypto.randomUUID()
     const width=Math.max(410,Math.ceil(Math.sqrt(item.body.length)*appearance.size*1.25))
     const columns=Math.floor((width-36)/(appearance.size*0.68))
-    const lines=('“'+item.body+'”').split('\n').reduce((n,line)=>n+Math.max(1,Math.ceil(line.length/columns)),0)
+    const lines=displayBody(item).split('\n').reduce((n,line)=>n+Math.max(1,Math.ceil(line.length/columns)),0)
     const box=availableBox({...initial,width,height:Math.min(1600,Math.max(220,Math.ceil((lines+1)*appearance.size*1.5)+40))},Object.values(board.freeform.boxes))
     void apply({...board,items:[...board.items,{...item,id}],freeform:{...board.freeform,order:[...board.freeform.order,id],boxes:{...board.freeform.boxes,[id]:box}}},undefined,id)
   }
@@ -108,19 +119,37 @@ function InspirePanel({board,initial,apply,busy}:Props){
       <label>{t('quoteLanguage')}<select value={language} onChange={e=>{translate(Number(e.target.value));edit(undefined)}}>
         <option value="0">English</option><option value="1">Čeština</option></select></label>
     </div>
-    <div className="inspiration" style={{background:item.paper||'transparent',color:item.ink,fontFamily:item.font,
-      fontWeight:item.bold?700:400,fontStyle:item.italic?'italic':'normal',fontSize:item.size,textAlign:item.align,justifyItems:'stretch'}}>{'“'+body+'”'}</div>
+    <PalettePicker board={board.palette} fallback="anyColors" selection={palette.selection} onChange={value=>{
+      palette.select(value)
+      const colors=value.colors?palettePaper(value.colors):randomQuoteStyle(appearance.paper)
+      setAppearance({...appearance,paper:colors.paper,ink:colors.ink})
+    }}/>
+    <label className="inspiration" style={{background:item.paper||'transparent',color:item.ink,fontFamily:item.font,
+      fontWeight:item.bold?700:400,fontStyle:item.italic?'italic':'normal',fontSize:item.size,textAlign:item.align}}>
+      <Pencil size={16} aria-hidden="true"/>
+      <span aria-hidden="true">{displayBody({...item,body})}{'\u200b'}</span>
+      <textarea rows={1} aria-label={t('cardText')} lang={language?'cs':'en'} maxLength={300}
+        value={body} onChange={e=>edit(e.target.value)}/>
+    </label>
+    <label><input type="checkbox" checked={showQuotes} onChange={e=>setShowQuotes(e.target.checked)}/>{t('showQuotes')}</label>
     <div className="creative-fields">
       <button onClick={()=>next(topic)}>{t('newQuote')}</button>
-      <button onClick={()=>setAppearance(randomQuoteStyle(appearance.paper))}>{t('newStyle')}</button>
+      <button onClick={restyle}>{t('newStyle')}</button>
     </div>
-    <details className="more"><summary>{t('editQuote')}</summary><textarea aria-label={t('cardText')} maxLength={300} value={body} onChange={e=>edit(e.target.value)}/></details>
     <button className="primary" disabled={busy||!item.body} onClick={add}>{t('addBoard')}</button>
   </>
 }
 
+function BackgroundColor({label,value,change}:{label:string,value:string,change:(value:string)=>void}){
+  return <label className="background-color" style={{backgroundColor:value,color:contrastInk(value)}}>
+    {label}
+    <input type="color" value={value} onChange={e=>change(e.target.value)}/>
+  </label>
+}
+
 function BackgroundPanel({board,store,apply,busy}:Props){
   const {t}=useTranslation()
+  const palette=usePalette(board.palette)
   const bg=board.background
   const [kind,pick]=useState<string>(bg?.kind??'default')
   const [color,start]=useState(bg&&bg.kind!=='image'?bg.color:'#d9f3e5')
@@ -134,10 +163,15 @@ function BackgroundPanel({board,store,apply,busy}:Props){
   return <>
     <div className="layout-tabs">{['default','solid','gradient','image'].map((value,i)=>
       <button key={value} aria-pressed={value===kind} onClick={()=>pick(value)}>{t(['bgDefault','solid','gradient','bgImage'][i])}</button>)}</div>
+    <PalettePicker board={board.palette} fallback="noPalette" selection={palette.selection} onChange={palette.select}/>
     <div className="bg-preview"><Backdrop bg={background} store={source}/></div>
     {(kind==='solid'||kind==='gradient')&&<div className="creative-fields">
-      <label>{t('startColor')}<input type="color" value={color} onChange={e=>start(e.target.value)}/></label>
-      {kind==='gradient'&&<label>{t('endColor')}<input type="color" value={end} onChange={e=>stop(e.target.value)}/></label>}
+      {palette.selection.colors&&<button onClick={()=>{
+        const colors=palette.selection.colors!
+        start(colors[0]);stop(colors[colors.length-1])
+      }}>{t('matchBackground')}</button>}
+      <BackgroundColor label={t(kind==='solid'?'solidColorLabel':'startColor')} value={color} change={start}/>
+      {kind==='gradient'&&<BackgroundColor label={t('endColor')} value={end} change={stop}/>}
     </div>}
     {kind==='image'&&<label>{t('bgImage')}<input type="file" accept={formats} disabled={loading} onChange={async e=>{
       const file=e.target.files?.[0]
@@ -147,7 +181,7 @@ function BackgroundPanel({board,store,apply,busy}:Props){
     }}/></label>}
     {kind==='image'&&error&&<p role="alert">{t('imageError')}</p>}
     <button className="primary" disabled={busy||loading||(kind==='image'&&(!picture||error))}
-      onClick={()=>apply({...board,background},kind==='image'?upload:undefined)}>{t('save')}</button>
+      onClick={()=>apply({...board,background,palette:palette.selection.colors},kind==='image'?upload:undefined)}>{t('save')}</button>
   </>
 }
 

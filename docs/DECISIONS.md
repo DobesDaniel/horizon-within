@@ -118,3 +118,7 @@ Use local deterministic layout proposals and an original bilingual catalog witho
 ## M7.31.1 Random quote styling
 
 Sample style properties locally when opening Inspire me or requesting a new look. Bound foreground retries and fall back to black or white for contrast. Store resolved values to preserve the same design across edits, exports and reloads.
+
+## M7.32–M7.37 Board color ownership
+
+Store a snapshot of the chosen swatches per board so changes to branding or preset definitions leave existing work intact. Board background can set or clear swatches before the first card. Design for me saves the palette on apply. Inspire me changes only the inserted quote. UI accents stay independent.

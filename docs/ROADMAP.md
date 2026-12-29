@@ -59,11 +59,24 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M7.30 | Board backgrounds | Solid, gradient and picture choices survive reload, backup and export |
 | M7.31 | Creative integration | Verify keyboard, mobile, mode isolation, persistence and regression coverage |
 | M7.31.1 | Random quote styling | Generate readable colors and independent typography on demand |
+| M7.31.2 | Stable design preview | Reserve preview space, retain the previous design and keep Apply design visually stable during updates |
+| M7.31.3 | Simplify Shuffle | Generate one new preview per click without preview history |
+| M7.32 | Palette engine | Eight five-color presets and a HorizonWithin palette based on the logo |
+| M7.33 | Design for me colors | Preview balanced color distribution and shuffle unlocked cards |
+| M7.34 | Inspire me colors | Support board, preset, custom and random colors independently of quote text |
+| M7.35 | Custom and generated palettes | Edit one to five colors or generate four types of color harmony |
+| M7.36 | Board palette | Save colors per period and offer them first in the manual editor |
+| M7.37 | Integration | Match backgrounds, preserve colors in backups and exports, test mobile and desktop |
+| M7.37.1 | Inline palette previews | Show colors in each palette option and beside the selected name |
+| M7.37.2 | Background controls | Align palette matching with color inputs and equalize mode buttons |
+| M7.37.3 | Inline background labels | Center contrasting labels inside full-size color controls |
+| M7.37.4 | Inline inspiration editor | Edit the styled preview directly and toggle quotation marks per card |
+| M7.37.5 | Layer controls | Add one-click layer icons, delayed hints and front/back menu actions |
 | M8 | Cloud | Approved hosting, email recovery, RLS, quotas and account isolation |
 | M9 | Landing and polish | Review accessibility, responsiveness and performance. Revisit the logo after feature development and obtain approval before replacing the provisional mark |
 | M10 | Release readiness | CI, security checks, licensing and approved deployment |
 
-M1 through M7.31.1 are complete with provisional branding. The owner deferred final logo selection to M9 (Landing and polish). M8 (Cloud) awaits approval. PWA and additional layouts follow the first release.
+M1 through M7.37.5 are complete with provisional branding. The owner deferred final logo selection to M9 (Landing and polish). M8 (Cloud) awaits approval. PWA and additional layouts follow the first release.
 
 ## Ideas for later review
 

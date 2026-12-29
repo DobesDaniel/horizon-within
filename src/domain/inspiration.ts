@@ -1,13 +1,6 @@
 import {fonts,sizes,type VisionItem} from './vision'
 
-function luminance(rgb:number){
-  function linear(byte:number){
-    const c=byte/255
-    return c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4
-  }
-  return 0.2126*linear(rgb>>16)+0.7152*linear((rgb>>8)&255)+0.0722*linear(rgb&255)
-}
-const hex=(rgb:number)=>'#'+rgb.toString(16).padStart(6,'0')
+import {hex,luminance} from './palettes'
 
 export function randomQuoteStyle(previous?:string,random=Math.random){
   const color=()=>Math.floor(random()*0x1000000)

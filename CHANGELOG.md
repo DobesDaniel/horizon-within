@@ -2,6 +2,42 @@
 
 ## Unreleased
 
+### M7.37.5
+
+- Replace layer arrows with overlapping squares and add hover and keyboard hints. Move a card to the front or back from its context menu.
+
+### M7.37.4
+
+- Edit Inspire me text directly in the styled preview and hide automatic quotation marks for slogans. Saved quotes keep the setting in backups and exports.
+
+### M7.37.3
+
+- Show Color for solid backgrounds and Start color and End color for gradients inside the swatches. Adjust text contrast as colors change.
+
+### M7.37.2
+
+- Align the background matching button with solid and gradient color inputs. Use equal mode buttons and stack color controls on narrow screens.
+
+### M7.37.1
+
+- Preview swatches in the palette menu and selected field. Selecting a random palette uses its displayed colors.
+
+### M7.32–M7.37
+
+- Added HorizonWithin and eight themed palettes, four random harmony families and custom palettes of one to five colors.
+- Added palette selection to Design for me, Inspire me and Board background in English and Czech.
+- Persist board swatches per period and reuse them in card editing, backup and export. Preserve locked cards and photographs during automatic recoloring.
+
+### M7.31.3
+
+- Simplify Design for me to a single Shuffle button without preview navigation or a variant counter.
+
+### M7.31.2
+
+- Keep Apply design at full opacity during preview updates while blocking premature submissions.
+
+- Keep the Design for me dialog steady while switching layouts and variants. Replace the previous preview only when the next one is ready.
+
 ### M7.31.1
 
 - Replaced Inspire me presets with independently randomized colors and typography. Preserve generated colors when editing.

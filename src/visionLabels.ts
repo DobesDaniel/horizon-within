@@ -1,7 +1,8 @@
 export const boardEn = {
   cover:'Cover image',removeCover:'Remove cover',image:'Image',quote:'Quote',goalCard:'Goal card',
   altText:'Alternative text',missingPicture:'Image unavailable',imageError:'Choose a valid JPEG, PNG or WebP up to 20 MB and 40 MP.',
-  layer:'Select a card',raiseCard:'Move forward',lowerCard:'Move backward',fitBoard:'Fit to view',
+  layer:'Select a card',raiseCard:'Bring forward one layer',lowerCard:'Send backward one layer',
+  layerFront:'Bring to front',layerBack:'Send to back',fitBoard:'Fit to view',
   zoomIn:'Zoom in',zoomOut:'Zoom out',layoutBox:'Position and size',widthBox:'Width',heightBox:'Height',angle:'Rotation (°)',
   boardEmpty:'Start with a note, quote, image or goal.',boardFiltered:'No cards in this category.',
   boardHelp:'Drag cards to move, use the corner to resize. Drag the background to pan. Pinch to zoom or use + and −. Select a card to edit its position with the keyboard.',
@@ -12,7 +13,8 @@ export const boardEn = {
 export const boardCs:typeof boardEn = {
   cover:'Úvodní obrázek',removeCover:'Odebrat úvodní obrázek',image:'Obrázek',quote:'Citát',goalCard:'Karta cíle',
   altText:'Alternativní text',missingPicture:'Obrázek není dostupný',imageError:'Vyber platný JPEG, PNG nebo WebP do 20 MB a 40 Mpx.',
-  layer:'Vybrat kartu',raiseCard:'O vrstvu dopředu',lowerCard:'O vrstvu dozadu',fitBoard:'Zobrazit vše',
+  layer:'Vybrat kartu',raiseCard:'Posunout o vrstvu dopředu',lowerCard:'Posunout o vrstvu dozadu',
+  layerFront:'Přesunout do popředí',layerBack:'Přesunout do pozadí',fitBoard:'Zobrazit vše',
   zoomIn:'Přiblížit',zoomOut:'Oddálit',layoutBox:'Poloha a velikost',widthBox:'Šířka',heightBox:'Výška',angle:'Otočení (°)',
   boardEmpty:'Začni poznámkou, citátem, obrázkem nebo cílem.',boardFiltered:'V této kategorii nejsou žádné karty.',
   boardHelp:'Přetažením posuneš kartu, tažením za roh změníš velikost. Tažením po pozadí posuneš plátno. Přibližuj dvěma prsty nebo tlačítky + a −. Polohu vybrané karty můžeš upravit i klávesnicí.',

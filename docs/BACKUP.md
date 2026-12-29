@@ -21,3 +21,11 @@ Version 1 accepts older boards without typography and older preferences without 
 Version 1 accepts boards without creative fields. New files can carry validated lock and title flags, optional format and background metadata. Background pictures use the same unique image ownership, checksums and decode checks as card images. Restore newer backups using this release or later. Session histories and preview proposals are excluded. Successful Local replacement or deletion clears Local undo and redo.
 
 Card paper accepts an empty value or a six-digit hex color (#RRGGBB). Older builds limited to palette colors may reject backups containing generated colors.
+
+### Board palettes
+
+An optional palette array holds one to five #RRGGBB strings. Validation rejects malformed and oversized palettes before restore. Backups without this field remain valid. Applied card and background colors are stored independently so removing a palette keeps existing artwork intact.
+
+### Quote appearance
+
+The optional boolean showQuotes controls automatic quotation marks on quote cards. Missing values keep legacy marks enabled. Text entered by the user stays unchanged when toggling marks.
