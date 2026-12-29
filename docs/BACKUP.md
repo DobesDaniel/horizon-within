@@ -15,3 +15,9 @@ Export a consistent Local snapshot across all periods. Validate the entire file 
 ## M7.13–M7.20
 
 Version 1 accepts older boards without typography and older preferences without tracker views. Missing views default to grid. Newer backups can include freeText and styling, so restore with this version or later.
+
+## M7.26–M7.31
+
+Version 1 accepts boards without creative fields. New files can carry validated lock and title flags, optional format and background metadata. Background pictures use the same unique image ownership, checksums and decode checks as card images. Restore newer backups using this release or later. Session histories and preview proposals are excluded. Successful Local replacement or deletion clears Local undo and redo.
+
+Card paper accepts an empty value or a six-digit hex color (#RRGGBB). Older builds limited to palette colors may reject backups containing generated colors.

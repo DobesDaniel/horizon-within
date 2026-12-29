@@ -1,3 +1,4 @@
+import type {Background,Output} from '../domain/vision'
 import {useEffect,useRef,useState,type RefObject} from 'react'
 import {createPortal} from 'react-dom'
 import {useTranslation} from 'react-i18next'
@@ -5,16 +6,17 @@ import {bounds,guide,pdf,render,type Card} from '../application/boardExport'
 import type {BoardStore} from '../application/BoardStore'
 import {branding} from '../config/branding'
 
-export function ExportBoard({cards,store,viewport,view}:{cards:Card[],store:BoardStore,
+export function ExportBoard({cards,store,viewport,view,background,output}:{output?:Output,background?:Background,cards:Card[],store:BoardStore,
   viewport:RefObject<HTMLDivElement|null>,view:{x:number,y:number,z:number}}) {
   const {t}=useTranslation()
   const modal=useRef<HTMLDialogElement>(null)
-  const [preset,setPreset]=useState('printA4')
+  const [preset,setPreset]=useState<string>(output?.preset??'printA4')
   const [wide,setWide]=useState(false)
-  const [custom,setCustom]=useState([1920,1080])
+  const [custom,setCustom]=useState(output?.preset==='custom'?[output.width,output.height]:[1920,1080])
   const [margin,setMargin]=useState(10)
-  const [asPdf,setPdf]=useState(true)
+  const [asPdf,setPdf]=useState(!output||output.preset==='printA4')
   const [transparent,setTransparent]=useState(false)
+  const [useBg,setUseBg]=useState(true)
   const [paper,setPaper]=useState('#ffffff')
   const [show,setShow]=useState(true)
   const [frame,setFrame]=useState(false)
@@ -42,7 +44,7 @@ export function ExportBoard({cards,store,viewport,view}:{cards:Card[],store:Boar
     try{
       const area=frame?{x:(rect.x+inset-view.x)/view.z,y:(rect.y+inset-view.y)/view.z,
         width:(rect.width-2*inset)/view.z,height:(rect.height-2*inset)/view.z}:bounds(cards)
-      const canvas=await render(cards,store,width,height,pad,area,!asPdf&&transparent?'':paper,show,t)
+      const canvas=await render(cards,store,width,height,pad,area,!asPdf&&transparent?'':paper,show,t,useBg&&(asPdf||!transparent)?background:undefined)
       const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,asPdf?'image/jpeg':'image/png',.95))
       if(!blob)throw Error()
       setPreview(URL.createObjectURL(blob))
@@ -83,7 +85,8 @@ export function ExportBoard({cards,store,viewport,view}:{cards:Card[],store:Boar
               <small>{t('limitSize')}</small><label><input type="checkbox" checked={asPdf} onChange={e=>setPdf(e.target.checked)}/>PDF</label></>}
             <label><input type="checkbox" checked={show} onChange={e=>setShow(e.target.checked)}/>{t('showResults')}</label>
             {!asPdf&&<label><input type="checkbox" checked={transparent} onChange={e=>setTransparent(e.target.checked)}/>{t('transparent')}</label>}
-            {(asPdf||!transparent)&&<label>{t('paper')}<input type="color" value={paper} onChange={e=>setPaper(e.target.value)}/></label>}
+            {background&&(asPdf||!transparent)&&<label><input type="checkbox" checked={useBg} onChange={e=>setUseBg(e.target.checked)}/>{t('useBg')}</label>}
+            {(asPdf||!transparent)&&(!background||!useBg||a4)&&<label>{t('paper')}<input type="color" value={paper} onChange={e=>setPaper(e.target.value)}/></label>}
             <button type="button" disabled={!valid} aria-pressed={frame} onClick={()=>{setFrame(!frame);if(!frame)modal.current?.close()}}>{t('frame')}</button>
             <button className="primary" disabled={!valid||!cards.length}>{busy?'…':t('preview')} · {width} × {height}</button>
           </fieldset>}

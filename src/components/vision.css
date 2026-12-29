@@ -54,3 +54,45 @@
   .editor .format-strip label{width:calc((100% - 60px)/6)}
   .editor .format-strip input[type=color]{width:36px}
 }
+
+.board-backdrop{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.board-backdrop img{width:100%;height:100%;object-fit:cover}
+.vision-window:has(.board-backdrop)>p{background:none}
+.card-lock{position:absolute;top:6px;right:6px;border-radius:50%;padding:6px;color:var(--ink);background:var(--surface)}
+.vision-card:has(.card-lock){cursor:default}
+.creative-tools{gap:8px}
+.creative-tools button:nth-child(3){color:var(--accent);border-color:currentColor}
+.editor.creative{width:min(640px,95vw);padding:clamp(12px,3vw,24px)}
+.creative[open],.creative fieldset{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+.creative h2,.creative-fields,.layout-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.creative h2{justify-content:space-between}
+.layout-tabs button,.creative-fields label,.creative-fields>button{flex:1;min-width:0}
+.layout-tabs button{flex-basis:110px}
+.creative-fields label{flex-basis:150px}
+.creative select,.creative textarea{display:block;width:100%;min-width:0;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--surface);margin-top:5px}
+.creative input[type=color]{height:46px;padding:4px}
+.creative textarea{min-height:96px}
+.creative button:disabled{opacity:.5;cursor:default}
+.creative .primary{background:var(--accent);color:var(--surface)}
+.creative .pager{justify-content:center}
+.pager>button{flex:0 0 auto}
+.layout-preview,.bg-preview{background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.layout-preview canvas{margin:auto;max-height:37dvh;max-width:100%;object-fit:contain}
+.bg-preview{position:relative;height:min(30dvh,230px)}
+.inspiration{text-align:center;padding:24px;min-height:160px;display:grid;place-items:center;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:16px;border:1px solid var(--line)}
+.creative .more label{display:block;margin-block:6px}
+
+.creative[open]{gap:8px;padding:14px}
+.creative fieldset{gap:8px}
+.creative.designBoard .layout-preview canvas{max-height:clamp(135px,calc(92dvh - 465px),380px)}
+.creative.designBoard small{font-size:13px}
+.creative fieldset .primary{position:sticky;bottom:0;box-shadow:0 6px 0 6px var(--surface)}
+@media(max-width:500px){
+  .creative[open]{padding:10px}
+  .creative .inspiration{min-height:145px;padding:16px}
+  .creative .layout-tabs button{flex-basis:40%}
+  .creative .pager{gap:4px}
+  .creative .pager button{padding:5px 8px}
+  .creative .creative-fields>button{overflow-wrap:anywhere}
+  .creative.designBoard .layout-preview canvas{max-height:clamp(135px,calc(92dvh - 525px),270px)}
+}

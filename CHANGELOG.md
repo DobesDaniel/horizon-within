@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### M7.31.1
+
+- Replaced Inspire me presets with independently randomized colors and typography. Preserve generated colors when editing.
+
+### M7.26–M7.31
+
+- Added session undo and redo with image recovery and separate histories for each board.
+- Added four local layout algorithms, preview variants, optional headings and format handoff to export.
+- Added Inspire me with 153 bilingual suggestions and eight editable styles.
+- Added card locks and per-board solid, gradient and image backgrounds with backup and export support.
+
 ### M7.25.2
 
 - Removed the separate follow-current-year button. Selecting this year now enables automatic rollover.

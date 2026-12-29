@@ -89,6 +89,7 @@ export function validateData(data:Omit<Snapshot,'images'>) {
     revision(b.revision)
     ids(b.items)
     check(scope(b.scope)&&Array.isArray(b.freeform.order)&&!Array.isArray(b.freeform.boxes)&&validateBoard(b))
+    if(b.background?.kind==='image')picture(b.background.picture)
     for(const i of b.items) {
       check([i.title,i.body,i.description,i.alt].every(text)&&category(i.category)&&(i.goalId===''||targets.has(i.goalId)))
       if(i.picture!==undefined)picture(i.picture)

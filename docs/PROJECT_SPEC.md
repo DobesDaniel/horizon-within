@@ -119,3 +119,7 @@ Exact schema and validation/progress formulas; canvas library and touch interact
 ## M7.13–M7.20
 
 The period switch starts with Long-term. Both trackers support compact grid and table views, detail panels and history. Vision Board supports standalone text, preset typography, text color and colored cards. Reset Demo restores sample content while retaining session preferences. Both trackers show filtered counts on status groups. Final logo approval is deferred to M9 (Landing and polish).
+
+## M7.26–M7.31
+
+Provide session undo and redo, suggested arrangements of existing cards, one optional free-text heading, lockable cards, locally curated English and Czech quote suggestions and per-board backgrounds in Demo and Local. Preview changes before applying a layout. Preserve links, content and layers. Use the same board records for editing, backup and export.

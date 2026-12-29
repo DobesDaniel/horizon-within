@@ -77,3 +77,7 @@ Declare future schema changes as additional Dexie versions. Test upgrades from e
 ## M7.13–M7.20
 
 Optional VisionItem presentation fields and the freeText kind share the existing board store. Preferences now include goalView and challengeView. No key or index change is required.
+
+## M7.26–M7.31
+
+Optional VisionItem flags are locked and boardTitle. At most one freeText item can be the heading. Board.background contains a color, two gradient endpoints or one owned picture. Board.freeform.output optionally remembers an export format. Existing records need no new store, index or database version. Image ownership includes backgrounds. History is memory-only.

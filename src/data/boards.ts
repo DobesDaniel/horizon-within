@@ -1,7 +1,7 @@
 import type Dexie from 'dexie'
 import type { BoardStore } from '../application/BoardStore'
 import type { Board, Picture, Upload } from '../domain/vision'
-import { emptyBoard, validateBoard } from '../domain/vision'
+import { boardPictures, emptyBoard, validateBoard } from '../domain/vision'
 import type { Goal, Scope } from '../domain/goals'
 
 // Each image has exactly one owner. Replacements always use a fresh ID.
@@ -16,10 +16,9 @@ export function imageChange(before:Picture[],after:Picture[],upload?:Upload) {
   return [...previous].filter(id => !ids.has(id))
 }
 
-const pictures = (board?:Board) => board?.items.flatMap(item => item.picture ? [item.picture] : []) ?? []
 function prepare(board:Board, old:Board|undefined, upload?:Upload) {
   if (board.revision !== (old?.revision ?? 0) || !validateBoard(board)) throw new Error('Invalid or stale board')
-  return {next:{...board,revision:board.revision+1}, removed:imageChange(pictures(old),pictures(board),upload)}
+  return {next:{...board,revision:board.revision+1}, removed:imageChange(boardPictures(old),boardPictures(board),upload)}
 }
 
 export function detachItemLinks(board:Board,kind:'goalId'|'category',id:string,title='') {

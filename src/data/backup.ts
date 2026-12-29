@@ -1,4 +1,5 @@
-import {db,localStore} from './preferences'
+import {clearHistory} from '../application/boardHistory'
+import {localBoards,db,localStore} from './preferences'
 import type {Snapshot} from '../domain/backup'
 import type {Category} from '../domain/categories'
 import type {Goal,Scope} from '../domain/goals'
@@ -49,5 +50,5 @@ export function replaceLocal(before:Snapshot,next:Snapshot) {
     await challenges.bulkAdd(next.challenges.map(c=>advance(c,oldChallenges.get(c.id))))
     await boards.bulkAdd(next.boards.map(b=>advance(b,oldBoards.get(b.scope))))
     await images.bulkAdd([...next.images.values()],[...next.images.keys()])
-  })
+  }).then(()=>clearHistory(localBoards))
 }

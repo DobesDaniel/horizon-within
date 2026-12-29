@@ -33,3 +33,7 @@ The provisional mark uses deep teal #0F766E, sunrise gold #F2B84B and mist #E5F3
 ## M7.21–M7.25
 
 Place tracker actions and search above status groups. Align the view switch to the trailing grid edge and allow wrapping with explicit row gaps. Stack type and category in tables. Use row subgrids for neighboring cards and retain a flexible fallback. Board formatting uses labeled native controls with visible keyboard focus and selected states.
+
+## M7.26–M7.31
+
+Use a dedicated creative toolbar alongside the existing card controls. The lock indicator stays outside exported content. Design preview uses the target aspect ratio. A locked card is an obstacle, and heading space is optional. Background colors belong to a board, independent of application accents. Inspire me generates a fresh background and contrasting text (at least 4.5:1), with random alignment, size, weight, italic and one of the five supported fonts. Keep the current generated background available in the card editor.

@@ -1,4 +1,4 @@
-import type {Box,VisionItem} from '../domain/vision'
+import type {Background,Box,VisionItem} from '../domain/vision'
 import type {BoardStore} from './BoardStore'
 import {progress,localDay,type Goal} from '../domain/goals'
 
@@ -21,7 +21,7 @@ export function guide(width:number,height:number,aspect:number):Region{
 }
 
 export async function render(cards:Card[],store:BoardStore,width:number,height:number,margin:number,
-  region:Region,background:string,results:boolean,t:(key:string)=>string) {
+  region:Region,background:string,results:boolean,t:(key:string)=>string,bg?:Background) {
   const canvas=document.createElement('canvas')
   canvas.width=width;canvas.height=height
   const ctx=canvas.getContext('2d')!
@@ -29,6 +29,24 @@ export async function render(cards:Card[],store:BoardStore,width:number,height:n
   const w=width-2*margin,h=height-2*margin
   const scale=Math.min(w/region.width,h/region.height)
   ctx.beginPath();ctx.rect(margin,margin,w,h);ctx.clip()
+  if(bg){
+    if(bg.kind==='image'){
+      const blob=await store.image(bg.picture.id)
+      if(!blob)throw Error('Missing background')
+      const bitmap=await createImageBitmap(blob)
+      const scale=Math.max(w/bitmap.width,h/bitmap.height)
+      ctx.drawImage(bitmap,(width-bitmap.width*scale)/2,(height-bitmap.height*scale)/2,bitmap.width*scale,bitmap.height*scale)
+      bitmap.close()
+    }else{
+      if(bg.kind==='gradient'){
+        const gradient=ctx.createLinearGradient(margin,margin,width-margin,height-margin)
+        gradient.addColorStop(0,bg.color)
+        gradient.addColorStop(1,bg.end)
+        ctx.fillStyle=gradient
+      }else ctx.fillStyle=bg.color
+      ctx.fillRect(margin,margin,w,h)
+    }
+  }
   ctx.translate(width/2,height/2);ctx.scale(scale,scale)
   ctx.translate(-region.x-region.width/2,-region.y-region.height/2)
   for(const {item,goal,box:b,category} of cards){
@@ -45,7 +63,7 @@ export async function render(cards:Card[],store:BoardStore,width:number,height:n
     const lines:{text:string,font:string,color:string,height:number}[]=[]
     function add(value:string|undefined,font:string,color:string,lineHeight:number){
       if(!value)return
-      color=item.ink||color
+      color=item.ink||(item.paper==='#142d38'?'#ffffff':color)
       if(item.font&&item.size){
         const small=lineHeight<=20
         const size=small?Math.round(item.size*.83):item.size

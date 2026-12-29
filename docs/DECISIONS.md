@@ -110,3 +110,11 @@ Use installed fonts to keep the board offline and avoid external requests. Share
 ## M7.21–M7.25
 
 Derive Upcoming from a future consistency start date. Use Active for goals awaiting their first entry. Group both with In progress for browsing. No stored status needs migration. Keep independent image ownership on duplicate by saving a new blob ID in the existing board transaction. Keep the final logo review in M9.
+
+## M7.26–M7.31
+
+Use local deterministic layout proposals and an original bilingual catalog without network calls, new dependencies or paid services. Treat history as session state. Limit each board to 50 steps and an estimated 32 MiB. A lock protects geometry, layer controls and deletion while allowing text edits. A duplicated card does not inherit lock or title designation. Background photos use the existing optimized image pipeline.
+
+## M7.31.1 Random quote styling
+
+Sample style properties locally when opening Inspire me or requesting a new look. Bound foreground retries and fall back to black or white for contrast. Store resolved values to preserve the same design across edits, exports and reloads.

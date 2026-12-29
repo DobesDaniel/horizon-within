@@ -1,3 +1,4 @@
+import {Lock} from 'lucide-react'
 import {useEffect,useRef,useState,type PointerEvent,type ReactNode} from 'react'
 import {useTranslation} from 'react-i18next'
 import {bound,clamp,type Box} from '../domain/vision'
@@ -43,10 +44,10 @@ export function useCanvas() {
 }
 
 type Props={
-  canvas:ReturnType<typeof useCanvas>,ids:string[],boxes:Record<string,Box>,selected:string,busy:boolean,
+  backdrop:ReactNode,locked:(id:string)=>boolean,canvas:ReturnType<typeof useCanvas>,ids:string[],boxes:Record<string,Box>,selected:string,busy:boolean,
   edit:(id:string)=>void,menu:(id:string,x:number,y:number)=>void,select:(id:string)=>void,save:(id:string,box:Box)=>void,render:(id:string)=>ReactNode,empty:string
 }
-export function BoardCanvas({edit,menu,canvas,ids,boxes,selected,busy,select,save,render,empty}:Props) {
+export function BoardCanvas({backdrop,locked,edit,menu,canvas,ids,boxes,selected,busy,select,save,render,empty}:Props) {
   const {t}=useTranslation()
   const {viewport,view,setView,fit,center}=canvas
   const points=useRef(new Map<number,Point>())
@@ -99,6 +100,7 @@ export function BoardCanvas({edit,menu,canvas,ids,boxes,selected,busy,select,sav
     const {start:a,distance}=track(e)
     if (!d.id) return setView(zoom(d.view,d.start,a,distance/d.distance))
     const dx=(a.x-d.start.x)/d.view.z,dy=(a.y-d.start.y)/d.view.z
+    if(locked(d.id)){if(Math.hypot(dx,dy)*d.view.z>3){cancelHold();drag.current=undefined}return}
     const box=boxes[d.id]
     if (!box || (!d.box && Math.hypot(dx,dy)*d.view.z<3)) return
     cancelHold()
@@ -137,6 +139,7 @@ export function BoardCanvas({edit,menu,canvas,ids,boxes,selected,busy,select,sav
   return <>
     <div className="vision-window" ref={viewport} onPointerDown={start} onPointerMove={move}
       onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}>
+      {backdrop}
       {!ids.length && <p>{empty}</p>}
       <div className="vision-plane" style={{transform:'translate('+view.x+'px,'+view.y+'px) scale('+view.z+')'}}>
         {ids.map(id=>{
@@ -157,15 +160,16 @@ export function BoardCanvas({edit,menu,canvas,ids,boxes,selected,busy,select,sav
                 return
               }
               const delta:Record<string,number[]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}
-              if (!delta[e.key] || busy) return
+              if (!delta[e.key] || busy || locked(id)) return
               e.preventDefault()
               const [x,y]=delta[e.key],step=e.shiftKey?10:1
               select(id)
               save(id,bound({...box,x:box.x+x*step,y:box.y+y*step}))
             }}>
             {render(id)}
-            {selected===id&&<span data-rotate="" aria-hidden="true" title={t('angle')} style={{transform:'translateX(-50%) scale('+clamp(1/view.z,.5,3)+')'}}>↻</span>}
-            {selected===id && <span data-resize="" aria-hidden="true" style={{transform:'scale('+clamp(1/view.z,.5,3)+')'}}>↘</span>}
+            {locked(id)&&<span className="card-lock" title={t('locked')}><Lock size={16}/></span>}
+            {selected===id&&!locked(id)&&<span data-rotate="" aria-hidden="true" title={t('angle')} style={{transform:'translateX(-50%) scale('+clamp(1/view.z,.5,3)+')'}}>↻</span>}
+            {selected===id && !locked(id) && <span data-resize="" aria-hidden="true" style={{transform:'scale('+clamp(1/view.z,.5,3)+')'}}>↘</span>}
           </button>
         })}
       </div>

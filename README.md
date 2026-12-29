@@ -42,6 +42,16 @@ Use Quick actions to add a goal, challenge, idea or vision item. Log progress an
 
 ## Vision Board
 
+### Creative tools
+
+- Undo and Redo work per mode and period during the current page session. Use Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z. On macOS use Command+Z or Command+Shift+Z. Editing fields and open dialogs keep their own shortcuts. A drag and a whole design each count as one change. New edits discard the redo branch. Reloading, resetting Demo or replacing Local data clears the corresponding history. Each board retains at most 50 steps and an estimated 32 MiB of snapshots and displaced image data.
+- Design for me rearranges the full board, including filtered cards. Choose Balanced, Creative collage, Focus or Masonry, browse five variants or shuffle. Focus starts with the selected movable card when possible. Choose Current board, A4, Desktop, Phone or Custom. An explicit format becomes the initial export preset. Preview the result, then apply or cancel. Under Additional options choose whether to preserve colors and formatting, resize, rotate or allow limited photo overlap. Locked cards and very long text may constrain placement. Check the preview and adjust individual cards before printing.
+- Use Free text and select Use as board title to reserve a heading. Only one text can be the title. No space is reserved without one. Select a card and use the lock button or its context menu to protect position, size, rotation and deletion. Text remains editable. Duplicates start unlocked without the title designation.
+- Inspire me offers 153 bilingual suggestions across nine topics. New style randomly combines colors, font, size, alignment, bold and italic while preserving your draft. New quote keeps the look. Changing topic, language or suggestion replaces the text. Added quotes keep their language and appearance. Use Free text for a board heading.
+- Board background supports the default canvas, a solid color, a diagonal gradient or an optimized local picture. The background fills the visible canvas and the export area. Image cropping depends on aspect ratio. Transparent PNG omits the background. A4 keeps the margin separate.
+
+All creative operations run locally in the loaded application. They require no account or external generator.
+
 Choose a year or Long-term. Add a note, quote, image or goal card. Assign a category to filter the board and link any card to a goal. Reopen the board after changing goals to see updated results. Deleting a goal keeps its cards.
 
 Drag a card to move it and use its corner to resize it. Pan the background, pinch to zoom or use the zoom buttons. Fit to view brings all visible cards back. Select a covered card from the list to edit it or change its layer. With a card focused, arrows move one unit and Shift + arrows move ten. Edit → Position and size provides precise coordinates, dimensions and rotation. Moves save on release. Demo data lasts until reset or reload. Local data stays in this browser.
