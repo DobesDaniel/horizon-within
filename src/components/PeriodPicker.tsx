@@ -20,6 +20,9 @@ export function PeriodPicker({lastYear,period,select,busy}:{
     close()
     select(value)
   }
+  function chooseYear(value:number){
+    if(!busy&&validYear(value))choose(value===current?'current':value)
+  }
   return <div className="period-switch" role="group" aria-label={t('period')}>
     <button disabled={busy} aria-pressed={period==='longTerm'} onClick={()=>choose('longTerm')}>{t('longTerm')}</button>
     <button disabled={busy} aria-pressed={period!=='longTerm'} onClick={()=>choose(lastYear)}>{year}</button>
@@ -29,12 +32,11 @@ export function PeriodPicker({lastYear,period,select,busy}:{
       <summary className="year-menu" aria-label={t('year')}><ChevronDown size={16}/></summary>
       <div className="year-list">
         <button disabled={first===1} aria-label={t('earlierYears')} onClick={()=>setCenter(first-3)}><ChevronUp/></button>
-        {Array.from({length:5},(_,i)=><button disabled={busy} key={first+i} aria-current={year===first+i?'true':undefined} onClick={()=>choose(first+i)}>{first+i}</button>)}
+        {Array.from({length:5},(_,i)=><button disabled={busy} key={first+i} aria-current={year===first+i?'true':undefined} onClick={()=>chooseYear(first+i)}>{first+i}</button>)}
         <button disabled={first===9995} aria-label={t('laterYears')} onClick={()=>setCenter(first+7)}><ChevronDown/></button>
-        <form onSubmit={e=>{e.preventDefault();const n=Number(new FormData(e.currentTarget).get('year'));if(validYear(n))choose(n)}}>
+        <form onSubmit={e=>{e.preventDefault();const n=Number(new FormData(e.currentTarget).get('year'));chooseYear(n)}}>
           <input key={year} aria-label={t('year')} type="number" name="year" min="1" max="9999" placeholder={t('year')}/>
         </form>
-        <button disabled={busy} onClick={()=>choose('current')}>{t('current')} · {current}</button>
       </div>
     </details>
   </div>

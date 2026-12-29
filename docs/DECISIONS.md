@@ -82,7 +82,7 @@
 
 ## M2.2
 
-- Represent periods as a shared selection. Distinguish a pinned year from following the current calendar year.
+- Represent periods as a shared selection. Selecting the current year in the picker enables automatic rollover. Other years stay fixed. Preserve existing saved selections when switching to and from Long-term.
 - Seed categories once per store. Keep localized defaults and custom names independent of icons. Confirm deletion across all periods.
 
 ## M2.1

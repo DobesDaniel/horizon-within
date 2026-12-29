@@ -20,7 +20,7 @@ test('mobile Czech cumulative logs retain individual identities across reload an
   await d.getByLabel('Jednotka').fill('km')
   await save()
   for (const amount of ['10,2','4.5']) {
-    await page.getByText('Zapsat přírůstek').click()
+    await page.getByRole('button',{name:'Zapsat přírůstek',exact:true}).click()
     await d.getByLabel(/Přírůstek/).fill(amount)
     await save()
   }
@@ -60,7 +60,7 @@ test('Local frequency recalculates closed weeks after a correction', async ({pag
   await d.getByLabel('End date').fill('2024-01-03')
   await d.getByText('Save').click()
   for (let i=0;i<2;i++) {
-    await page.getByText('Log activity').click()
+    await page.getByRole('button',{name:'Log activity',exact:true}).click()
     await d.getByText('Save').click()
     await expect(d).toBeHidden()
   }

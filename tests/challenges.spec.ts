@@ -82,7 +82,7 @@ test('Czech mobile numeric check-in replaces the same date and allows deletion',
   await d.getByLabel('Jednotka').fill('l')
   await d.getByText('Uložit').click()
   for (const value of ['2','2,5']) {
-    await page.getByText('Zapsat výsledek').click()
+    await page.getByRole('button',{name:'Zapsat výsledek',exact:true}).click()
     await d.getByRole('textbox',{name:/Naměřená hodnota/}).fill(value)
     await d.getByText('Uložit').click()
     await expect(page.locator('dd').first()).toHaveText(value === '2' ? '0 / 30' : '1 / 30')

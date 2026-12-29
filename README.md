@@ -10,7 +10,7 @@ A free, source-available personal development workspace by Daniel Dobeš.
 
 Explore the linked sample workspace in English or Czech. Settings → Reset Demo regenerates examples relative to today and restores default categories while keeping session preferences. Reloading starts a fresh sample session. Local stays separate.
 
-Choose Long-term or the remembered year. Open the arrow to browse five years at a time, type a year and press Enter, or follow the current year.
+Choose Long-term or the remembered year. Open the arrow to browse five years at a time or type a year and press Enter. Selecting this year follows the calendar into January. Other years stay fixed until you change them.
 
 Goal Tracker starts with active goals. Recommended order puts overdue goals first, then considers priority, due date, progress and name. Use the group buttons to see completed or archived goals. Each tracker remembers its grid or table view independently. Open the title for details, the history button for dated entries and the ellipsis for editing and deletion. Check in records a new daily completion directly. Log activity adds one frequency entry. Use Log with details for a note or Calendar for a different date.
 

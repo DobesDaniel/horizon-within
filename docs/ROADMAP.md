@@ -51,11 +51,12 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M7.24 | Goal status rules | Activate unscheduled goals immediately and distinguish future schedules |
 | M7.25 | Tracker toolbar and regression checks | Align view controls with status groups and verify desktop, touch and keyboard use |
 | M7.25.1 | Demo and challenge groups | One Reset Demo action and challenge counts reflecting scope and filters |
+| M7.25.2 | Simplified year picker | Select this year to follow the calendar, preserve fixed years and verify rollover |
 | M8 | Cloud | Approved hosting, email recovery, RLS, quotas and account isolation |
 | M9 | Landing and polish | Review accessibility, responsiveness and performance. Revisit the logo after feature development and obtain approval before replacing the provisional mark |
 | M10 | Release readiness | CI, security checks, licensing and approved deployment |
 
-M1 through M7.25.1 are complete with provisional branding. The owner deferred final logo selection to M9 (Landing and polish). M8 (Cloud) awaits approval. PWA and additional layouts follow the first release.
+M1 through M7.25.2 are complete with provisional branding. The owner deferred final logo selection to M9 (Landing and polish). M8 (Cloud) awaits approval. PWA and additional layouts follow the first release.
 
 ## Ideas for later review
 

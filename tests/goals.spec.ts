@@ -52,7 +52,7 @@ test('local count, edits, reload, category deletion and period isolation', async
   await page.locator('.period-switch > button').first().click()
   await expect(page.getByText('No goals for this period yet')).toBeVisible()
   await page.locator('header .year-menu').click()
-  await page.getByText(/Follow current year/).click()
+  await page.locator('.year-list').getByText(String(new Date().getFullYear()),{exact:true}).click()
   await expect(card).toContainText('1 / 2')
   await page.locator('header .badge').click()
   await page.getByText('Switch to Demo').click()

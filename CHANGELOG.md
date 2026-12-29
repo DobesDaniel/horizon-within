@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### M7.25.2
+
+- Removed the separate follow-current-year button. Selecting this year now enables automatic rollover.
+
 ### M7.25.1
 
 - Simplified temporary Demo to one reset action and added filtered challenge counts to each group.
