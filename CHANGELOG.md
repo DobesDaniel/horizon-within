@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### M7.56
+
+- Restyled the annual and long-term Demo boards with a Horizon gradient, larger landscape images and centered typography. Card content, ordering and goal links are unchanged.
+
 ### M7.55
 
 - Added optional Symbol, Signature and Tagline branding to Vision Board previews and downloads. Choose None for an unsigned export.

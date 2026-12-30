@@ -23,6 +23,8 @@ Both trackers show group counts for the selected period, search and filters. Cur
 
 Double-click or double-tap a Vision Board card to edit it. Right-click, hold for half a second or press Shift+F10 on a focused card to edit, duplicate, change layers or delete. A duplicate keeps goal links and owns its own image. Use Additional options for category, description, links and the optional name of standalone text. The text toolbar supports bold, italic, alignment and custom color.
 
+Demo starts with a Horizon-themed Vision Board in each workspace. Reset Demo restores the original arrangement and discards temporary Demo edits. Local boards are unaffected.
+
 In Vision Board → Export board, choose Branding before previewing. None removes the mark, Symbol adds the icon, Signature includes the name and Tagline adds “See beyond. Grow within.” A4 and Custom start with Signature. Desktop and Phone start with Symbol. Each preset remembers its choice while the export component stays mounted. The lower-right mark sits inside the margins. The composition may shrink to leave room for it. Transparent PNGs use the mark for light backgrounds. Check the preview before downloading, especially for photos and very small outputs. The original board stays unchanged.
 
 On Vision Board choose Free text for a heading without a card. Text style offers five system fonts, four sizes, alignment, bold, italic and text color. Availability depends on your device. Check contrast against the canvas and export background. Drag the top handle to rotate, hold Shift for 15-degree increments or double-tap the handle to reset. Exact rotation remains available in the editor. Calendar is a placeholder between Dashboard and Challenge Tracker. On mobile, use the gear at the top to open Settings.

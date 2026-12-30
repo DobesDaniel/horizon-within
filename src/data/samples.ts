@@ -1,3 +1,5 @@
+import {branding} from '../config/branding'
+import {derivedBackground} from '../domain/boardColors'
 import {localDay,type Goal,type Scope} from '../domain/goals'
 import type {Challenge} from '../domain/challenges'
 import {emptyBoard,place,type Board,type VisionItem} from '../domain/vision'
@@ -31,6 +33,15 @@ function landscape(ocean:boolean){
   const raw=atob(canvas.toDataURL().split(',')[1])
   return new Blob([Uint8Array.from(raw,v=>v.charCodeAt(0))],{type:'image/png'})
 }
+
+// The long-term board uses the upper half of the same editorial grid.
+const [deep,,gold,mist,mint]=branding.palette
+const tiles:[column:number,row:number,columns:number,rows:number,paper?:string][]=[
+  [0,0,2,2], [2,0,2,1,deep], [4,0,1,1,gold],
+  [2,1,1,1,mint], [3,1,1,1,mist], [4,1,1,1,'#fff3cc'],
+  [0,2,1,1,mist], [1,2,1,1,'#ffffff'], [2,2,1,1,deep],
+  [3,2,2,2], [0,3,2,1], [2,3,1,1,gold],
+]
 
 export function samples(goals:Map<string,Goal>,daily:Map<string,Challenge>,boards:Map<Scope,Board>,images:Map<string,Blob>){
   const now=new Date(),year=now.getFullYear()
@@ -74,6 +85,7 @@ export function samples(goals:Map<string,Goal>,daily:Map<string,Challenge>,board
   for(const scope of [year,'longTerm'] as const){
     let board=emptyBoard(scope)
     board.revision=1
+    board.background=derivedBackground(branding.palette,'blend')
     for(let i=0;i<(scope===year?12:6);i++){
       const id='card-'+i
       const item:VisionItem={id,kind:'goalCard',category:'',body:'',title:'',alt:'',description:'',goalId:'goal-'+(scope===year?i%8:8+i%4)}
@@ -81,12 +93,20 @@ export function samples(goals:Map<string,Goal>,daily:Map<string,Challenge>,board
         const blob=landscape(i===9),key=scope+'-'+i
         images.set(key,blob)
         Object.assign(item,{kind:'image',alt:titles[i===0?27:29][0],goalId:'',picture:{id:key,mime:blob.type,bytes:blob.size,width:720,height:480}})
-      }else if([1,5,10].includes(i))Object.assign(item,{kind:i===5?'note':'quote',body:titles[i===1?25:i===5?26:28][0],goalId:''})
-      if(i===5)item.paper='#fff3cc'
-      if(i===3)item.paper='#ddeeff'
-      if(i===10)Object.assign(item,{kind:'freeText',font:'Georgia',size:24,italic:true,align:'center'})
+      }else if([1,5,10].includes(i))Object.assign(item,{kind:i===5?'note':i===10?'freeText':'quote',body:titles[i===1?25:i===5?26:28][0],goalId:''})
+      const [column,row,columns,rows,paper]=tiles[i]
+      if(paper)item.paper=paper
+      if(item.kind!=='image'){
+        item.align='center'
+        item.size=24
+        if(item.kind==='quote'||item.kind==='freeText'||item.kind==='note'){
+          item.font='Georgia'
+          item.italic=true
+          item.size=item.kind==='note'?24:36
+        }
+      }
       board.items.push(item)
-      board=place(board,id,{x:(i%4)*264,y:Math.floor(i/4)*205,width:246,height:185,angle:i%3-1})
+      board=place(board,id,{x:column*306,y:row*204,width:columns*306-18,height:rows*204-18,angle:0})
     }
     boards.set(scope,board)
   }

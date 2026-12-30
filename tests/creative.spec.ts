@@ -224,6 +224,11 @@ test('brand design previews, applies and restores palette and background as a si
   const d=page.getByRole('dialog')
   const picker=d.getByRole('combobox',{name:'Color palette',exact:true})
   const bg=page.locator('.vision-window .board-backdrop')
+  // A Horizon shuffle can legitimately reproduce the seeded Horizon gradient.
+  await click(page,'Board background')
+  await click(page,'Default')
+  await click(page,'Save')
+  await expect(bg).toHaveCount(0)
   await click(page,'Design for me')
   await picker.click()
   const brand=d.getByRole('option',{name:'Horizon',exact:true})
