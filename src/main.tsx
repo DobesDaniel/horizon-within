@@ -11,7 +11,8 @@ import { ChoiceGroup } from './components/ChoiceGroup'
 import i18n from './i18n'
 import { restoreWorkspace, useWorkspace } from './application/useWorkspace'
 import {moduleStyle} from './components/appearance'
-import {appPalette, themes} from './domain/workspace'
+import {ViewButtons} from './components/DashboardOptions'
+import {appPalette, themes,type View} from './domain/workspace'
 import { Categories } from './components/Categories'
 import { PeriodPicker } from './components/PeriodPicker'
 import './style.css'
@@ -42,6 +43,10 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
   const workspace=useWorkspace(initial)
   const [generation,setGeneration]=useState(0)
   const { mode, preferences, update, switchMode, error, busy, resetDemo, boards, categories, goals, challenges } = workspace
+  const [selection,setSelection]=useState<{mode:typeof mode,view:View}>()
+  if(selection&&(selection.mode!==mode||preferences.disabledViews.includes(selection.view)))setSelection(undefined)
+  const view=selection?.view??preferences.layout
+  const selectView=(view:View)=>setSelection({mode,view})
   const [today,setToday]=useState(()=>localDay())
   useEffect(()=>{
     const refresh=()=>setToday(localDay())
@@ -77,14 +82,17 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
     </aside>
     <main id="content" tabIndex={-1}>
       <header className="flex flex-wrap items-center gap-2">
-        <h1 className="mr-auto">{page && t(page.id)}</h1>
+        <div className="page-title mr-auto">
+          <h1>{page && t(page.id)}</h1>
+          {active==='dashboard'&&<ViewButtons compact view={view} select={selectView} disabled={preferences.disabledViews}/>}
+        </div>
         {page?.id!=='settings'&&<PeriodPicker lastYear={preferences.lastYear} key={mode} period={preferences.period} busy={busy} select={period => update({period,...(period!=='longTerm'&&{lastYear:period})})}/>}
         <Link className="badge" to="/settings">{t(mode)}</Link>
       </header>
       {error && <p role="alert" className="panel mb-4">{t(error)}</p>}
       <Routes>
         <Route path="/calendar" element={<section className="panel empty"><span className="tile"><CalendarDays/></span><h2>{t('soon')}</h2></section>}/>
-        <Route path="/dashboard" element={<Suspense fallback={<p role="status">…</p>}><Dashboard today={today} {...workspace} scope={scope} key={mode+scope}/></Suspense>}/>
+        <Route path="/dashboard" element={<Suspense fallback={<p role="status">…</p>}><Dashboard view={view} selectView={selectView} today={today} {...workspace} scope={scope} key={mode+scope}/></Suspense>}/>
         <Route path="/goals" element={<Suspense fallback={<p role="status">…</p>}><Goals view={preferences.goalView} changeView={goalView=>update({goalView})} selectScope={period=>update({period})} weekStart={preferences.weekStart} boards={boards} key={mode + scope} scope={scope} store={goals} categories={categories} challenges={challenges}/></Suspense>}/>
         <Route path="/challenges" element={<Suspense fallback={<p role="status">…</p>}><Challenges view={preferences.challengeView} changeView={challengeView=>update({challengeView})} weekStart={preferences.weekStart} key={mode + scope} scope={scope} store={challenges} categories={categories} goals={goals}/></Suspense>}/>
         <Route path="/vision-board" element={<Suspense fallback={<p role="status">…</p>}>

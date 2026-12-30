@@ -4,6 +4,12 @@ A .hwb file begins with four bytes giving the UTF-8 JSON manifest length as an u
 
 Export a consistent Local snapshot across all periods. Validate the entire file before offering replacement. Show a preview and require explicit confirmation. Replace all Local records in a single transaction, never merge. Cancel leaves Local unchanged. Deletion uses the same transaction with default categories and preferences and no personal content. Both operations preserve Demo and the selected mode. A changed Local snapshot invalidates the preview. Close other tabs before restoring. Keep a separate trusted copy before replacing or deleting data.
 
+## Dashboard preferences
+
+M7.47 adds layout, widget widths and optional greeting name to the existing preferences. Treat backups containing a name as personal data. Earlier v1 files with the original order and no hidden widgets open in Balanced. Older customized layouts open in Custom with the added widgets hidden. M7.47.12 also accepts the previous 18-widget order. Welcome stays hidden in those saved Custom layouts. Focus uses its updated preset. No database version change is needed.
+
+M7.47.13–M7.47.26 retain layout as the default view. Optional views and disabledViews store independent configurations and visibility. Older files use the original order, hidden and widths fields as the initial Custom view. Each edited view stores a complete widget order, hidden list, sizes and validated options. The temporary view selection is excluded.
+
 ## Compatibility and recovery
 
 - Use HTTPS or localhost for the browser cryptography API. The file stays in the browser until you download it. The app does not upload it.
@@ -33,3 +39,7 @@ The optional boolean showQuotes controls automatic quotation marks on quote card
 ## M7.38–M7.45 Appearance
 
 Version 1 remains readable. For a five-module custom record, Settings inherits the stored Dashboard color before normalization. Earlier single-accent records still expand to all modules. Explicit Settings choices round-trip. Unknown themes and malformed colors remain subject to validation. Older application builds may reject exports with new palette names or the extra Settings key.
+
+## M7.47.27–M7.47.41 Appearance
+
+The optional appearance preference contains shared defaults and per-view widget overrides. Stored choices include palette names, swatch positions, six-digit hex accents and history lengths. Missing appearance data uses application defaults. Import rejects invalid values before replacement. The last selected dashboard view is session-only.

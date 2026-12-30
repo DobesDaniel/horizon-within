@@ -29,7 +29,9 @@ test('module colors, remembered year and calendar placeholder',async({page})=>{
 
 test('seeded dashboard supports direct completion, frequency, readings and undo',async({page})=>{
   await page.goto('./')
+  await page.getByRole('button',{name:'Focus',exact:true}).click()
   const today=page.locator('[data-widget=todayList]')
+  await expect(today).toBeVisible({timeout:15000})
   const row=(name:string)=>today.locator('.quick-row').filter({hasText:name})
   await expect(row('Evening reading')).toContainText('No entry')
   await row('Evening reading').getByRole('button').click()
@@ -41,6 +43,7 @@ test('seeded dashboard supports direct completion, frequency, readings and undo'
   await row('Daily steps').getByRole('textbox').fill('9000')
   await row('Daily steps').getByText('Save').click()
   await expect(row('Daily steps')).toContainText('Completed')
+  await page.getByRole('button',{name:'Custom',exact:true}).click()
   await page.locator('[data-widget=priorityGoals]').getByLabel('Log progress Read 24 books').click()
   await expect(page.locator('.toast')).toContainText('Read 24 books')
   await page.locator('nav a').nth(3).click()

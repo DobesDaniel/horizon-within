@@ -83,12 +83,12 @@ export default function VisionBoard({appColors,store,scope,goals,categories}:Pro
   },[store,goals,categories,scope,reload])
   useEffect(()=>{if(editor)dialog.current?.showModal()},[editor])
 
-  function create(kind:VisionItem['kind']) {
-    setEditor({kind,id:crypto.randomUUID(),title:'',body:'',description:'',alt:'',category:filter,goalId:''})
+  function create(kind:VisionItem['kind'],body='') {
+    setEditor({kind,id:crypto.randomUUID(),title:'',body,description:'',alt:'',category:filter,goalId:''})
   }
-  useQuickAction(!!board,action=>{
+  useQuickAction(!!board,(action,id)=>{
     const kind=kinds.find(k=>k===action)
-    if (kind) create(kind)
+    if (kind) create(kind,kind==='quote'&&typeof id==='string'?id:'')
   })
   async function commit(next:Board,file?:File,id?:string,copyPicture=false,direction?:Direction,asset?:Upload) {
     if (busy||!board) return false

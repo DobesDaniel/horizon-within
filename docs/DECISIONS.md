@@ -126,3 +126,23 @@ Store a snapshot of the chosen swatches per board so changes to branding or pres
 ## M7.38–M7.45 Appearance
 
 W5.3 supersedes the earlier M9 logo deferral. Horizon is the default and Horizon Extended is optional. Creative palettes can use lighter fills than interactive controls. Settings has a sixth independent accent. For Custom, App palette uses the five content modules in navigation order to respect the board limit. Appearance reset affects theme, palette and custom accents only.
+
+## M7.47.1–M7.47.11 Dashboard
+
+Use one widget registry and shared domain calculations for the three presets and Custom. Store only the selected preset and one editable layout per mode. Changing presets preserves Custom. Editing a preset copies its resolved order, visibility and sizes to Custom. Use native drag events with keyboard and touch arrow buttons.
+
+Calculate daily results from the tracker rules, excluding cancelled challenges, ideas and aggregate targets. Missing days count in the denominator through today. Ignore future days and dates outside the selected year. Use the preferred week boundary for charts and each challenge's own schedule for frequency targets. Keep the optional greeting in preferences. Render the board through the local export renderer. A daily quote opens an unsaved draft using the existing one-shot navigation action.
+
+## M7.47.12 Welcome widget
+
+Focus places Welcome first and removes the duplicate ring from the check-in list. The greeting only appears in this widget. Use dailyReport for the count, with a separate empty state and exact thresholds for zero, partial, halfway and complete. Keep the saved name optional and independent of visibility. Preserve existing Custom layouts by hiding the new widget during migration.
+
+## M7.47.13–M7.47.26 Independent views
+
+Supersedes the shared editable layout decision. Keep the current view in dashboard component state and store the default separately. Persist a complete configuration only for edited views. Resolve untouched presets from domain defaults and use the earlier saved order as the initial Custom view. Reject unknown stored settings during import. The greeting name remains shared across views. Agenda filters dated records independently of the challenge list. Calendar data can join those records when the calendar is implemented. No calendar storage or external services are introduced.
+
+## M7.47.27–M7.47.41 Dashboard navigation and appearance
+
+The shell owns the transient view selection across route and period changes. Mode changes and hiding the selection clear it. A native mobile picker complements horizontal gestures. Keep the two history windows independent and compute daily results once for the longer window.
+
+Store sparse visual overrides per view and widget. Resolve a named palette separately from its selected accent so a module or swatch can follow the app or stay on a pinned palette. A fixed accent uses the existing contrast adjustments. Branded artwork always uses the identity palette. Themed artwork follows the resolved palette. Older explicit Welcome styles survive upgrades.

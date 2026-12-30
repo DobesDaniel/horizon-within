@@ -1,3 +1,5 @@
+import {resolveLayout} from './dashboard'
+import {previousWidgets,originalWidgets} from './workspace'
 import {test,expect} from 'vitest'
 import {blankSnapshot,decodeBackup,encodeBackup,validateData} from './backup'
 import {emptyBoard,place} from './vision'
@@ -32,6 +34,9 @@ test('round trip preserves Unicode, multiple periods, references and complete pr
   data.boards[0].freeform.output={preset:'phone',width:1440,height:2560}
   data.boards[0].items[0].boardTitle=true
   data.boards[0].items[0].locked=true
+  data.preferences.layout='custom'
+  data.preferences.widths={todayList:'wide',week:'compact'}
+  data.preferences.greetingName='Alex'
   data.preferences.goalView='table'
   data.preferences.hidden=['recentActivity']
   data.preferences.weekStart=0
@@ -136,4 +141,47 @@ test('legacy five-module preferences inherit Dashboard for Settings and preserve
   expect(restored.preferences.custom).toEqual({...custom,settings:'rose'})
   restored.preferences.custom.settings='orange'
   expect((await decodeBackup(await encodeBackup(restored))).preferences.custom.settings).toBe('orange')
+})
+
+test('legacy dashboard backups retain hidden widgets and reject duplicate order',async()=>{
+  const data=sample()
+  for(const key of ['layout','widths','greetingName'])Reflect.deleteProperty(data.preferences,key)
+  data.preferences.order=[...originalWidgets]
+  data.preferences.hidden=['recentActivity']
+  const restored=await decodeBackup(await encodeBackup(data))
+  expect(restored.preferences.layout).toBe('custom')
+  expect(restored.preferences.hidden).toEqual(expect.arrayContaining(['recentActivity','heatmap']))
+  data.preferences.order.push('overview')
+  expect(()=>validateData(data)).toThrow()
+})
+
+test('pre-Welcome layouts restore without adding a visible card',async()=>{
+  const data=sample()
+  data.preferences.order=[...previousWidgets].reverse()
+  data.preferences.layout='custom'
+  const restored=await decodeBackup(await encodeBackup(data))
+  expect(restored.preferences.hidden).toEqual(['welcome'])
+  expect(restored.preferences.order).toEqual([...data.preferences.order,'welcome'])
+})
+
+test('dashboard views round trip independently and reject unknown chart options',async()=>{
+  const data=sample()
+  const p=data.preferences
+  p.views.focus=resolveLayout(p,'focus')
+  p.views.focus.settings.welcomeStyle='themed'
+  p.views.insights=resolveLayout(p,'insights')
+  p.views.insights.settings.range=7
+  p.disabledViews=['custom']
+  const restored=await decodeBackup(await encodeBackup(data))
+  expect(restored.preferences).toEqual(p)
+  Object.assign(p.views.focus.settings,{yearChart:'invalid'})
+  expect(()=>validateData(data)).toThrow()
+})
+
+test('per-widget palette, fixed color and independent periods survive import',async()=>{
+  const data=sample()
+  data.preferences.appearance={defaults:{palette:'app'},insights:{heatmap:{weeks:12,palette:'ocean'},trend:{weeks:4,color:'fixed',fixed:'#837abb'}}}
+  expect((await decodeBackup(await encodeBackup(data))).preferences.appearance).toEqual(data.preferences.appearance)
+  Object.assign(data.preferences.appearance.insights!.trend!,{fixed:'invalid'})
+  expect(()=>validateData(data)).toThrow()
 })

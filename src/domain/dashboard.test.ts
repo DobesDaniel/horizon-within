@@ -1,6 +1,6 @@
 import {expect,test} from 'vitest'
-import {calendarProgress,canRecord,dashboardData} from './dashboard'
-import {defaults,readPreferences,widgets} from './workspace'
+import {monthlyProgress,agenda,welcomeMessage,resolveLayout,dailyReport,calendarProgress,canRecord,dashboardData} from './dashboard'
+import {originalWidgets,defaults,readPreferences,widgets} from './workspace'
 import {createDemoStore} from '../data/preferences'
 import type {Goal} from './goals'
 import type {Challenge} from './challenges'
@@ -50,4 +50,57 @@ test('older preferences migrate and layout normalization keeps each known widget
   const snapshot=await store.update(repaired)
   snapshot.order.pop()
   expect(await store.load()).toEqual(repaired)
+})
+
+test('legacy changes migrate without exposing new widgets and presets preserve Custom',()=>{
+  const {layout,...prefs}=defaults()
+  expect(layout).toBe('balanced')
+  const old={...prefs,order:[...originalWidgets]}
+  expect(readPreferences(old).layout).toBe('balanced')
+  const custom=readPreferences({...old,hidden:['quickActions']})
+  expect(custom.layout).toBe('custom')
+  expect(resolveLayout(custom).hidden).toContain('trend')
+  expect(resolveLayout(custom).hidden).toContain('welcome')
+  expect(resolveLayout({...custom,layout:'insights'}).hidden).not.toContain('trend')
+  expect(resolveLayout(custom).hidden).toContain('quickActions')
+})
+test('daily metrics exclude flexible challenges, future dates and cancelled records',()=>{
+  const logs=[{date:'2024-02-28',value:true,note:''}]
+  const report=dailyReport([{...daily,logs},{...daily,type:'frequency'},{...daily,type:'cumulative'},{...daily,cancelled:true}],day,2024,0)
+  expect(report.current).toMatchObject({total:1,done:0})
+  expect(report.streaks[0].n).toBe(1)
+  expect(report.weeks[7][0].date).toBe('2024-02-25')
+  expect(report.days.at(-1)?.total).toBe(0)
+  expect(report.rates[7]).toBe(20)
+  expect(dailyReport([daily],day,2023,1).current.total).toBe(0)
+  expect(dailyReport([daily],day,2024,1).streaks).toEqual([])
+})
+
+test('welcome distinguishes rest days and progress without rounding to completion',()=>{
+  expect([0,1,2,4].map(n=>welcomeMessage(n,4))).toEqual(['welcomeStart','welcomeProgress','welcomeClose','welcomeDone'])
+  expect(welcomeMessage(0,0)).toBe('welcomeFree')
+  expect(welcomeMessage(999,1000)).toBe('welcomeClose')
+})
+
+test('views have independent defaults and Agenda excludes challenge dates unless enabled',()=>{
+  const p=defaults()
+  const balanced=resolveLayout(p)
+  expect(balanced.order.filter(id=>!balanced.hidden.includes(id))).toEqual(['overview','stats','quickActions','week','deadlines','recentActivity'])
+  expect(resolveLayout(p,'focus').settings.checkIn).toBe(false)
+  expect(resolveLayout(p,'insights').settings.yearChart).toBe('months')
+  const rows=dashboardData([goal,{...goal,id:'old',deadline:'2024-01-01'}],[daily],2024,day).deadlines
+  expect(agenda(rows,day,balanced.settings).map(r=>r.path)).toEqual(['/goals','/goals'])
+  expect(agenda(rows,day,{...balanced.settings,endDates:true,lateDates:false,range:1})).toHaveLength(1)
+  expect(agenda(rows,day,{...balanced.settings,endDates:true,range:7})).toHaveLength(3)
+  expect(monthlyProgress(2024,day)[1]).toMatchObject({days:29,elapsed:29})
+  expect(monthlyProgress(2025,day).every(m=>!m.elapsed)).toBe(true)
+})
+
+test('chart ranges keep the same current day and week boundary',()=>{
+  for(const n of [4,8,12]){
+    const report=dailyReport([daily],day,2024,1,n)
+    expect(report.current.date).toBe(day)
+    expect(report.weeks).toHaveLength(n)
+    expect(report.weeks.at(-1)?.[0].date).toBe('2024-02-26')
+  }
 })

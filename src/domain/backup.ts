@@ -2,7 +2,7 @@ import {defaultCategories,icons,type Category} from './categories'
 import {validChallenge,type Challenge} from './challenges'
 import {validGoal,localDay,type Goal,type Scope} from './goals'
 import {validateBoard,type Board,type Picture} from './vision'
-import {accents,defaults,readPreferences,validYear,type Preferences} from './workspace'
+import {previousWidgets,originalWidgets,accents,defaults,readPreferences,validYear,type Preferences} from './workspace'
 
 export type Snapshot={
   preferences:Preferences,categories:Category[],goals:Goal[],challenges:Challenge[],boards:Board[],
@@ -36,7 +36,17 @@ export function validateData(data:Omit<Snapshot,'images'>) {
   const {preferences,categories,goals,challenges,boards}=data
   const prefs=readPreferences(preferences)
   for(const key of Object.keys(prefs) as (keyof Preferences)[]) {
-    if(['goalView','challengeView','lastYear','palette','custom'].includes(key)&&preferences[key]===undefined)continue
+    if(preferences.layout!==undefined && Array.isArray(preferences.order) &&
+      preferences.order.length===previousWidgets.length && !preferences.order.includes('welcome') &&
+      (key==='order'||key==='hidden')){
+      check(JSON.stringify(prefs[key].filter(id=>id!=='welcome'))===JSON.stringify(preferences[key]))
+      continue
+    }
+    if(preferences.layout===undefined && (key==='order'||key==='hidden')){
+      check(JSON.stringify(prefs[key].filter(id=>originalWidgets.some(old=>old===id)))===JSON.stringify(preferences[key]))
+      continue
+    }
+    if(['appearance','views','disabledViews','layout','widths','greetingName','goalView','challengeView','lastYear','palette','custom'].includes(key)&&preferences[key]===undefined)continue
     if(key==='custom'&&preferences.custom&&preferences.custom.settings===undefined){
       check(JSON.stringify(prefs.custom)===JSON.stringify({...preferences.custom,settings:prefs.custom.dashboard}))
       continue

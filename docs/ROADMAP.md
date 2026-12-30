@@ -81,7 +81,47 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M7.44 | Accessibility and regression | Check contrast, keyboard use, responsive views and persistence |
 | M7.45 | Brand guidelines | Document the identity, asset inventory and design decisions |
 | M7.46 | Calendar | Proposed, pending approval |
-| M7.47 | Dashboard improvements | Proposed, pending approval |
+| M7.47.1 | Dashboard layout | Responsive hierarchy and shared widget rendering |
+| M7.47.2 | Overview | Horizon artwork, calendar progress and linked statistics |
+| M7.47.3 | Today | Pending first, expandable completed checks and inline logging |
+| M7.47.4 | Priority goals | Type-specific values, covers and progress actions |
+| M7.47.5 | Daily activity | Week, streaks, trend, heatmap and daily completion |
+| M7.47.6 | Dates | Goal deadlines and challenge starts and ends with relative dates |
+| M7.47.7 | Board preview | Render the active board with its background |
+| M7.47.8 | Daily inspiration | Localized daily quote and editable board draft |
+| M7.47.9 | Layout settings | Balanced, Focus, Insights and Custom with sizes and ordering |
+| M7.47.10 | Greeting | Optional time-aware greeting |
+| M7.47.11 | Verification | Localization, migration, backup and browser coverage |
+| M7.47.12 | Welcome widget | Personalized Focus greeting, daily summary and optional Custom card |
+| M7.47.13 | Widget responsibilities | Separate daily checks, active challenges and dates |
+| M7.47.14 | Dashboard views | In-page switcher |
+| M7.47.15 | Independent configurations | Default, visibility and resets per view |
+| M7.47.16 | Dashboard settings | Left alignment and responsive rows |
+| M7.47.17 | Widget controls | Inline controls and list limits |
+| M7.47.18 | Quick actions | Selectable icon actions |
+| M7.47.19 | Welcome appearance | Simple, Branded and Themed |
+| M7.47.20 | Daily inspiration | One daily quote with draft action |
+| M7.47.21 | Agenda | Optional sources and time windows |
+| M7.47.22 | Daily completion | Centered progress ring |
+| M7.47.23 | Year progress | Full width and monthly segments |
+| M7.47.24 | Streaks | List or relative bars |
+| M7.47.25 | Default layouts | Balanced, Focus and Insights arrangements |
+| M7.47.26 | Validation | Backup compatibility, documentation and tests |
+| M7.47.27 | View switcher | Compact desktop header with active label |
+| M7.47.28 | Mobile navigation | Picker, swipe and transitions |
+| M7.47.29 | View lifecycle | Session selection across routes and periods |
+| M7.47.30 | Widget surfaces | Simple, Tinted and Accent |
+| M7.47.31 | Color sources | Module, Dashboard or swatch |
+| M7.47.32 | Appearance settings | Global defaults and per-view widget overrides |
+| M7.47.33 | Horizon artwork | Shared waves and sun |
+| M7.47.34 | Welcome | Branded default and palette-based variant |
+| M7.47.35 | Year overview | Artwork, date and tagline settings |
+| M7.47.36 | Daily success | Interactive calendar cells and legend |
+| M7.47.37 | Weekly success | Aligned dates, scale and point details |
+| M7.47.38 | Chart windows | Independent 4, 8 or 12 weeks |
+| M7.47.39 | Quick actions | Add vision and module accents |
+| M7.47.40 | Validation | Compatibility, accessibility and browser coverage |
+| M7.47.41 | Palette binding | Follow the app, pin a palette or choose a fixed accent |
 | M7.48 | Idea Pool / Notes | Proposed, pending approval |
 | M7.49 | Statistics and insights | Proposed, pending approval |
 | M7.50 | Comprehensive UX/UI audit | Proposed, pending approval |
@@ -89,7 +129,7 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M9 | Landing and polish | Review accessibility, responsiveness and performance. Apply the W5.3 identity to the landing page |
 | M10 | Release readiness | CI, security checks, licensing and approved deployment |
 
-M1 through M7.45 are complete. M7.46–M7.50 and M8 await separate approval. PWA and additional layouts follow the first release.
+M1 through M7.45 and M7.47.1–M7.47.41 are complete. M7.46, M7.48–M7.50 and M8 await separate approval. PWA and additional layouts follow the first release.
 
 ## Ideas for later review
 

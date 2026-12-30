@@ -2,6 +2,31 @@
 
 ## Unreleased
 
+### M7.47.27–M7.47.41
+
+- Moved view selection into the header and added mobile gestures and in-session navigation memory.
+- Added shared widget styles, per-widget palette binding, fixed accents and Horizon artwork for Welcome and Year overview.
+- Updated daily and weekly charts with interactive results and independent history windows. Renamed Add vision and matched actions to module colors.
+
+### M7.47.13–M7.47.26
+
+- Added independent Dashboard views, a default selector, visibility controls and per-view reset.
+- Updated Balanced, Focus and Insights and preserved existing Custom layouts.
+- Added widget settings, selectable quick actions, Welcome styles, Agenda filters, monthly progress and streak charts.
+- Centered daily completion and kept a single daily quote with a Vision Board draft action.
+
+### M7.47.12
+
+- Moved the greeting into a dedicated Welcome widget with a daily message and progress ring. Focus shows it first. Custom supports optional placement and sizing.
+- Preserved earlier dashboard layouts on restore.
+
+### M7.47.1–M7.47.11
+
+- Added Balanced (default), Focus, Insights and Custom dashboard layouts with optional greeting, widget sizes and drag or arrow ordering.
+- Added daily statistics, streaks, eight-week trends, a heatmap, relative dates and type-specific progress. Grouped completed check-ins.
+- Added board rendering and localized daily inspiration with editable quote drafts.
+- Preserved customized layouts from earlier Local preferences and backups.
+
 ### M7.38–M7.45
 
 - Adopted the centered W5.3 symbol, updated light, dark and monochrome wordmarks, browser icons and application artwork.

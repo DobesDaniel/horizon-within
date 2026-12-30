@@ -1,0 +1,55 @@
+import {useState} from 'react'
+import {useTranslation} from 'react-i18next'
+import type {dailyReport} from '../domain/dashboard'
+
+type Report=ReturnType<typeof dailyReport>
+export function HistoryChart({report,count,heat}:{report:Report,count:number,heat:boolean}){
+  const {t,i18n}=useTranslation()
+  const [detail,setDetail]=useState('')
+  const weeks=report.weeks.slice(-count)
+  const rates=report.rates.slice(-count)
+  const date=(day:string,short=false)=>new Date(day+'T12:00').toLocaleDateString(i18n.language,
+    short?{day:'numeric',month:'numeric'}:{day:'numeric',month:'short',year:'numeric'})
+  const describe=(text:string)=>({'aria-label':text,onFocus:()=>setDetail(text),onMouseEnter:()=>setDetail(text),onClick:()=>setDetail(text)})
+  const x=(i:number)=>100*i/(count-1)
+  const end=report.current.date
+  return <div className="history-chart" data-count={count} onMouseLeave={()=>setDetail('')} onBlur={()=>setDetail('')}>
+    {heat?<div className="heat-grid">
+      <div className="daily-strip">{weeks[0].map(d=><b key={d.date}>{new Date(d.date+'T12:00').toLocaleDateString(i18n.language,{weekday:'short'})}</b>)}</div>
+      {weeks.map(w=><div key={w[0].date} className="daily-strip">{w.map(d=>
+        d.total?<button key={d.date} aria-current={d.date===end?'date':undefined}
+          {...describe(date(d.date)+' · '+d.done+' / '+d.total+' · '+Math.round(100*d.done/d.total)+'%')}
+          style={{background:'color-mix(in srgb,var(--accent) '+(15+80*d.done/d.total)+'%,var(--surface))'}}/>:
+          <i key={d.date} aria-hidden="true"/>)}</div>)}
+    </div>:<div className="rate-plot">
+      {[0,25,50,75,100].map(v=><div className="rate-rule" key={v} style={{bottom:v+'%'}}><span>{v}%</span></div>)}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        {rates.map((r,i)=>{
+          const prev=rates[i-1]
+          if(r===null||prev==null)return null
+          return <g key={i}><polygon fill="currentColor" opacity=".09" points={[x(i-1),100,x(i-1),100-prev,x(i),100-r,x(i),100].join(' ')}/>
+            <line x1={x(i-1)} y1={100-prev} x2={x(i)} y2={100-r} stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke"/></g>
+        })}
+      </svg>
+      {rates.map((r,i)=><div key={i} style={{left:x(i)+'%'}} className="rate-mark">
+        {r!==null&&<button style={{bottom:r+'%'}} {...describe(t('chartWeek')+' '+date(weeks[i][0].date)+' · '+r+'%')}/>}
+        <span>{date(weeks[i][0].date,true)}</span>
+      </div>)}
+    </div>}
+    <div className="history-caption" aria-live="polite">{detail||<>
+      <span>{date(weeks[0][0].date,true)} – {date(end)}</span>
+      {heat&&<div>{t('chartLess')}{[15,35,55,75,95].map(v=><i key={v} style={{background:'color-mix(in srgb,var(--accent) '+v+'%,var(--surface))'}}/>)}{t('chartMore')}</div>}
+    </>}</div>
+  </div>
+}
+
+export function HorizonArt({colors}:{colors:readonly string[]}){
+  return <div className="horizon-art" aria-hidden="true">
+    <i style={{background:colors[2]}}/>
+    <svg viewBox="0 0 800 100" preserveAspectRatio="none">
+      <path fill={colors[3]} d="M0 42 Q100 10 200 42 T400 42 T600 42 T800 42 V100 H0Z"/>
+      <path fill={colors[1]} d="M0 60 Q100 90 200 60 T400 60 T600 60 T800 60 V100 H0Z"/>
+      <path fill={colors[4]} d="M0 80 Q100 54 200 80 T400 80 T600 80 T800 80 V100 H0Z"/>
+    </svg>
+  </div>
+}
