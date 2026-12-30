@@ -2,7 +2,7 @@
 
 ## M7.5–M7.12
 
-Horizon, Ocean and Sunset assign a color to each module. Light and dark variants use the same semantic tokens. Custom stores one choice per module. Settings uses the Dashboard accent. Keep five module links on the bottom bar and Settings at the top on mobile. Show annual and long-term selection side by side. Keep optional fields collapsed on creation and provide an explicit dismiss button. Use confirmation dialogs for destructive operations and short feedback for successful saves.
+The ten shared palettes assign a color to each module. See [Brand guidelines](BRAND_GUIDELINES.md). Light and dark variants use the same semantic tokens. Custom stores one choice per module. Settings has its own accent. Keep five module links on the bottom bar and Settings at the top on mobile. Show annual and long-term selection side by side. Keep optional fields collapsed on creation and provide an explicit dismiss button. Use confirmation dialogs for destructive operations and short feedback for successful saves.
 
 ## Settings and backup (M7.1–M7.4)
 
@@ -28,7 +28,7 @@ Use the full sidebar above 980 CSS pixels, a compact rail with short labels from
 
 ## M7.13–M7.20
 
-The provisional mark uses deep teal #0F766E, sunrise gold #F2B84B and mist #E5F3EF. Keep branding independent of module accents. Assets in public/brand are provisional until the M9 design review. Board text uses Segoe UI, Georgia, Verdana, Trebuchet MS or Courier New.
+The approved W5.3 mark is independent of module accents. Board text uses Segoe UI, Georgia, Verdana, Trebuchet MS or Courier New.
 
 ## M7.21–M7.25
 
@@ -40,7 +40,7 @@ Use a dedicated creative toolbar alongside the existing card controls. The lock 
 
 ## Vision Board palettes
 
-The HorizonWithin palette uses the mark's teal, gold and mint with deep ink and seafoam. The other choices are Ocean, Sunset, Forest, Pastel, Earth, Lavender, Midnight and Monochrome. Place swatches beside the name in each option and in the closed field. Only Custom palette shows editing controls below. Preview random colors before selection and keep them stable until a new draw. Generated harmonies use monochromatic, analogous, complementary or triadic hues. Automatically assigned ink targets 4.5:1 or better on solid card colors. Check manual text overrides, locked headings and text over images or gradients visually.
+Horizon uses the five brand colors. Horizon Extended adds cyan, blue and coral. The other choices are Ocean, Sunset, Forest, Pastel, Earth, Lavender, Midnight and Monochrome. Place swatches beside the name in each option and in the closed field. Only Custom palette shows editing controls below. Preview random colors before selection and keep them stable until a new draw. Generated harmonies use monochromatic, analogous, complementary or triadic hues. Automatically assigned ink targets 4.5:1 or better on solid card colors. Check manual text overrides, locked headings and text over images or gradients visually.
 
 Background color controls display centered labels over the selected fill. Use the same contrast calculation as card text. Keep the native color input over the full control with a visible keyboard focus ring and a subtle edge on pale fills.
 

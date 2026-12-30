@@ -10,12 +10,14 @@ import { branding } from './config/branding'
 import { ChoiceGroup } from './components/ChoiceGroup'
 import i18n from './i18n'
 import { restoreWorkspace, useWorkspace } from './application/useWorkspace'
-import { modules,palettes, themes } from './domain/workspace'
+import {moduleStyle} from './components/appearance'
+import {appPalette, themes} from './domain/workspace'
 import { Categories } from './components/Categories'
 import { PeriodPicker } from './components/PeriodPicker'
 import './style.css'
 import './refinement.css'
 import './studio.css'
+import './styles/tokens.css'
 
 const Goals = lazy(async () => ({default:(await import('./components/Goals')).Goals}))
 const VisionBoard = lazy(() => import('./components/VisionBoard'))
@@ -27,7 +29,7 @@ const pages = [
   { id: 'goals', short: 'targets', icon: Target },
   { id: 'vision-board', short: 'board', icon: Images },
   { id: 'settings', short: 'settings', icon: Settings },
-]
+] as const
 const themeIcons = { system: Monitor, light: Sun, dark: Moon }
 
 const Challenges=lazy(async()=>({default:(await import('./components/Challenges')).Challenges}))
@@ -59,16 +61,16 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
     window.scrollTo(0, 0)
     document.getElementById('content')?.focus({ preventScroll: true })
   }, [pathname])
-  const colors=preferences.palette==='custom'?preferences.custom:palettes[preferences.palette]
-  const accent=colors[modules.find(id=>id===page?.id)??'dashboard']
-  return <div className="shell" data-theme={theme} data-accent={accent}>
+  const active=page?.id??'dashboard'
+  const accent=preferences.palette==='custom'?preferences.custom[active]:preferences.palette
+  return <div className="shell" data-theme={theme} data-accent={accent} style={moduleStyle(preferences,active)}>
     <Feedback/>
     <button className="skip" onClick={() => document.getElementById('content')?.focus()}>{t('skip')}</button>
     <aside>
-      <Link to="/dashboard" className="brand" aria-label={branding.name}><img width={34} height={34} src={branding.symbol} alt=""/><span>{branding.name}</span></Link>
+      <Link to="/dashboard" className="brand" aria-label={branding.name}><img width={34} height={34} src={theme==='dark'?branding.darkSymbol:branding.symbol} alt=""/><span>{branding.name}</span></Link>
       <nav aria-label={t('navigation')}>
         {pages.map(({id, short, icon: Icon}) =>
-          <NavLink aria-label={t(id)} key={id} to={'/' + id}>
+          <NavLink style={moduleStyle(preferences,id)} aria-label={t(id)} key={id} to={'/' + id}>
             <Icon size={20}/><span className="full">{t(id)}</span><span className="brief">{t(short)}</span>
           </NavLink>)}
       </nav>
@@ -86,7 +88,7 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
         <Route path="/goals" element={<Suspense fallback={<p role="status">…</p>}><Goals view={preferences.goalView} changeView={goalView=>update({goalView})} selectScope={period=>update({period})} weekStart={preferences.weekStart} boards={boards} key={mode + scope} scope={scope} store={goals} categories={categories} challenges={challenges}/></Suspense>}/>
         <Route path="/challenges" element={<Suspense fallback={<p role="status">…</p>}><Challenges view={preferences.challengeView} changeView={challengeView=>update({challengeView})} weekStart={preferences.weekStart} key={mode + scope} scope={scope} store={challenges} categories={categories} goals={goals}/></Suspense>}/>
         <Route path="/vision-board" element={<Suspense fallback={<p role="status">…</p>}>
-          <VisionBoard key={mode + scope} scope={scope} store={boards} categories={categories} goals={goals}/>
+          <VisionBoard appColors={appPalette(preferences)} key={mode + scope} scope={scope} store={boards} categories={categories} goals={goals}/>
         </Suspense>}/>
         <Route path="/settings" element={<section className="panel preferences" aria-busy={busy}>
           <div className="workspace">
@@ -121,6 +123,7 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
             </fieldset>
             <p>{t('weekHint')}</p>
           </div>
+          <h2 className="settings-title">{t('appearanceTitle')}</h2>
           <ChoiceGroup name="theme" legend={t('theme')} value={theme} onChange={theme => update({theme})}
             options={themes.map(id => {
               const Icon = themeIcons[id]

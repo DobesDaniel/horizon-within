@@ -85,3 +85,7 @@ Optional VisionItem flags are locked and boardTitle. At most one freeText item c
 ### M7.36 Board swatches
 
 Board records may include palette as an ordered array of one to five hex colors. Existing records default to no palette. The optional field needs no index or IndexedDB version change.
+
+## M7.38–M7.45 Appearance
+
+Preferences now allow ten palette IDs or custom, with a sixth custom key named settings. Reading a five-key record derives the missing value from dashboard. The next preference write stores the expanded record. No object store, index or database version change is needed. Existing board color arrays are untouched.

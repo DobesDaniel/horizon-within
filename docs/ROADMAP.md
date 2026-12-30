@@ -37,7 +37,7 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M7.10 | Demo experience | Linked bilingual samples with relative dates |
 | M7.11 | Vision Board export | A4 PDF, desktop, phone, custom, framing and preview |
 | M7.12 | UX stabilization | Verify migration, mobile layouts, exports and recovery |
-| M7.13 | Provisional branding | Shared mark, favicon and exportable assets. Final design deferred to M9 (Landing and polish) |
+| M7.13 | Provisional branding | Shared mark, favicon and exportable assets. Superseded by M7.38 |
 | M7.14 | Period controls | Long-term first, remembered year and compact year selection |
 | M7.15 | Vision Board styling | Card colors, free text, five font choices, text color, rotation and export |
 | M7.16 | Goal browsing | Status groups, recommended ordering and compact views |
@@ -72,17 +72,30 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M7.37.3 | Inline background labels | Center contrasting labels inside full-size color controls |
 | M7.37.4 | Inline inspiration editor | Edit the styled preview directly and toggle quotation marks per card |
 | M7.37.5 | Layer controls | Add one-click layer icons, delayed hints and front/back menu actions |
+| M7.38 | Official brand assets | Centered W5.3 artwork, wordmarks, browser and app icons |
+| M7.39 | Unified color system | Share brand colors, surfaces and semantic states |
+| M7.40 | Horizon and Horizon Extended | Set default and extended accents for six modules |
+| M7.41 | Shared palettes | Reuse ten themes and copy current app colors into creative tools |
+| M7.42 | Appearance settings | Preview swatches, customize individual modules and reset appearance |
+| M7.43 | Visual consistency | Align navigation, dashboard, controls, dialogs and tracker states |
+| M7.44 | Accessibility and regression | Check contrast, keyboard use, responsive views and persistence |
+| M7.45 | Brand guidelines | Document the identity, asset inventory and design decisions |
+| M7.46 | Calendar | Proposed, pending approval |
+| M7.47 | Dashboard improvements | Proposed, pending approval |
+| M7.48 | Idea Pool / Notes | Proposed, pending approval |
+| M7.49 | Statistics and insights | Proposed, pending approval |
+| M7.50 | Comprehensive UX/UI audit | Proposed, pending approval |
 | M8 | Cloud | Approved hosting, email recovery, RLS, quotas and account isolation |
-| M9 | Landing and polish | Review accessibility, responsiveness and performance. Revisit the logo after feature development and obtain approval before replacing the provisional mark |
+| M9 | Landing and polish | Review accessibility, responsiveness and performance. Apply the W5.3 identity to the landing page |
 | M10 | Release readiness | CI, security checks, licensing and approved deployment |
 
-M1 through M7.37.5 are complete with provisional branding. The owner deferred final logo selection to M9 (Landing and polish). M8 (Cloud) awaits approval. PWA and additional layouts follow the first release.
+M1 through M7.45 are complete. M7.46–M7.50 and M8 await separate approval. PWA and additional layouts follow the first release.
 
 ## Ideas for later review
 
 - Calendar currently has a navigation placeholder only. Full event views and calendar actions remain deferred.
 
-- **Idea Pool / Notes** — Capture free-form text without creating a goal or challenge. Explore plain text (possibly .txt) or individual cards similar to Vision Board. Format and scope remain open. No milestone, navigation entry or implementation is planned yet.
+- **Idea Pool / Notes** — Capture free-form text without creating a goal or challenge. Explore plain text (possibly .txt) or individual cards similar to Vision Board. Format and scope remain open. M7.48 is a proposal only.
 
 ## Historical cross-reference
 

@@ -36,7 +36,7 @@ Dashboard, Calendar (placeholder only), Challenge Tracker, Goal Tracker, Vision 
 
 ### Approved refinements before Cloud (M7.5–M7.12)
 
-Use Horizon, Ocean, Sunset or Custom module colors independently of appearance mode. Keep the last annual selection while visiting Long-term. Move dashboard customization to Settings. Provide quick progress actions, undo, confirmation and discard dialogs. Default Demo to linked, localized synthetic records with an empty option. Simplify creation with optional fields behind disclosures, annual or long-term goal selection, completion criteria, 7/30/90-day challenge durations and current/upcoming browsing by default. Export board visuals locally with A4, desktop, phone and custom presets.
+Use the ten shared palettes or Custom module colors independently of appearance mode. Keep the last annual selection while visiting Long-term. Move dashboard customization to Settings. Provide quick progress actions, undo, confirmation and discard dialogs. Default Demo to linked, localized synthetic records with an empty option. Simplify creation with optional fields behind disclosures, annual or long-term goal selection, completion criteria, 7/30/90-day challenge durations and current/upcoming browsing by default. Export board visuals locally with A4, desktop, phone and custom presets.
 
 ### 5.1 Vision Board
 One long-term board and one board per year. Default Freeform Canvas, supporting images, quotes/mottos, text notes/visions and linked goal cards. Optional title, description, category and goal link; linked progress is derived from the goal. Images from upload or direct URL (proposed; external URLs can break or leak request metadata). Manual ordering/layering, position and size; evaluate rotation and touch pan/zoom with Codex. Category filtering. Allow useful mobile editing, not just viewing. Keep content IDs and data separate from layout-specific coordinates, sizes, order and presentation preferences. Later selectable Masonry and Bento layouts (approximately three designs total), without duplicating content or losing freeform layout. No image search, AI generation, Pinterest integration, public sharing or full image editor in MVP.
@@ -118,7 +118,7 @@ Exact schema and validation/progress formulas; canvas library and touch interact
 
 ## M7.13–M7.20
 
-The period switch starts with Long-term. Both trackers support compact grid and table views, detail panels and history. Vision Board supports standalone text, preset typography, text color and colored cards. Reset Demo restores sample content while retaining session preferences. Both trackers show filtered counts on status groups. Final logo approval is deferred to M9 (Landing and polish).
+The period switch starts with Long-term. Both trackers support compact grid and table views, detail panels and history. Vision Board supports standalone text, preset typography, text color and colored cards. Reset Demo restores sample content while retaining session preferences. Both trackers show filtered counts on status groups. W5.3 supersedes provisional branding in M7.38.
 
 ## M7.26–M7.31
 
@@ -126,4 +126,8 @@ Provide session undo and redo, suggested arrangements of existing cards, one opt
 
 ## M7.32–M7.37
 
-Support independent board palettes in Demo and Local. Offer HorizonWithin plus eight themes, generated harmonies and up to five custom colors. Keep original colors by default in Design for me and completely random colors in Inspire me. Keep photos and locked cards intact and allow matching the board background.
+Support independent board palettes in Demo and Local. Offer Horizon, Horizon Extended and eight additional themes, generated harmonies and up to five custom colors. Keep original colors by default in Design for me and completely random colors in Inspire me. Keep photos and locked cards intact and allow matching the board background.
+
+## M7.38–M7.45
+
+Use the approved centered W5.3 symbol and [brand guidelines](BRAND_GUIDELINES.md). Default to Horizon and System. Support Horizon Extended, eight other presets and Custom including Settings. Provide an appearance reset, localized module swatches and an explicit App palette action for board design, quotes and backgrounds. Preserve saved artwork, category assignments and tracker data. Keep assets local and installation support deferred.

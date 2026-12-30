@@ -127,3 +127,13 @@ test('truncation, modified manifest, modified image and trailing bytes are rejec
     await expect(decodeBackup(bad)).rejects.toThrow()
   }
 })
+
+test('legacy five-module preferences inherit Dashboard for Settings and preserve custom choices',async()=>{
+  const data=sample()
+  const custom={dashboard:'rose',calendar:'blue',challenges:'amber',goals:'cyan','vision-board':'violet'}
+  Object.assign(data.preferences,{palette:'custom',custom})
+  const restored=await decodeBackup(await encodeBackup(data))
+  expect(restored.preferences.custom).toEqual({...custom,settings:'rose'})
+  restored.preferences.custom.settings='orange'
+  expect((await decodeBackup(await encodeBackup(restored))).preferences.custom.settings).toBe('orange')
+})

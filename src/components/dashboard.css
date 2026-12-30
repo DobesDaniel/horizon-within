@@ -27,11 +27,11 @@
 .dash-grid article {min-width:0;overflow-wrap:anywhere}
 .dash-grid h2 {display:flex;align-items:center;gap:9px;font-weight:650;font-size:18px;margin-bottom:14px}
 .dash-grid h2 svg {color:var(--accent);flex:none}
-.dash-grid [data-widget=overview] {background:linear-gradient(100deg,#e1f3eaef,#e1f3ea55),url('../horizon.svg') center/cover;color:#113d3d}
+.dash-grid [data-widget=overview] {background:linear-gradient(90deg,var(--surface) 26%,color-mix(in srgb,var(--surface) 93%,transparent) 53%,transparent 74%),url('../horizon.svg') right top/100% auto no-repeat,var(--surface);color:var(--ink)}
 .dash-grid [data-widget=overview] svg {color:inherit}
-.dash-grid p.dash-motto {text-wrap:balance;font:clamp(24px,4cqw,38px)/1.15 Georgia,serif;color:inherit;margin:20px 0}
+.dash-grid p.dash-motto {text-wrap:balance;font:650 clamp(22px,3.6cqw,34px)/1.12 'Segoe UI',sans-serif;letter-spacing:-.03em;max-width:61%;color:inherit;margin:20px 0}
 .dash-counts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.dash-counts a {display:flex;flex-direction:column;padding:10px;background:#ffffffce;border-radius:12px;font-size:13px;font-weight:600}
+.dash-counts a {display:flex;flex-direction:column;padding:10px;background:color-mix(in srgb,var(--surface) 94%,transparent);color:var(--ink);border-radius:12px;font-size:13px;font-weight:600}
 .dash-counts strong,.dash-counts small {display:block}
 .dash-counts strong {font-size:clamp(17px,2.4cqw,24px)}
 .dash-counts small {margin-top:auto;font-weight:400;font-size:12px}

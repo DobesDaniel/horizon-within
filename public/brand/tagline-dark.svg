@@ -1,3 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="412" height="96" viewBox="0 0 412 96">
-<circle cx="48" cy="48" r="44" fill="#0F766E"/><path d="M27 39a21 21 0 0 1 42 0Z" fill="#F2B84B"/><path fill="#E5F3EF" d="M6 48Q24 38 49 50T90 48Q77 69 47 57T6 48"/><path fill="#E5F3EF" d="M22 64Q34 61 48 67T76 65Q55 82 22 64"/>
-<g font-family="Segoe UI, sans-serif" fill="#F8FAFC"><text x="108" y="49" font-size="40" font-weight="700">HorizonWithin</text><text x="110" y="77" font-size="20">See beyond. Grow within.</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 96" width="420" height="96">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" x="4" y="4" width="88" height="88" role="img" aria-labelledby="title">
+  <title id="title">HorizonWithin W5.3 — Centered sun</title>
+  <defs>
+    <clipPath id="disc">
+      <circle cx="500" cy="500" r="500"/>
+    </clipPath>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#034f45"/>
+      <stop offset=".6" stop-color="#098f81"/>
+    </linearGradient>
+    <linearGradient id="sea" x2="0" y2="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 550) scale(210)">
+      <stop stop-color="#6bd9c9"/>
+      <stop offset="1" stop-color="#85e4d3"/>
+    </linearGradient>
+    <linearGradient id="foam" x2="0" y2="1">
+      <stop stop-color="#c5f1e3"/>
+      <stop offset="1" stop-color="#cbf3e7"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#disc)">
+    <rect width="1000" height="1000" fill="url(#sky)"/>
+    <circle cx="500" cy="500" r="250" fill="#fec23f"/>
+    <path d="M0 570 Q85 551 170 551 C280 551 390 589 500 589 S720 551 830 551 Q915 551 1000 570 V1000 H0Z" fill="url(#sea)"/>
+    <path d="M0 730 Q100 714 200 714 C300 714 400 746 500 746 S700 714 800 714 Q900 714 1000 730 V1000 H0Z" fill="url(#foam)"/>
+  </g>
+  <circle cx="500" cy="500" r="494" stroke="#c5f1e3" stroke-width="12" fill="none"/>
+</svg>
+  <g font-family="Segoe UI, sans-serif" fill="#c5f1e3">
+    <text x="108" y="49" font-size="40" font-weight="700" letter-spacing="-1">HorizonWithin</text>
+    <text x="110" y="77" font-size="20">See beyond. Grow within.</text>
+  </g>
+</svg>

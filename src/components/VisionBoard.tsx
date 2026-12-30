@@ -18,7 +18,7 @@ import {ExportBoard} from './ExportBoard'
 import {BoardCanvas,useCanvas} from './BoardCanvas'
 import './vision.css'
 
-type Props={store:BoardStore,goals:GoalStore,categories:CategoryStore,scope:Scope}
+type Props={appColors:string[],store:BoardStore,goals:GoalStore,categories:CategoryStore,scope:Scope}
 const icons={freeText:Type,image:ImagePlus,quote:Quote,note:StickyNote,goalCard:Target}
 function LayerButton({forward,label,disabled,move}:{forward:boolean,label:string,disabled:boolean,move:()=>void}){
   const [hint,show]=useState(false)
@@ -51,7 +51,7 @@ function GoalSummary({goal}:{goal:Goal}) {
   </strong>
 }
 
-export default function VisionBoard({store,scope,goals,categories}:Props) {
+export default function VisionBoard({appColors,store,scope,goals,categories}:Props) {
   const {t}=useTranslation()
   const [board,setBoard]=useState<Board>()
   const [targets,setTargets]=useState<Goal[]>([])
@@ -261,7 +261,7 @@ export default function VisionBoard({store,scope,goals,categories}:Props) {
       <button className="period" disabled={busy||!board} onClick={()=>setTool('boardBg')}><Palette/>{t('boardBg')}</button>
       <ExportBoard key={JSON.stringify(board?.freeform.output)} output={board?.freeform.output} store={store} background={board?.background} viewport={canvas.viewport} view={canvas.view} cards={ids.map(card)}/>
     </div>
-    {board&&tool&&<CreativeTools tool={tool} board={board} store={store} focus={selected} initial={canvas.initialBox()} cards={order.map(card)}
+    {board&&tool&&<CreativeTools appColors={appColors} tool={tool} board={board} store={store} focus={selected} initial={canvas.initialBox()} cards={order.map(card)}
       close={()=>setTool(undefined)} error={error} busy={busy} apply={(next,asset,id)=>commit(next,undefined,id,false,undefined,asset)}/>}
     <dialog ref={menu} className="card-menu" aria-label={t('moreActions')} onClick={e=>{
       if(e.target===e.currentTarget)menu.current?.close()

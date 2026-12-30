@@ -2,9 +2,9 @@ import {ChevronDown} from 'lucide-react'
 import {useId,useLayoutEffect,useRef,useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import {branding} from '../config/branding'
-import {generatePalette,presets} from '../domain/palettes'
+import {library} from '../config/colors'
+import {generatePalette} from '../domain/palettes'
 
-const choices={brand:branding.palette,...presets}
 type Selection={mode:string,colors?:string[]}
 
 export function usePalette(initial?:string[]){
@@ -19,10 +19,10 @@ export function usePalette(initial?:string[]){
 }
 
 type Props={
-  board?:string[],fallback:string,selection:Selection,onChange:(value:Selection)=>void
+  appColors:string[],board?:string[],fallback:string,selection:Selection,onChange:(value:Selection)=>void
 }
 
-export function PalettePicker({board,fallback,selection,onChange}:Props){
+export function PalettePicker({appColors,board,fallback,selection,onChange}:Props){
   const {t}=useTranslation()
   const {mode,colors}=selection
   const [custom,setCustom]=useState(board??branding.palette)
@@ -30,7 +30,8 @@ export function PalettePicker({board,fallback,selection,onChange}:Props){
   const options=[
     {mode:'default',label:t(fallback),colors:undefined},
     ...(board?[{mode:'boardColors',label:t('boardColors'),colors:board}]:[]),
-    ...Object.entries(choices).map(([mode,colors])=>({mode,label:mode==='brand'?branding.name:t(mode),colors})),
+    {mode:'appColors',label:t('appPalette'),colors:appColors},
+    ...Object.entries(library).map(([mode,colors])=>({mode,label:t(mode),colors})),
     {mode:'randomColors',label:t('randomColors'),colors:mode==='randomColors'?colors:random},
     {mode:'customColors',label:t('customColors'),colors:custom},
   ]

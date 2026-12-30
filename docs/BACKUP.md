@@ -29,3 +29,7 @@ An optional palette array holds one to five #RRGGBB strings. Validation rejects 
 ### Quote appearance
 
 The optional boolean showQuotes controls automatic quotation marks on quote cards. Missing values keep legacy marks enabled. Text entered by the user stays unchanged when toggling marks.
+
+## M7.38–M7.45 Appearance
+
+Version 1 remains readable. For a five-module custom record, Settings inherits the stored Dashboard color before normalization. Earlier single-accent records still expand to all modules. Explicit Settings choices round-trip. Unknown themes and malformed colors remain subject to validation. Older application builds may reject exports with new palette names or the extra Settings key.

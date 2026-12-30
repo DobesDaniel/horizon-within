@@ -1,15 +1,7 @@
 import type {Box,VisionItem} from './vision'
 
-export const presets={
-  ocean:['#133c55','#237c9d','#65c4d2','#b4e5e9','#e9f6ff'],
-  sunset:['#652f63','#b84266','#f47962','#ffb467','#ffe1a3'],
-  forest:['#174638','#367353','#88af74','#c9d9a8','#f4f1dc'],
-  pastel:['#f7cfdb','#c9e6ff','#ded1fa','#fff0ad','#bef1dc'],
-  earth:['#523928','#ab6249','#d49a68','#e6cb99','#faf0de'],
-  lavender:['#533476','#8f70be','#c9b3ec','#f2ddee','#d9edff'],
-  midnight:['#091525','#142d45','#2c375c','#503c72','#275569'],
-  monochrome:['#141414','#505050','#909090','#cdcdcd','#f5f5f5'],
-}
+import {signature} from '../config/colors'
+export {presets} from '../config/colors'
 
 export function luminance(rgb:number){
   function linear(byte:number){
@@ -67,4 +59,19 @@ export function distribute(items:VisionItem[],boxes:Record<string,Box>,colors:st
     best.points.push({x,y})
     return {...item,paper:best.paper,ink:contrastInk(best.paper)}
   })
+}
+
+// Adjust each preset toward black or white until accent text clears the tinted surface.
+export function accentPair(color:string):[string,string]{
+  if(signature[color])return signature[color]
+  const rgb=parseInt(color.slice(1),16)
+  function tone(dark:boolean){
+    for(let i=0;i<=100;i+=2){
+      const blend=(v:number)=>Math.round(v+(Number(dark)*255-v)*i/100)
+      const value=blend(rgb>>16)*65536+blend(rgb>>8&255)*256+blend(rgb&255)
+      if(dark?luminance(value)>=0.46:luminance(value)<=0.128)return hex(value)
+    }
+    return dark?'#ffffff':'#000000'
+  }
+  return [tone(false),tone(true)]
 }

@@ -1,3 +1,4 @@
+import {categoryStyle} from './appearance'
 import {Detail,SortHeader,Views,type Display} from './Tracker'
 import {ask,notify,useDismiss} from './Feedback'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
@@ -170,8 +171,8 @@ export function Goals({view,changeView,selectScope,weekStart,boards,store, categ
         {item.cover && <PictureView store={boards} picture={item.cover} alt={item.title}/>}
         <div className="track-meta">
           <span><Icon size={18}/>{t(item.type)}</span>
-          {category && <span className="category-label" data-accent={category.color}>{categoryName(category,t)}</span>}
-          <span className="badge ml-auto">{t(status)}</span>
+          {category && <span className="category-label" data-accent={category.color} style={categoryStyle(category.color)}>{categoryName(category,t)}</span>}
+          <span className="badge ml-auto" data-state={status}>{t(status)}</span>
         </div>
         <Detail title={item.title} count={item.entries.length} actions={<>
           <button className="period" onClick={() => open({kind:'goal',goal:item})}><Pencil size={16}/>{t('edit')}</button>
@@ -235,7 +236,7 @@ export function Goals({view,changeView,selectScope,weekStart,boards,store, categ
         <div className="track-summary">
         <div className="flex flex-wrap gap-3 text-sm">
           {item.priority && <span>{t('priority')} · {t(item.priority)}</span>}
-          {item.deadline && <span>{t(overdue ? 'overdue' : 'deadline')} · {format(item.deadline)}</span>}
+          {item.deadline && <span data-state={overdue?'overdue':undefined}>{t(overdue ? 'overdue' : 'deadline')} · {format(item.deadline)}</span>}
         </div>
         <div className="track-value">
         {measurement&&<strong>{value(measurement.current)} / {value(item.target)}</strong>}

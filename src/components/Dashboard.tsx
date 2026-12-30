@@ -1,3 +1,4 @@
+import {moduleStyle} from './appearance'
 import {useEffect,useState,useRef} from 'react'
 import {Link,useLocation} from 'react-router'
 import {useTranslation} from 'react-i18next'
@@ -12,6 +13,9 @@ import {branding} from '../config/branding'
 import {PictureView} from './PictureView'
 import './dashboard.css'
 
+const widgetModules={overview:'dashboard',quickActions:'dashboard',todayList:'challenges',priorityGoals:'goals',
+  activeList:'challenges',upcomingList:'calendar',boardPreview:'vision-board',recentActivity:'dashboard',
+  deadlines:'calendar',yearProgress:'dashboard',lifeGoals:'goals'} as const
 const icons={overview:LayoutGrid,quickActions:Zap,todayList:CheckCircle2,priorityGoals:Target,activeList:Flag,
   upcomingList:CalendarDays,boardPreview:Images,recentActivity:History,deadlines:Clock,yearProgress:CalendarDays,lifeGoals:Sunrise}
 type Props=ReturnType<typeof useWorkspace> & {scope:Scope,today:string}
@@ -190,7 +194,7 @@ export default function Dashboard(props:Props) {
     {!visible.length && <Link className="panel" to="/settings#widgets">{t('customize')} ↗</Link>}
     <fieldset disabled={writing} className="dash-grid">{visible.map(id=>{
       const Icon=icons[id]
-      return <article className="panel" key={id} data-widget={id}>
+      return <article className="panel" key={id} data-widget={id} style={moduleStyle(preferences,widgetModules[id])}>
         <h2><Icon size={20}/>{t(id==='overview' && scope==='longTerm'?'lifeOverview':id)}{id==='overview' && scope!=='longTerm'?' · '+scope:''}</h2>
         {content(id)}
       </article>

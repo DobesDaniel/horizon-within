@@ -1,3 +1,4 @@
+import {categoryStyle} from './appearance'
 import {Detail,SortHeader,type Display} from './Tracker'
 import {ask,notify,useDismiss} from './Feedback'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
@@ -195,7 +196,7 @@ export function Challenges({view,changeView,weekStart,store,categories,scope,goa
         })
       if (!items.length) return null
       return <section key={status} className="goals">
-        <h2 className="text-xl font-semibold">{t(status)} · {items.length}</h2>
+        <h2 data-state={status} className="text-xl font-semibold">{t(status)} · {items.length}</h2>
         <div className={'track-'+view}>
         {view==='table'&&<SortHeader challenge sort={filters.sort} change={sort=>setFilters({...filters,sort})}/>}
         {items.map(({item,result}) => {
@@ -207,7 +208,7 @@ export function Challenges({view,changeView,weekStart,store,categories,scope,goa
           const last = item.end < today ? item.end : today
           return <article className="panel goal" key={item.id}>
             <div className="track-meta"><span><Flag size={18}/>{t(item.type)}</span>
-              {label && <span className="category-label" data-accent={label.color}>{categoryName(label,t)}</span>}</div>
+              {label && <span className="category-label" data-accent={label.color} style={categoryStyle(label.color)}>{categoryName(label,t)}</span>}</div>
             <Detail title={item.title} calendar={item.start && <ChallengeCalendar weekStart={weekStart} item={item} today={today} scope={scope} busy={busy} edit={(date,logId) => setEditor({item,date,logId})}/>} count={item.logs.length} actions={<>
               {isToday&&!item.cancelled&&<button className="period" onClick={()=>setEditor({item,date:today})}>{t('fullLog')}</button>}
               <button className="period" disabled={busy} onClick={() => setEditor({item})}>{t('edit')}</button>

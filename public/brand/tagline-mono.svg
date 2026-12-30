@@ -1,3 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="412" height="96" viewBox="0 0 412 96">
-<circle cx="48" cy="48" r="44" fill="#142D38"/><path d="M27 39a21 21 0 0 1 42 0Z" fill="white"/><path fill="white" d="M6 48Q24 38 49 50T90 48Q77 69 47 57T6 48"/><path fill="white" d="M22 64Q34 61 48 67T76 65Q55 82 22 64"/>
-<g font-family="Segoe UI, sans-serif" fill="#142D38"><text x="108" y="49" font-size="40" font-weight="700">HorizonWithin</text><text x="110" y="77" font-size="20">See beyond. Grow within.</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 96" width="420" height="96">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" x="4" y="4" width="88" height="88">
+  <title>HorizonWithin</title>
+  <mask id="cut"><circle cx="500" cy="500" r="500" fill="white"/>
+    <circle cx="500" cy="500" r="250" fill="black"/>
+    <path d="M0 570 Q85 551 170 551 C280 551 390 589 500 589 S720 551 830 551 Q915 551 1000 570 V1000 H0Z" fill="white"/>
+    <path d="M0 570 Q85 551 170 551 C280 551 390 589 500 589 S720 551 830 551 Q915 551 1000 570 M0 730 Q100 714 200 714 C300 714 400 746 500 746 S700 714 800 714 Q900 714 1000 730" stroke="black" stroke-width="46" fill="none"/>
+  </mask>
+  <circle cx="500" cy="500" r="500" fill="#142d38" mask="url(#cut)"/>
+</svg>
+  <g font-family="Segoe UI, sans-serif" fill="#142d38">
+    <text x="108" y="49" font-size="40" font-weight="700" letter-spacing="-1">HorizonWithin</text>
+    <text x="110" y="77" font-size="20">See beyond. Grow within.</text>
+  </g>
+</svg>

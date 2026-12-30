@@ -1,10 +1,4 @@
-[data-accent=sky]{--accent:light-dark(#03679e,#7dd3fc)}
-[data-accent=cyan]{--accent:light-dark(#086778,#67e8f9)}
-[data-accent=indigo]{--accent:light-dark(#4338ca,#a5b4fc)}
-[data-accent=orange]{--accent:light-dark(#ad4307,#fdba74)}
-[data-accent=coral]{--accent:light-dark(#ad3737,#fca5a5)}
-[data-accent=crimson]{--accent:light-dark(#b01c28,#fb939b)}
-.palettes>div{clear:both;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.palettes>div{clear:both;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
 .palettes label,.palettes summary{display:flex;align-items:center;gap:8px;cursor:pointer;padding:12px;border:1px solid var(--line);border-radius:12px}
 .palettes label{flex-wrap:wrap}
 .palettes input,.startup input{accent-color:var(--accent)}
@@ -19,7 +13,7 @@
 .startup label{display:flex;align-items:center;gap:8px;min-width:110px;padding:8px;border:1px solid var(--line);border-radius:12px}
 .startup input{margin:0;flex:none}
 .confirm p{padding:16px 0}
-.confirm .accept{background:light-dark(#a11d27,#ffafb5);color:var(--surface)}
+.confirm .accept{background:var(--error);color:var(--surface)}
 .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:5;max-width:90vw;overflow-wrap:anywhere;padding:12px 18px;border-radius:15px;background:var(--ink);color:var(--surface);box-shadow:0 6px 25px #0003}
 .toast button{cursor:pointer;text-decoration:underline;padding:6px}
 .horizon-row{display:flex;gap:8px;flex-wrap:wrap}

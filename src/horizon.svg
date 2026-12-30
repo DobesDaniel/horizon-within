@@ -1,14 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 300" preserveAspectRatio="none">
-<defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b9ddd8"/><stop offset=".65" stop-color="#ffe4ba"/></linearGradient>
- <linearGradient id="mist"><stop stop-color="#e2f2eb"/><stop offset=".65" stop-color="#e2f2eb" stop-opacity="0"/></linearGradient>
-</defs>
-<path fill="url(#sky)" d="M0 0h1100v300H0z"/>
-<circle cx="850" cy="127" r="66" fill="#fff5d5"/>
-<path fill="#94bfba" d="M0 220L260 144 415 199 640 96 710 144 743 135 832 183 963 91 1100 172V300H0Z"/>
-<path fill="#629e9c" d="M0 233L282 190 535 228 720 163 814 202 1030 113 1100 136V300H0Z"/>
-<path fill="#347979" d="M0 213Q240 172 550 246T1100 146V300H0Z"/>
-<path fill="#175354" d="M0 270Q265 201 559 271T1100 207V300H0Z"/>
-<path fill="url(#mist)" d="M0 0h1100v300H0z"/>
-<path fill="none" stroke="#356364" stroke-width="2" d="M692 65q8 0 12 6 4-6 12-6m17-16q6 0 9 4 3-4 9-4m-87 33q5 0 8 4 3-4 8-4"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320">
+  <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#034f45"/><stop offset="1" stop-color="#098f81"/></linearGradient><linearGradient id="tide" x2="0" y2="1"><stop stop-color="#c5f1e3"/><stop offset="1" stop-color="#c5f1e3" stop-opacity="0"/></linearGradient></defs>
+  <rect width="640" height="220" fill="url(#sky)" opacity=".18"/>
+  <circle cx="522" cy="146" r="74" fill="#fec23f"/>
+  <path fill="#6bd9c9" d="M0 164 Q80 145 160 164 T320 164 T480 164 T640 164 V220 Q560 239 480 220 T320 220 T160 220 T0 220 Z"/>
+  <path fill="url(#tide)" d="M0 220 Q80 201 160 220 T320 220 T480 220 T640 220 V320 H0Z"/>
 </svg>

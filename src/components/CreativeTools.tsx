@@ -10,7 +10,7 @@ import {quotes,quoteCard,drawQuote,randomQuoteStyle,topics} from '../domain/insp
 import {displayBody,availableBox,validOutput,type Output,type Board,type Box,type Upload,type Background} from '../domain/vision'
 import {encodeImage,formats,PictureView} from './PictureView'
 
-type Props={board:Board,store:BoardStore,cards:Card[],focus:string,initial:Box,close:()=>void,
+type Props={appColors:string[],board:Board,store:BoardStore,cards:Card[],focus:string,initial:Box,close:()=>void,
   apply:(next:Board,upload?:Upload,selected?:string)=>Promise<boolean>,busy:boolean,error:string}
 
 export function Backdrop({bg,store}:{bg?:Background,store:BoardStore}){
@@ -21,7 +21,7 @@ export function Backdrop({bg,store}:{bg?:Background,store:BoardStore}){
   </div>
 }
 
-function DesignPanel({board,cards,store,focus,apply,busy}:Props){
+function DesignPanel({appColors,board,cards,store,focus,apply,busy}:Props){
   const {t}=useTranslation()
   const [options,set]=useState({...initialDesign,focus})
   const [preset,pick]=useState<Output['preset']|'boardRatio'>('boardRatio')
@@ -60,7 +60,7 @@ function DesignPanel({board,cards,store,focus,apply,busy}:Props){
       <label>{t('ratioLabel')}<select value={preset} onChange={e=>pick(e.target.value as typeof preset)}>
         {['boardRatio','printA4','desktop','phone','custom'].map(key=><option key={key} value={key}>{t(key)}</option>)}
       </select></label>
-      <PalettePicker board={board.palette} fallback="originalColors" selection={palette.selection} onChange={palette.select}/>
+      <PalettePicker appColors={appColors} board={board.palette} fallback="originalColors" selection={palette.selection} onChange={palette.select}/>
       {options.layout==='focusLayout'&&<label>{t('mainCard')}<select value={choices.some(c=>c.item.id===options.focus)?options.focus:''}
         onChange={e=>set({...options,focus:e.target.value})}><option value="">{t('autoPick')}</option>
         {choices.map(({item,goal})=><option key={item.id} value={item.id}>{(item.title||item.body||item.alt||goal?.title||t(item.kind)).slice(0,48)}</option>)}
@@ -85,7 +85,7 @@ function DesignPanel({board,cards,store,focus,apply,busy}:Props){
   </>
 }
 
-function InspirePanel({board,initial,apply,busy}:Props){
+function InspirePanel({appColors,board,initial,apply,busy}:Props){
   const {t,i18n}=useTranslation()
   const [topic,choose]=useState('')
   const [language,translate]=useState(i18n.language==='cs'?1:0)
@@ -119,7 +119,7 @@ function InspirePanel({board,initial,apply,busy}:Props){
       <label>{t('quoteLanguage')}<select value={language} onChange={e=>{translate(Number(e.target.value));edit(undefined)}}>
         <option value="0">English</option><option value="1">Čeština</option></select></label>
     </div>
-    <PalettePicker board={board.palette} fallback="anyColors" selection={palette.selection} onChange={value=>{
+    <PalettePicker appColors={appColors} board={board.palette} fallback="anyColors" selection={palette.selection} onChange={value=>{
       palette.select(value)
       const colors=value.colors?palettePaper(value.colors):randomQuoteStyle(appearance.paper)
       setAppearance({...appearance,paper:colors.paper,ink:colors.ink})
@@ -147,7 +147,7 @@ function BackgroundColor({label,value,change}:{label:string,value:string,change:
   </label>
 }
 
-function BackgroundPanel({board,store,apply,busy}:Props){
+function BackgroundPanel({appColors,board,store,apply,busy}:Props){
   const {t}=useTranslation()
   const palette=usePalette(board.palette)
   const bg=board.background
@@ -163,7 +163,7 @@ function BackgroundPanel({board,store,apply,busy}:Props){
   return <>
     <div className="layout-tabs">{['default','solid','gradient','image'].map((value,i)=>
       <button key={value} aria-pressed={value===kind} onClick={()=>pick(value)}>{t(['bgDefault','solid','gradient','bgImage'][i])}</button>)}</div>
-    <PalettePicker board={board.palette} fallback="noPalette" selection={palette.selection} onChange={palette.select}/>
+    <PalettePicker appColors={appColors} board={board.palette} fallback="noPalette" selection={palette.selection} onChange={palette.select}/>
     <div className="bg-preview"><Backdrop bg={background} store={source}/></div>
     {(kind==='solid'||kind==='gradient')&&<div className="creative-fields">
       {palette.selection.colors&&<button onClick={()=>{

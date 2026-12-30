@@ -1,3 +1,4 @@
+import {categoryStyle} from './appearance'
 import {ask,notify,useDismiss} from './Feedback'
 import { useEffect, useRef, useState } from 'react'
 import { BookOpen, Briefcase, Heart, House, Leaf, Pencil, Plane, Trash2, Users, Wallet } from 'lucide-react'
@@ -50,7 +51,7 @@ export function Categories({ store }: { store: CategoryStore }) {
     {[...items].sort((a,b) => name(a).localeCompare(name(b), i18n.language)).map(item => {
       const Icon = symbols[item.icon]
       return <div key={item.id} className="category-row">
-        <Icon size={20} data-accent={item.color}/>
+        <Icon size={20} data-accent={item.color} style={categoryStyle(item.color)}/>
         <span>{name(item)}</span>
         <button disabled={busy} aria-label={t('edit') + ' ' + name(item)} onClick={() => setDraft(item)}><Pencil size={17}/></button>
         <button disabled={busy} aria-label={t('remove') + ' ' + name(item)} onClick={async()=>{
@@ -82,7 +83,7 @@ export function Categories({ store }: { store: CategoryStore }) {
         <fieldset><legend>{t('color')}</legend><div className="pick">
           {accents.map(color => <button key={color} type="button" aria-label={t(color)}
             aria-pressed={draft.color === color} onClick={() => setDraft({...draft, color})}>
-            <span className="swatch" data-accent={color}/></button>)}
+            <span className="swatch" data-accent={color} style={categoryStyle(color)}/></button>)}
         </div></fieldset>
         <button className="primary" disabled={busy}>{t('save')}</button>
         <button type="button" onClick={close.dismiss}>{t('cancel')}</button>

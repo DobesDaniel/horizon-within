@@ -122,3 +122,7 @@ Sample style properties locally when opening Inspire me or requesting a new look
 ## M7.32–M7.37 Board color ownership
 
 Store a snapshot of the chosen swatches per board so changes to branding or preset definitions leave existing work intact. Board background can set or clear swatches before the first card. Design for me saves the palette on apply. Inspire me changes only the inserted quote. UI accents stay independent.
+
+## M7.38–M7.45 Appearance
+
+W5.3 supersedes the earlier M9 logo deferral. Horizon is the default and Horizon Extended is optional. Creative palettes can use lighter fills than interactive controls. Settings has a sixth independent accent. For Custom, App palette uses the five content modules in navigation order to respect the board limit. Appearance reset affects theme, palette and custom accents only.

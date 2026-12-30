@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### M7.38–M7.45
+
+- Adopted the centered W5.3 symbol, updated light, dark and monochrome wordmarks, browser icons and application artwork.
+- Added Horizon Extended and a shared library of ten themes with accessible accent pairs for light and dark surfaces.
+- Introduced module swatches in Settings, independent Settings customization, appearance reset and App palette in all three creative tools.
+- Kept legacy preference imports compatible and existing artwork independent from interface colors.
+- Added visual checks, palette contrast tests, brand guidance and the original comparison board.
+
 ### M7.37.5
 
 - Replace layer arrows with overlapping squares and add hover and keyboard hints. Move a card to the front or back from its context menu.

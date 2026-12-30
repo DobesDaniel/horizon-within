@@ -60,3 +60,7 @@ The design module derives a new board without mutating its input. It places the 
 ### M7.32–M7.37 Palette flow
 
 The domain palettes module generates colors, computes contrast and distributes swatches across unlocked text cards using usage counts and distance between card centers. PalettePicker provides selection and draft controls. Branding supplies the product palette. The board and export renderer share the same fallback ink calculation. The preview uses resolved colors and applying it never rerolls them.
+
+## M7.38–M7.45 Appearance
+
+Branding owns the identity and asset paths. The shared color library defines creative and module swatches. Workspace resolves preferences. The domain palette module calculates contrasting accent pairs and components/appearance.ts maps those pairs to local CSS variables. Semantic and neutral tokens live in src/styles/tokens.css. Board tools receive five resolved swatches and store selected values on apply.

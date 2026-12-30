@@ -1,0 +1,50 @@
+.shell {
+  --bg: light-dark(#eff4f2,#0e2329);
+  --surface: light-dark(#fff,#183339);
+  --ink: light-dark(#142d38,#f2faf8);
+  --muted: light-dark(#50656c,#b4ccc9);
+  --line: light-dark(#d5e0dc,#38545a);
+  --success: light-dark(#17633f,#85e7af);
+  --warning: light-dark(#864905,#fcd34d);
+  --error: light-dark(#a11d27,#ffafb5);
+  --info: light-dark(#1b6395,#90c9ff);
+  --brand: light-dark(#034f45,#c5f1e3);
+  accent-color:var(--accent);
+}
+.shell, nav a, .dash-grid article, [data-accent] {
+  --wash: color-mix(in srgb,var(--accent) 9%,var(--surface));
+}
+.brand {color:var(--brand)}
+nav a svg {color:var(--accent)}
+.shell [role=alert],.shell .danger {color:var(--error)}
+.shell .toast[role=status]{background:var(--success);color:var(--surface)}
+.shell .toast :focus-visible{outline-color:var(--surface)}
+.shell .badge {--badge:var(--info);color:var(--badge);background:color-mix(in srgb,var(--badge) 8%,var(--surface))}
+.shell :is([data-state=successful],[data-state=completed]){--badge:var(--success);color:var(--success)}
+.shell [data-state=unsuccessful]{color:var(--error)}
+.shell [data-state=overdue]{color:var(--warning);font-weight:600}
+.shell :is([data-state=idea],[data-state=cancelled]){--badge:var(--muted);color:var(--muted)}
+.shell input:not([type=checkbox],[type=radio],[type=color],[type=file]),.shell select,.shell textarea:not(.inspiration textarea){border-color:var(--muted)}
+.shell .period:enabled:hover,.shell .period:focus-visible{border-color:var(--accent)}
+.shell .palettes .period{min-height:44px}
+.shell .brand img{border-radius:50%;outline:1px solid light-dark(transparent,#c5f1e3)}
+.shell :is(.period,.editor button):disabled{cursor:default}
+.shell input:is([type=checkbox],[type=radio]){accent-color:var(--accent)}
+.shell .dash-grid .dash-counts a:hover{box-shadow:inset 0 0 0 2px var(--accent)}
+.shell .dash-grid .dash-counts small{color:var(--muted)}
+.shell button.primary:enabled {background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.shell button.primary:enabled:hover {box-shadow:inset 0 0 0 2px var(--surface)}
+.shell :is(button,input,select,textarea,summary):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.shell .inspiration textarea:focus-visible {outline:none}
+.shell progress {accent-color:var(--accent)}
+.palettes label:has(:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.palettes label:hover {border-color:var(--accent)}
+.palettes label span{gap:3px}
+.palettes label i{flex:1;height:14px;border:1px solid #72878260;border-radius:4px}
+.palettes h3{margin:20px 0 8px;font-weight:600}
+.palettes ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.palettes li{display:flex;align-items:center;gap:8px;font-size:14px}
+.palettes>button{margin-top:18px}
+.palettes .pick button {display:inline-grid;place-items:center}
+.palettes .pick button[aria-pressed=true]{border-color:var(--accent)}
+@media(max-width:520px){.palettes>div{grid-template-columns:1fr}.palettes label{padding:10px}.palettes label span{width:32%;margin-left:auto}}

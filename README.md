@@ -1,6 +1,9 @@
 # HorizonWithin
 
-![Provisional HorizonWithin wordmark](public/brand/logo.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/brand/logo-dark.svg">
+  <img alt="HorizonWithin" src="public/brand/logo.svg" width="360">
+</picture>
 
 *See beyond. Grow within.*
 
@@ -20,7 +23,9 @@ Double-click or double-tap a Vision Board card to edit it. Right-click, hold for
 
 On Vision Board choose Free text for a heading without a card. Text style offers five system fonts, four sizes, alignment, bold, italic and text color. Availability depends on your device. Check contrast against the canvas and export background. Drag the top handle to rotate, hold Shift for 15-degree increments or double-tap the handle to reset. Exact rotation remains available in the editor. Calendar is a placeholder between Dashboard and Challenge Tracker. On mobile, use the gear at the top to open Settings.
 
-Choose System, Light or Dark and one of three palettes (Horizon, Ocean or Sunset). Custom assigns colors independently to each module. Settings uses the Dashboard color.
+Settings → Appearance offers System, Light and Dark with ten palettes or Custom. Horizon is the default. Horizon Extended adds blue, cyan and coral accents. Custom assigns independent colors to all six sections. Reset appearance restores System, Horizon and default custom colors. Other settings and board artwork stay intact.
+
+Design for me, Inspire me and Board background share the [brand palette library](docs/BRAND_GUIDELINES.md). Choose App palette to copy the active colors. Saved board colors remain independent of appearance changes. See the [original comparison board](docs/brand/identity.png).
 
 ## Settings and backup
 

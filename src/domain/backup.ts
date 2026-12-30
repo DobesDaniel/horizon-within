@@ -37,6 +37,10 @@ export function validateData(data:Omit<Snapshot,'images'>) {
   const prefs=readPreferences(preferences)
   for(const key of Object.keys(prefs) as (keyof Preferences)[]) {
     if(['goalView','challengeView','lastYear','palette','custom'].includes(key)&&preferences[key]===undefined)continue
+    if(key==='custom'&&preferences.custom&&preferences.custom.settings===undefined){
+      check(JSON.stringify(prefs.custom)===JSON.stringify({...preferences.custom,settings:prefs.custom.dashboard}))
+      continue
+    }
     check(JSON.stringify(prefs[key])===JSON.stringify(preferences[key]))
   }
   const today=localDay()
