@@ -66,3 +66,7 @@ Welcome and Year overview share Brand Horizon A+. Keep the sun circular at 733/9
 ## Tracker grid cards
 
 Use the current module accent by default, or resolve the assigned category through the same contrast-adjusted palette. Unassigned cards retain the module accent. Simple uses a plain surface, Accent adds a top stripe, Tinted mixes 10% accent into the surface, and Colored reverses the surface and accent for primary actions. Keep category names and status text visible independently of color. Table rows and detail surfaces remain neutral.
+
+## Vision Board export signatures
+
+Use the local W5.3 symbol, logo and tagline assets at 90% opacity. Sample the footer background to select the light or dark artwork. Treat transparency as white. Reserve space inside the printable area at the bottom right and keep the aspect ratio of both the artwork and the board. None retains the full unsigned composition. Dashboard previews stay unsigned.

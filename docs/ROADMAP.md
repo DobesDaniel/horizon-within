@@ -181,11 +181,12 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M7.52.51 | Hide frame beside Fit to view | Complete |
 | M7.53 | Brand Horizon A+ artwork for Welcome and Year overview | Complete |
 | M7.54 | Independent grid card styles and module or category colors for both trackers | Complete |
+| M7.55 | Optional Vision Board export signatures for PNG and PDF | Complete |
 | M8 | Cloud | Approved hosting, email recovery, RLS, quotas and account isolation |
 | M9 | Landing and polish | Review accessibility, responsiveness and performance. Apply the W5.3 identity to the landing page |
 | M10 | Release readiness | CI, security checks, licensing and approved deployment |
 
-M1 through M7.45, M7.47.1–M7.47.41, M7.51.1–M7.51.3 and M7.52.1–M7.52.44, M7.52.47–M7.52.51 and M7.53–M7.54 are complete. M7.52.45 and M7.52.46 are deferred. M7.46, M7.48–M7.50 and M8 await separate approval. PWA and additional layouts follow the first release.
+M1 through M7.45, M7.47.1–M7.47.41, M7.51.1–M7.51.3 and M7.52.1–M7.52.44, M7.52.47–M7.52.51 and M7.53–M7.55 are complete. M7.52.45 and M7.52.46 are deferred. M7.46, M7.48–M7.50 and M8 await separate approval. PWA and additional layouts follow the first release.
 
 ## Ideas for later review
 

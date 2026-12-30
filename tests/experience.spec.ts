@@ -86,6 +86,7 @@ test('board exports actual PNG and single-page A4 PDF, including frame preview',
   await d.getByText('Frame on board').click()
   for(const [preset,w,h] of [['A4 print',2480,3508],['Desktop wallpaper',3840,2160],['Phone wallpaper',1440,2560],['Custom',800,600]] as const){
     await d.getByText(preset,{exact:true}).click()
+    await expect(d.getByLabel('Branding')).toHaveValue(preset.includes('wallpaper')?'symbol':'signature')
     if(preset==='Custom'){
       await d.getByLabel('Width').fill('800')
       await d.getByLabel('Height').fill('600')

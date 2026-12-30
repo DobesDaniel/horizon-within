@@ -3,7 +3,7 @@ import type {Board,Background,Output} from '../domain/vision'
 import {useEffect,useRef,useState,type RefObject} from 'react'
 import {createPortal} from 'react-dom'
 import {useTranslation} from 'react-i18next'
-import {bounds,guide,pdf,render,type Card} from '../application/boardExport'
+import {bounds,guide,pdf,render,signatures,type Signature,type Card} from '../application/boardExport'
 import type {BoardStore} from '../application/BoardStore'
 import {branding} from '../config/branding'
 
@@ -12,6 +12,9 @@ export function ExportBoard({cards,store,viewport,view,background,output,pinned,
   const {t}=useTranslation()
   const modal=useRef<HTMLDialogElement>(null)
   const [preset,setPreset]=useState<string>(output?.preset??'printA4')
+  const [marks,setMarks]=useState<Record<string,Signature>>({
+    printA4:'signature',desktop:'symbol',phone:'symbol',custom:'signature',
+  })
   const [wide,setWide]=useState(!!output&&output.width>output.height&&output.preset==='printA4')
   const [custom,setCustom]=useState(output?.preset==='custom'?[output.width,output.height]:[1920,1080])
   const [margin,setMargin]=useState(pinned?.margin??10)
@@ -45,7 +48,7 @@ export function ExportBoard({cards,store,viewport,view,background,output,pinned,
     try{
       const area=frame?{x:(rect.x+inset-view.x)/view.z,y:(rect.y+inset-view.y)/view.z,
         width:(rect.width-2*inset)/view.z,height:(rect.height-2*inset)/view.z}:bounds(cards)
-      const canvas=await render(cards,store,width,height,pad,area,!asPdf&&transparent?'':paper,show,t,useBg&&(asPdf||!transparent)?background:undefined)
+      const canvas=await render(cards,store,width,height,pad,area,!asPdf&&transparent?'':paper,show,t,useBg&&(asPdf||!transparent)?background:undefined,marks[preset])
       const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,asPdf?'image/jpeg':'image/png',.95))
       if(!blob)throw Error()
       setPreview(URL.createObjectURL(blob))
@@ -85,6 +88,14 @@ export function ExportBoard({cards,store,viewport,view,background,output,pinned,
             {preset==='custom'&&<><div className="horizon-row">{custom.map((n,i)=><label key={i}>{t(i?'heightBox':'widthBox')}
               <input required type="number" min="64" max="8192" value={n||''} onChange={e=>setCustom(custom.map((v,j)=>i===j?Number(e.target.value):v))}/></label>)}</div>
               <small>{t('limitSize')}</small><label><input type="checkbox" checked={asPdf} onChange={e=>setPdf(e.target.checked)}/>PDF</label></>}
+            <label>{t('exportMark')}
+              <select value={marks[preset]} onChange={event=>{
+                const mark=signatures.find(id=>id===event.target.value)
+                if(mark)setMarks({...marks,[preset]:mark})
+              }}>
+                {signatures.map(id=><option key={id} value={id}>{t('mark_'+id)}</option>)}
+              </select>
+            </label>
             <label><input type="checkbox" checked={show} onChange={e=>setShow(e.target.checked)}/>{t('showResults')}</label>
             {!asPdf&&<label><input type="checkbox" checked={transparent} onChange={e=>setTransparent(e.target.checked)}/>{t('transparent')}</label>}
             {background&&(asPdf||!transparent)&&<label><input type="checkbox" checked={useBg} onChange={e=>setUseBg(e.target.checked)}/>{t('useBg')}</label>}

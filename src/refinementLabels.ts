@@ -1,4 +1,5 @@
 export const uxEn={
+  exportMark:'Branding',mark_none:'None',mark_symbol:'Symbol',mark_signature:'Signature',mark_tagline:'Tagline',
   trackerAppearance:'Tracker cards · Grid view',trackerStyle:'Card style',trackerColor:'Color source',trackerModule:'Module',trackerCategory:'Category',
   tracker_simple:'Simple',tracker_accent:'Accent',tracker_tinted:'Tinted',tracker_colored:'Colored',trackerFallback:'Cards without a category use the module color.',
   horizonExtended:'Horizon Extended',appPalette:'App palette',appearanceTitle:'Appearance',moduleColors:'Module colors',resetAppearance:'Reset appearance',
@@ -8,6 +9,7 @@ export const uxEn={
   exportBoard:'Export board',printA4:'A4 print',desktop:'Desktop wallpaper',phone:'Phone wallpaper',landscape:'Landscape',margin:'Margins (mm)',frame:'Frame on board',hideFrame:'Hide frame',preview:'Preview',download:'Download',exportFailed:'Could not render this board. Check images or reduce the output size.',frameHelp:'Pan and zoom inside the guide, then preview again.',paper:'Background',transparent:'Transparent',showResults:'Show linked progress',closeWindow:'Close',discard:'Discard changes',discardHint:'Discard unsaved changes?',limitSize:'64–8192 px per side, up to 16 megapixels.',
 }
 export const uxCs:typeof uxEn={
+  exportMark:'Podpis na exportu',mark_none:'Bez podpisu',mark_symbol:'Symbol',mark_signature:'Podpis',mark_tagline:'Podpis se sloganem',
   trackerAppearance:'Karty cílů a výzev · Mřížka',trackerStyle:'Styl karty',trackerColor:'Zdroj barvy',trackerModule:'Modul',trackerCategory:'Kategorie',
   tracker_simple:'Jednoduchý',tracker_accent:'Akcent',tracker_tinted:'Podbarvený',tracker_colored:'Barevný',trackerFallback:'Karty bez kategorie používají barvu modulu.',
   horizonExtended:'Horizon Extended',appPalette:'Paleta aplikace',appearanceTitle:'Vzhled',moduleColors:'Barvy modulů',resetAppearance:'Obnovit výchozí vzhled',

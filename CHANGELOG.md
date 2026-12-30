@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### M7.55
+
+- Added optional Symbol, Signature and Tagline branding to Vision Board previews and downloads. Choose None for an unsigned export.
+- A4 and custom sizes default to Signature. Both wallpaper formats default to Symbol.
+
 ### M7.54
 
 - Added Simple, Accent, Tinted and Colored grid cards for goals and challenges, with separate style and color settings for each tracker.

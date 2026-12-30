@@ -10,6 +10,11 @@ export const branding = {
     glow:['#ffe486','#ecc66c','#fed17e'],
     glowOpacity:.55,
   },
+  exportMarks:{
+    symbol:['symbol.svg','symbol-dark.svg'],
+    signature:['logo.svg','logo-dark.svg'],
+    tagline:['tagline.svg','tagline-dark.svg'],
+  },
   darkSymbol:import.meta.env.BASE_URL+'brand/symbol-dark.svg',
   symbol:import.meta.env.BASE_URL+'brand/symbol.svg',
   repository:'https://github.com/DobesDaniel/horizon-within',

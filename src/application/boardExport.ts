@@ -1,3 +1,5 @@
+import {branding} from '../config/branding'
+import {luminance} from '../domain/palettes'
 import {backdropColor,cardInk,transparentCard,type Pixels} from '../domain/boardColors'
 import {imageSample} from './imageSample'
 import {displayBody,type Background,type Box,type VisionItem} from '../domain/vision'
@@ -22,14 +24,41 @@ export function guide(width:number,height:number,aspect:number):Region{
   return {x:(width-w)/2,y:(height-w/aspect)/2,width:w,height:w/aspect}
 }
 
+export const signatures=['none','symbol','signature','tagline'] as const
+export type Signature=typeof signatures[number]
+
+async function drawSignature(ctx:CanvasRenderingContext2D,mark:Exclude<Signature,'none'>,x:number,y:number,height:number){
+  const width=height*(mark==='symbol'?1:420/96)
+  const left=x-width,top=y-height
+  // Sample the rendered footer, including gradients and cropped background images.
+  const pixels=ctx.getImageData(left,top,Math.ceil(width),Math.ceil(height)).data
+  let sum=0
+  for(let i=0;i<pixels.length;i+=4){
+    const alpha=pixels[i+3]/255
+    sum+=alpha*luminance(pixels[i]*65536+pixels[i+1]*256+pixels[i+2])+1-alpha
+  }
+  const dark=sum*4/pixels.length<.23
+  const image=new Image()
+  image.src=import.meta.env.BASE_URL+'brand/'+branding.exportMarks[mark][dark?1:0]
+  await image.decode()
+  ctx.save()
+  ctx.globalAlpha=.9
+  ctx.drawImage(image,left,top,width,height)
+  ctx.restore()
+}
+
 export async function render(cards:Card[],store:BoardStore,width:number,height:number,margin:number,
-  region:Region,background:string,results:boolean,t:(key:string)=>string,bg?:Background) {
+  region:Region,background:string,results:boolean,t:(key:string)=>string,bg?:Background,mark:Signature='none') {
   const canvas=document.createElement('canvas')
   canvas.width=width;canvas.height=height
   const ctx=canvas.getContext('2d')!
   if(background){ctx.fillStyle=background;ctx.fillRect(0,0,width,height)}
   const w=width-2*margin,h=height-2*margin
-  const scale=Math.min(w/region.width,h/region.height)
+  const unit=Math.min(w,h)
+  const gap=unit*.022
+  const markHeight=unit*(mark==='symbol'?.066:.079)
+  const contentHeight=mark==='none'?h:h-markHeight-2*gap
+  const scale=Math.min(w/region.width,contentHeight/region.height)
   ctx.beginPath();ctx.rect(margin,margin,w,h);ctx.clip()
   let pixels:Pixels|undefined
   if(bg){
@@ -52,7 +81,15 @@ export async function render(cards:Card[],store:BoardStore,width:number,height:n
       ctx.fillRect(margin,margin,w,h)
     }
   }
-  ctx.translate(width/2,height/2);ctx.scale(scale,scale)
+  if(mark!=='none'){
+    await drawSignature(ctx,mark,width-margin-gap,height-margin-gap,markHeight)
+    // Keep the original frame crop when scaling the composition above the footer.
+    const rw=region.width*scale,rh=region.height*scale
+    ctx.beginPath()
+    ctx.rect((width-rw)/2,margin+(contentHeight-rh)/2,rw,rh)
+    ctx.clip()
+  }
+  ctx.translate(width/2,margin+contentHeight/2);ctx.scale(scale,scale)
   ctx.translate(-region.x-region.width/2,-region.y-region.height/2)
   for(const {item,goal,box:b,category} of cards){
     ctx.save()
@@ -60,7 +97,7 @@ export async function render(cards:Card[],store:BoardStore,width:number,height:n
     ctx.translate(-b.width/2,-b.height/2)
     ctx.beginPath();ctx.roundRect(0,0,b.width,b.height,16)
     const x=.5+(b.x+b.width/2-region.x-region.width/2)*scale/w
-    const y=.5+(b.y+b.height/2-region.y-region.height/2)*scale/h
+    const y=contentHeight/(2*h)+(b.y+b.height/2-region.y-region.height/2)*scale/h
     const automatic=cardInk(item,backdropColor(bg,x,y,w/h,pixels)??background)
     if(!transparentCard(item)){
       ctx.fillStyle=item.paper||(item.kind==='quote'?'#dcefe9':'#ffffff');ctx.fill()
