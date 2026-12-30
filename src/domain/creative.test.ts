@@ -1,3 +1,7 @@
+import {composition,generator} from './composition'
+import {fitCard} from './cardText'
+import {derivedBackground,backdropColor,cardInk,resolveBackground} from './boardColors'
+import {arrange,batchStyle,moved} from './cardGroup'
 import {presets,luminance,contrastInk,generatePalette,palettePaper} from './palettes'
 import {branding} from '../config/branding'
 import {test,expect} from 'vitest'
@@ -27,7 +31,9 @@ test('all layout styles keep content, layer order, fixed cards and the title',()
     expect(draft.items).toEqual(board.items)
     expect(draft.freeform.order).toEqual(board.freeform.order)
     expect(draft.freeform.boxes['4']).toEqual(board.freeform.boxes['4'])
-    expect(draft.freeform.boxes['7'].y).toBeLessThan(draft.freeform.boxes['2'].y)
+    const title=draft.freeform.boxes['7']
+    const neighbors=draft.items.filter(i=>!i.locked&&!i.boardTitle).map(i=>draft.freeform.boxes[i.id])
+    expect(neighbors.every(b=>b.y>=title.y+title.height)).toBe(true)
     expect(design(board,options)).toEqual(draft)
     const boxes=Object.values(draft.freeform.boxes)
     for(const [i,a] of boxes.entries())for(const b of boxes.slice(i+1)){
@@ -133,8 +139,8 @@ test('palette application balances cards, protects photos and locks, and matches
   const palette=presets.ocean
   const draft=design(board,{...initialDesign,palette,matchBackground:true})!
   expect(draft.palette).toEqual(palette)
-  expect(draft.background).toEqual({kind:'solid',color:palette[4]})
-  expect(draft.items[7].ink).toBe(contrastInk(palette[4]))
+  expect(draft.background).toMatchObject({auto:expect.any(String)})
+  expect(draft.items[7].ink).toBe(board.items[7].ink)
   for(const i of [0,4])expect(draft.items[i]).toEqual(board.items[i])
   const counts=palette.map(color=>draft.items.filter(item=>item.paper===color).length)
   expect(counts.reduce((a,b)=>a+b)).toBe(9)
@@ -159,4 +165,128 @@ test('quotation marks default on for legacy quotes and only accept boolean overr
   expect(displayBody({...item,kind:'note'})).toBe('Content 0')
   Object.assign(item,{showQuotes:'false'})
   expect(validateBoard(board)).toBe(false)
+})
+
+test('group changes preserve independent fields and respect separate locks',()=>{
+  const board=fixture()
+  board.items[0].designLocked=true
+  board.items[1].positionLocked=true
+  const ids=['0','1','4']
+  const next=batchStyle(board,ids,{bold:!board.items[1].bold})
+  expect(next.items[1]).toEqual({...board.items[1],bold:!board.items[1].bold})
+  for(const i of [0,2,4])expect(next.items[i]).toEqual(board.items[i])
+  for(const arrangement of ['structured','natural','playful'] as const){
+    const changed=design(board,{...initialDesign,layout:'collage',arrangement,keepText:false,palette:['#abcdef']})!
+    expect(changed.items[0]).toEqual(board.items[0])
+    expect(changed.freeform.boxes['1']).toEqual(board.freeform.boxes['1'])
+    expect(validateBoard(changed)).toBeTruthy()
+  }
+})
+test('group movement clamps shared deltas and distribution preserves the outside edges',()=>{
+  const boxes=fixture().freeform.boxes
+  const ids=['0','2','3']
+  const result=moved(boxes,ids,10000,-10)
+  expect(result['3'].x-result['0'].x).toBe(900)
+  expect(result['1']).toEqual(boxes['1'])
+  expect(arrange(boxes,ids,'spreadX')['2'].x).toBe(450)
+  expect(arrange(boxes,ids,'scale',1.1)['2'].width).toBe(286)
+})
+
+test('multi-image delete and undo restore both assets together',async()=>{
+  const {store,images}=demoBoardStorage(new Map(),new Map())
+  const before=fixture()
+  const uploads=['one','two'].map((id,index)=>{
+    const blob=new Blob([id])
+    const picture={id,mime:'image/png',width:10,height:10,bytes:blob.size}
+    before.items[index]={...before.items[index],kind:'image',alt:id,picture}
+    return {picture,blob}
+  })
+  await expect(store.save(before,uploads.slice(1))).rejects.toThrow()
+  expect(images.size).toBe(0)
+  const saved=await store.save(before,uploads)
+  const empty=await saveStep(store,saved,{...emptyBoard(saved.scope),revision:saved.revision})
+  expect(images.size).toBe(0)
+  const restored=await saveStep(store,empty,empty,undefined,'undo')
+  expect(boardPictures(restored)).toHaveLength(2)
+  expect([...images.keys()]).toEqual(['one','two'])
+  await saveStep(store,restored,restored,undefined,'redo')
+  expect(images.size).toBe(0)
+})
+
+test('adaptive tones stay distinct and manual colors stay fixed',()=>{
+  for(const palette of Object.values(presets)){
+    for(const tone of ['soft','deep','blend','deepBlend'] as const){
+      const bg=derivedBackground(palette,tone)
+      expect(validateBoard({...fixture(),background:bg})).toBe(true)
+      if(bg.kind!=='image')expect(palette).not.toContain(bg.color)
+      expect(resolveBackground(bg,presets.ocean)).toEqual(derivedBackground(presets.ocean,tone))
+    }
+  }
+  expect(resolveBackground({kind:'solid',color:'#003344'},presets.ocean)).toEqual({kind:'solid',color:'#003344'})
+  expect(validateBoard({...fixture(),designPrefs:{rotate:'false'} as never})).toBe(false)
+})
+test('transparent cards sample their local gradient and respect explicit ink',()=>{
+  const item={...fixture().items[0],paper:'transparent',ink:undefined}
+  const gradient={kind:'gradient',color:'#000000',end:'#ffffff'} as const
+  expect(cardInk(item,backdropColor(gradient,.1,.1,2))).toBe('#ffffff')
+  expect(cardInk(item,backdropColor(gradient,.9,.9,2))).toBe('#142d38')
+  expect(cardInk({...item,ink:'#123456'},'#000000')).toBe('#123456')
+})
+
+test('all five layouts shuffle geometry independently of content, palette and rotation',()=>{
+  const board=fixture()
+  for(const layout of layouts){
+    const options={...initialDesign,layout,focus:'2',ratio:1.35}
+    let current=design(board,options)!
+    for(let i=0;i<10;i++){
+      options.variant++
+      const next=design(board,options)!
+      expect(Object.values(next.freeform.boxes)).not.toEqual(Object.values(current.freeform.boxes))
+      expect(validateBoard(next)).toBe(true)
+      expect(next.items).toEqual(board.items)
+      expect(next.freeform.boxes['4']).toEqual(board.freeform.boxes['4'])
+      current=next
+    }
+  }
+})
+test('Focus preserves its lead across ring shapes and respects fixed sizes',()=>{
+  const board=fixture()
+  board.items[4].locked=false
+  for(let variant=0;variant<10;variant++){
+    const draft=design(board,{...initialDesign,layout:'focusLayout',focus:'2',variant,resize:false})!
+    const lead=draft.freeform.boxes['2']
+    expect(lead.x+lead.width/2).toBe(0)
+    expect(lead.y+lead.height/2).toBe(0)
+    for(const box of Object.values(draft.freeform.boxes)){
+      expect(box.width).toBe(260)
+      expect(box.height).toBe(200)
+    }
+  }
+})
+
+test('short last rows are redistributed and Focus uses multiple layers',()=>{
+  for(let variant=0;variant<24;variant++){
+    for(const count of [5,11,12,28]){
+      const {slots}=composition({...initialDesign,ratio:1.75,variant},count,generator(variant))
+      const rows=new Map<number,number>()
+      for(const slot of slots)rows.set(slot.y,(rows.get(slot.y)??0)+1)
+      expect(Math.min(...rows.values())).toBeGreaterThanOrEqual(2)
+      expect(Math.max(...slots.map(s=>s.w))).toBeLessThan(400)
+    }
+    const {lead,slots}=composition({...initialDesign,layout:'focusLayout',variant},27,generator(variant))
+    expect(slots).toHaveLength(27)
+    expect(lead!.w/250).toBeGreaterThanOrEqual(1.25)
+    expect(lead!.w/250).toBeLessThanOrEqual(3)
+  }
+})
+test('text measurement fits short copy, grows long cards and reports fixed overflow',()=>{
+  const item={...fixture().items[0],body:'Dream big.'}
+  const metrics={details:{},measure:(text:string,font:string)=>text.length*Number(font.match(/(\d+)px/)![1])*.6}
+  const small=fitCard(item,200,140,metrics,.3,true,true)
+  const big=fitCard(item,440,340,metrics,.3,true,true)
+  expect(big.size!).toBeGreaterThan(small.size!)
+  const long={...item,body:'More words '.repeat(30)}
+  expect(fitCard(long,200,140,metrics,.3,true,true).height).toBeGreaterThan(140)
+  expect(fitCard(long,200,140,metrics,.3,false,true).overflow).toBe(true)
+  expect(fitCard(long,200,140,metrics,.3,true,false).size).toBe(item.size)
 })

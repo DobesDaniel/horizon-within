@@ -137,3 +137,59 @@
 .palette-custom select{min-width:43px;flex:0 0 43px}
 .creative-fields:has(.palette-custom) .palette-picker{flex-basis:100%}
 .creative-fields:has(.palette-picker){align-items:flex-start}
+
+.card-marquee{position:absolute;pointer-events:none;z-index:5;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.batch-panel,.batch-panel label{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.batch-panel{width:100%;min-width:0}
+.batch-panel details{max-width:100%}
+.batch-panel details[open]{width:100%}
+.batch-panel .swatch{width:34px;height:40px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.batch-panel input[type=color]{width:44px;height:44px}
+.vision-tools .batch-panel select,.vision-tools select.zoom-level{flex:none;min-width:0!important;width:auto}
+.card-sample{max-height:100px;overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;padding:10px;border:1px solid var(--line);border-radius:12px}
+@media(max-width:600px){
+  .vision-tools.creative-tools button{flex:1 1 auto}
+  .batch-panel label{font-size:14px}
+  .batch-panel .swatch{flex:1}
+}
+
+.style-fields{display:grid;min-width:0;gap:8px}
+.style-fields:disabled{opacity:.75}
+.designBoard .layout-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.card-tools>select.period{flex:1 1 165px;max-width:min(100%,360px)}
+.vision-tools [aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:var(--wash)}
+@media(max-width:540px){
+  .designBoard .layout-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vision .vision-tools:first-of-type button{flex:1 1 28%}
+  .card-tools>select.period{max-width:100%;flex-basis:100%}
+}
+
+.creative-tools>.palette-picker{flex:1 1 216px;max-width:290px}
+.creative-tools .palette-control>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.creative-tools .palette-control [role=combobox]{margin:0;justify-content:space-between}
+.creative-tools .palette-control [role=listbox]{z-index:10}
+.creative-tools .palette-strip{flex-basis:34%}
+.creative-tools .palette-control [role=combobox]>span:first-child{font-size:14px}
+.custom-board-colors[open]{display:grid;gap:14px;width:min(400px,95vw)}
+.custom-board-colors .palette-custom{min-width:0}
+@media(max-width:600px){
+  .creative-tools>.palette-picker{max-width:none;flex-basis:100%}
+}
+
+.vision-card:has(.clear){background:transparent;box-shadow:none}
+.vision-content.clear.note{border-top:none}
+.editor .papers label:has([value=transparent]){background:repeating-conic-gradient(#8885 0 25%,transparent 25% 50%) 0 0/12px 12px}
+.tone-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tone-options button{min-width:0;overflow-wrap:anywhere}
+.tone-options span{display:block;width:100%;height:18px;border:1px solid var(--line);border-radius:5px;margin-bottom:4px}
+
+.designBoard .layout-tabs{display:flex;flex-wrap:wrap}
+.designBoard .layout-tabs button{flex:1 1 98px}
+.tone-options{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:540px){
+  .tone-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .designBoard .layout-tabs button{flex-basis:30%}
+}
+
+.board-footer>.board-export{margin-inline-start:auto}
+.board-footer>.frame-help{flex-basis:100%}

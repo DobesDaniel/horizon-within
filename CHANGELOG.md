@@ -2,6 +2,51 @@
 
 ## Unreleased
 
+### M7.52.51
+
+- Renamed the frame dismissal action to Hide frame and moved it next to Fit to view.
+
+### M7.52.50
+
+- Removed routine save notifications from Vision Board while keeping error messages and recovery controls.
+
+### M7.52.49
+
+- Grouped the card picker, multiple selection and card actions in the second Vision Board toolbar row.
+
+### M7.52.48
+
+- Moved Export board to the right of the zoom controls below the canvas and added a download icon.
+
+### M7.52.33–M7.52.44 and M7.52.47
+
+- Generate one composition per shuffle. Balance row counts, limit oversized text blocks and add layered Focus frames.
+- Remove the Horizon layout while keeping its palette. Add Deep gradient and vary matched backgrounds.
+- Measure and fit card text, preserve intermediate sizes and warn about possible clipping.
+
+### M7.52.23–M7.52.32
+
+- Generate fresh geometry across all six Design for me layouts on opening and shuffling.
+- Added circular, elliptical, rectangular and organic Focus arrangements around the lead card.
+- Compare consecutive compositions independently of card identity and retry similar results within a fixed budget.
+
+### M7.52.18–M7.52.22
+
+- Added local contrast sampling for free text and transparent cards in the editor, preview and export.
+- Remember applied design options per board and enable palette recoloring by default.
+- Added Soft, Deep and Soft gradient backgrounds with manual overrides.
+
+### M7.52.17
+
+- Replaced board palette settings with a toolbar dropdown showing active swatches. New boards follow the app palette. Existing cards keep their colors.
+
+### M7.51.1–M7.51.3 and M7.52.1–M7.52.16
+
+- Spaced goal table actions and added history trends.
+- Added board palette preferences, editable card styles, independent locks and three new layouts. Structured collage replaces Masonry.
+- Added multi-selection, group transformations and single-step undo for batches containing images.
+- Added zoom presets, selection fitting and saved output guides. Removed the board category filter.
+
 ### M7.47.27–M7.47.41
 
 - Moved view selection into the header and added mobile gestures and in-session navigation memory.

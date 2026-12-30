@@ -1,3 +1,4 @@
+import {moved} from '../domain/cardGroup'
 import {Lock} from 'lucide-react'
 import {useEffect,useRef,useState,type PointerEvent,type ReactNode} from 'react'
 import {useTranslation} from 'react-i18next'
@@ -5,7 +6,7 @@ import {bound,clamp,type Box} from '../domain/vision'
 
 type Point={x:number,y:number}
 type View=Point & {z:number}
-type Drag={view:View,start:Point,id:string,rotate:boolean,resize:boolean,distance:number,box?:Box}
+type Drag={marquee?:boolean,view:View,start:Point,id:string,rotate:boolean,resize:boolean,distance:number,box?:Box}
 function gesture(points:Map<number,Point>) {
   const [a,b]=points.values()
   return b ? {start:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
@@ -44,15 +45,21 @@ export function useCanvas() {
 }
 
 type Props={
-  backdrop:ReactNode,locked:(id:string)=>boolean,canvas:ReturnType<typeof useCanvas>,ids:string[],boxes:Record<string,Box>,selected:string,busy:boolean,
-  edit:(id:string)=>void,menu:(id:string,x:number,y:number)=>void,select:(id:string)=>void,save:(id:string,box:Box)=>void,render:(id:string)=>ReactNode,empty:string
+  exportControl:ReactNode
+  group:string[],multi:boolean,pick:(ids:string[])=>void,saveGroup:(boxes:Record<string,Box>)=>void,backdrop:ReactNode,locked:(id:string)=>boolean,canvas:ReturnType<typeof useCanvas>,ids:string[],boxes:Record<string,Box>,selected:string,busy:boolean,
+  edit:(id:string)=>void,menu:(id:string,x:number,y:number)=>void,select:(id:string)=>void,save:(id:string,box:Box)=>void,render:(id:string,box:Box)=>ReactNode,empty:string
 }
-export function BoardCanvas({backdrop,locked,edit,menu,canvas,ids,boxes,selected,busy,select,save,render,empty}:Props) {
+export function BoardCanvas({exportControl,group,multi,pick,saveGroup,backdrop,locked,edit,menu,canvas,ids,boxes,selected,busy,select,save,render,empty}:Props) {
   const {t}=useTranslation()
   const {viewport,view,setView,fit,center}=canvas
   const points=useRef(new Map<number,Point>())
   const drag=useRef<Drag|undefined>(undefined)
   const [preview,setPreview]=useState<{id:string,box:Box}>()
+  const [rect,mark]=useState<{left:number,top:number,width:number,height:number}>()
+  const toggle=(id:string)=>pick(group.includes(id)?group.filter(v=>v!==id):[...group,id])
+  const movable=group.filter(id=>!locked(id))
+  const shifted=(id:string,b:Box)=>moved(boxes,movable,b.x-boxes[id].x,b.y-boxes[id].y)
+  const previewBoxes=preview&&group.length>1&&group.includes(preview.id)?shifted(preview.id,preview.box):boxes
   function track(e:PointerEvent<HTMLDivElement>) {
     const rect=e.currentTarget.getBoundingClientRect()
     points.current.set(e.pointerId,{x:e.clientX-rect.left,y:e.clientY-rect.top})
@@ -85,11 +92,13 @@ export function BoardCanvas({backdrop,locked,edit,menu,canvas,ids,boxes,selected
     cancelHold()
     const target=e.target as HTMLElement
     const id=points.current.size ? '' : target.closest<HTMLElement>('[data-item]')?.dataset.item ?? ''
+    if(id&&(e.ctrlKey||e.metaKey||e.shiftKey||multi&&!group.includes(id))){toggle(id);return}
     e.currentTarget.setPointerCapture(e.pointerId)
     setPreview(undefined)
-    drag.current={view,id,rotate:target.hasAttribute('data-rotate'),resize:target.hasAttribute('data-resize'),...track(e)}
-    if (points.current.size===1) select(id)
-    if(id&&e.pointerType==='touch'&&!drag.current.resize&&!drag.current.rotate){
+    mark(undefined)
+    drag.current={marquee:!id&&(e.shiftKey||multi)&&!points.current.size,view,id,rotate:target.hasAttribute('data-rotate'),resize:target.hasAttribute('data-resize'),...track(e)}
+    if(points.current.size===1&&!drag.current.marquee&&!group.includes(id))select(id)
+    if(id&&!multi&&group.length<2&&e.pointerType==='touch'&&!drag.current.resize&&!drag.current.rotate){
       const {clientX,clientY}=e
       hold.current=window.setTimeout(()=>openMenu(id,clientX,clientY),500)
     }
@@ -98,6 +107,10 @@ export function BoardCanvas({backdrop,locked,edit,menu,canvas,ids,boxes,selected
     const d=drag.current
     if (!d || !points.current.has(e.pointerId)) return
     const {start:a,distance}=track(e)
+    if(d.marquee){
+      mark({left:Math.min(d.start.x,a.x),top:Math.min(d.start.y,a.y),width:Math.abs(d.start.x-a.x),height:Math.abs(d.start.y-a.y)})
+      return
+    }
     if (!d.id) return setView(zoom(d.view,d.start,a,distance/d.distance))
     const dx=(a.x-d.start.x)/d.view.z,dy=(a.y-d.start.y)/d.view.z
     if(locked(d.id)){if(Math.hypot(dx,dy)*d.view.z>3){cancelHold();drag.current=undefined}return}
@@ -126,6 +139,20 @@ export function BoardCanvas({backdrop,locked,edit,menu,canvas,ids,boxes,selected
     const d=drag.current
     drag.current=undefined
     setPreview(undefined)
+    mark(undefined)
+    if(d?.marquee&&e.type==='pointerup'){
+      if(rect)pick(ids.filter(id=>{
+        const b=boxes[id],x=view.x+b.x*view.z,y=view.y+b.y*view.z
+        return x<rect.left+rect.width&&x+b.width*view.z>rect.left&&y<rect.top+rect.height&&y+b.height*view.z>rect.top
+      }))
+      else pick([])
+      return
+    }
+    if(d?.id&&!d.box&&e.type==='pointerup'&&(multi||group.length>1)){
+      if(multi)toggle(d.id)
+      else select(d.id)
+      return
+    }
     if(d?.id&&!d.resize&&!d.box&&e.type==='pointerup'){
       const key=(d.rotate?'angle:':'card:')+d.id
       if(lastTap.current.key===key&&e.timeStamp-lastTap.current.time<400){
@@ -134,24 +161,28 @@ export function BoardCanvas({backdrop,locked,edit,menu,canvas,ids,boxes,selected
         lastTap.current.key=''
       }else lastTap.current={key,time:e.timeStamp}
     }else lastTap.current.key=''
-    if (d?.box && e.type==='pointerup') save(d.id,d.box)
+    if (d?.box && e.type==='pointerup'){
+      if(group.length>1&&group.includes(d.id))saveGroup(shifted(d.id,d.box))
+      else save(d.id,d.box)
+    }
   }
   return <>
     <div className="vision-window" ref={viewport} onPointerDown={start} onPointerMove={move}
       onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}>
       {backdrop}
+      {rect&&<div className="card-marquee" style={rect}/>}
       {!ids.length && <p>{empty}</p>}
       <div className="vision-plane" style={{transform:'translate('+view.x+'px,'+view.y+'px) scale('+view.z+')'}}>
         {ids.map(id=>{
-          const box=preview?.id===id ? preview.box : boxes[id]
-          return <button type="button" className="vision-card" data-item={id} key={id} aria-pressed={selected===id}
+          const box=previewBoxes!==boxes?previewBoxes[id]:preview?.id===id ? preview.box : boxes[id]
+          return <button type="button" className="vision-card" data-item={id} key={id} aria-pressed={group.includes(id)}
             style={{left:box.x,top:box.y,width:box.width,height:box.height,transform:'rotate('+box.angle+'deg)'}}
             onContextMenu={e=>{
               e.preventDefault()
               if(!busy&&!points.current.size)openMenu(id,e.clientX,e.clientY)
             }}
             onFocus={e=>{if(e.currentTarget.matches(':focus-visible')) fit([boxes[id]])}}
-            onClick={e=>{if (!e.detail) select(id)}}
+            onClick={e=>{if(!e.detail){if(multi||e.ctrlKey||e.metaKey)toggle(id);else select(id)}}}
             onKeyDown={e=>{
               if(!busy&&e.key==='F10'&&e.shiftKey){
                 e.preventDefault()
@@ -163,23 +194,30 @@ export function BoardCanvas({backdrop,locked,edit,menu,canvas,ids,boxes,selected
               if (!delta[e.key] || busy || locked(id)) return
               e.preventDefault()
               const [x,y]=delta[e.key],step=e.shiftKey?10:1
+              if(group.length>1&&group.includes(id)){saveGroup(moved(boxes,movable,x*step,y*step));return}
               select(id)
               save(id,bound({...box,x:box.x+x*step,y:box.y+y*step}))
             }}>
-            {render(id)}
+            {render(id,box)}
             {locked(id)&&<span className="card-lock" title={t('locked')}><Lock size={16}/></span>}
-            {selected===id&&!locked(id)&&<span data-rotate="" aria-hidden="true" title={t('angle')} style={{transform:'translateX(-50%) scale('+clamp(1/view.z,.5,3)+')'}}>↻</span>}
-            {selected===id && !locked(id) && <span data-resize="" aria-hidden="true" style={{transform:'scale('+clamp(1/view.z,.5,3)+')'}}>↘</span>}
+            {!multi&&group.length<2&&selected===id&&!locked(id)&&<span data-rotate="" aria-hidden="true" title={t('angle')} style={{transform:'translateX(-50%) scale('+clamp(1/view.z,.5,3)+')'}}>↻</span>}
+            {!multi&&group.length<2&&selected===id && !locked(id) && <span data-resize="" aria-hidden="true" style={{transform:'scale('+clamp(1/view.z,.5,3)+')'}}>↘</span>}
           </button>
         })}
       </div>
     </div>
-    <div className="vision-tools">
+    <div className="vision-tools board-footer">
       <button className="period" aria-label={t('zoomOut')} onClick={()=>setView(zoom(view,center(),center(),.8))}>−</button>
-      <span>{Math.round(view.z*100)}%</span>
+      <select className="period zoom-level" aria-label={t('zoomLevel')} value="" onChange={e=>{if(e.target.value)setView(zoom(view,center(),center(),Number(e.target.value)/100/view.z))}}>
+        <option value="">{Math.round(view.z*100)}%</option>
+        {[25,50,75,100,125,150,200].map(n=><option key={n} value={n}>{n}%</option>)}
+      </select>
       <button className="period" aria-label={t('zoomIn')} onClick={()=>setView(zoom(view,center(),center(),1.25))}>+</button>
+      <button className="period" onClick={()=>setView(zoom(view,center(),center(),1/view.z))}>100%</button>
+      {group.length>0&&<button className="period" onClick={()=>fit(group.map(id=>boxes[id]))}>{t('fitSelection')}</button>}
       <button className="period" onClick={()=>fit(ids.map(id=>boxes[id]))}>{t('fitBoard')}</button>
+      {exportControl}
     </div>
-    <small>{t('boardHelp')}</small>
+    <small>{t('boardHelp')} {t('zoomHelp')}</small>
   </>
 }

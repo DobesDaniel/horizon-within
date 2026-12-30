@@ -125,13 +125,69 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M7.48 | Idea Pool / Notes | Proposed, pending approval |
 | M7.49 | Statistics and insights | Proposed, pending approval |
 | M7.50 | Comprehensive UX/UI audit | Proposed, pending approval |
+| M7.51.1 | Goal table spacing and actions | Complete |
+| M7.51.2 | Progress history trends | Complete |
+| M7.51.3 | Goal Tracker regression checks | Complete |
+| M7.52.1 | Card picker and contextual toolbar | Complete |
+| M7.52.2 | Board palette preferences | Complete |
+| M7.52.3 | Creative tool defaults | Complete |
+| M7.52.4 | Card design preview and reset | Complete |
+| M7.52.5 | Independent design controls | Complete |
+| M7.52.6 | Position and design locks | Complete |
+| M7.52.7 | Collage arrangements | Complete |
+| M7.52.8 | Bento, Editorial and Horizon | Complete |
+| M7.52.9 | Multiple selection | Complete |
+| M7.52.10 | Partial style edits | Complete |
+| M7.52.11 | Group operations | Complete |
+| M7.52.12 | Alignment and distribution | Complete |
+| M7.52.13 | Zoom and fit controls | Complete |
+| M7.52.14 | Saved output guide | Complete |
+| M7.52.15 | Touch selection and responsive tools | Complete |
+| M7.52.16 | History, documentation and regression checks | Complete |
+| M7.52.17 | Simplified board palette in the toolbar | Complete |
+| M7.52.18 | Automatic text contrast | Complete |
+| M7.52.19 | Per-board design preferences | Complete |
+| M7.52.20 | Default palette recoloring | Complete |
+| M7.52.21 | Adaptive board backgrounds | Complete |
+| M7.52.22 | Visual consistency and regression tests | Complete |
+| M7.52.23 | Seeded composition generation | Complete |
+| M7.52.24 | Focus orbit and frame variations | Complete |
+| M7.52.25 | Balanced grid variations | Complete |
+| M7.52.26 | Creative collage density and spacing | Complete |
+| M7.52.27 | Bento subdivisions | Complete |
+| M7.52.28 | Editorial leads and columns | Complete |
+| M7.52.29 | Horizon bands and waves | Complete |
+| M7.52.30 | Geometry comparison and shuffle retries | Complete |
+| M7.52.31 | Placement, overlap and lock checks | Complete |
+| M7.52.32 | Composition regression tests and documentation | Complete |
+| M7.52.33 | Balanced row alignment | Complete |
+| M7.52.34 | Short-card size limits | Complete |
+| M7.52.35 | Content-aware collage sizing | Complete |
+| M7.52.36 | Geometric Focus frames | Complete |
+| M7.52.37 | Variable lead proportions | Complete |
+| M7.52.38 | Multiple Focus layers | Complete |
+| M7.52.39 | Retire Horizon layout | Complete |
+| M7.52.40 | Derived background variation | Complete |
+| M7.52.41 | Deep gradient | Complete |
+| M7.52.42 | Text measurement | Complete |
+| M7.52.43 | Adaptive font sizes | Complete |
+| M7.52.44 | Card growth and overflow warnings | Complete |
+| M7.52.45 | Multi-candidate scoring | Deferred indefinitely |
+| M7.52.46 | Multi-candidate optimization | Deferred indefinitely |
+| M7.52.47 | Single-pass shuffle regression checks and documentation | Complete |
+| M7.52.48 | Vision Board export toolbar placement | Complete |
+| M7.52.49 | Vision Board card selection and actions row | Complete |
+| M7.52.50 | Silent Vision Board autosave | Complete |
+| M7.52.51 | Hide frame beside Fit to view | Complete |
 | M8 | Cloud | Approved hosting, email recovery, RLS, quotas and account isolation |
 | M9 | Landing and polish | Review accessibility, responsiveness and performance. Apply the W5.3 identity to the landing page |
 | M10 | Release readiness | CI, security checks, licensing and approved deployment |
 
-M1 through M7.45 and M7.47.1–M7.47.41 are complete. M7.46, M7.48–M7.50 and M8 await separate approval. PWA and additional layouts follow the first release.
+M1 through M7.45, M7.47.1–M7.47.41, M7.51.1–M7.51.3 and M7.52.1–M7.52.44 and M7.52.47–M7.52.51 are complete. M7.52.45 and M7.52.46 are deferred. M7.46, M7.48–M7.50 and M8 await separate approval. PWA and additional layouts follow the first release.
 
 ## Ideas for later review
+
+- **Vision Board output layouts (after the first release)** — Explore adapting each Design for me layout to phone and desktop wallpapers and A4 printing. Preview optional space for clocks, icons and taskbars, plus portrait or landscape print margins. Consider a minimalist Wallpaper layout and direct export without changing the saved board. Deferred for review, with no milestone assigned.
 
 - Calendar currently has a navigation placeholder only. Full event views and calendar actions remain deferred.
 

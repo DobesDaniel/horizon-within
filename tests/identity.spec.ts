@@ -26,7 +26,8 @@ test('appearance reset preserves language and board content across palettes',asy
   await page.getByRole('combobox').selectOption('en')
   await page.locator('nav a').nth(4).click()
   await page.getByRole('button',{name:'Board background'}).click()
-  await expect(swatches).toHaveAttribute('title',saved!)
+  await expect(swatches).not.toHaveAttribute('title',saved!)
+  await expect(swatches).toHaveAttribute('title',/#034f45/)
 })
 
 test('signature themes render the same demo at desktop and mobile widths',async({page})=>{

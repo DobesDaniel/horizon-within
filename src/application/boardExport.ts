@@ -1,4 +1,5 @@
-import {contrastInk} from '../domain/palettes'
+import {backdropColor,cardInk,transparentCard,type Pixels} from '../domain/boardColors'
+import {imageSample} from './imageSample'
 import {displayBody,type Background,type Box,type VisionItem} from '../domain/vision'
 import type {BoardStore} from './BoardStore'
 import {progress,localDay,type Goal} from '../domain/goals'
@@ -30,6 +31,7 @@ export async function render(cards:Card[],store:BoardStore,width:number,height:n
   const w=width-2*margin,h=height-2*margin
   const scale=Math.min(w/region.width,h/region.height)
   ctx.beginPath();ctx.rect(margin,margin,w,h);ctx.clip()
+  let pixels:Pixels|undefined
   if(bg){
     if(bg.kind==='image'){
       const blob=await store.image(bg.picture.id)
@@ -37,10 +39,12 @@ export async function render(cards:Card[],store:BoardStore,width:number,height:n
       const bitmap=await createImageBitmap(blob)
       const scale=Math.max(w/bitmap.width,h/bitmap.height)
       ctx.drawImage(bitmap,(width-bitmap.width*scale)/2,(height-bitmap.height*scale)/2,bitmap.width*scale,bitmap.height*scale)
+      pixels=imageSample(bitmap)
       bitmap.close()
     }else{
       if(bg.kind==='gradient'){
-        const gradient=ctx.createLinearGradient(margin,margin,width-margin,height-margin)
+        const dx=w*h*h/(w*w+h*h),dy=h*w*w/(w*w+h*h)
+        const gradient=ctx.createLinearGradient(width/2-dx,height/2-dy,width/2+dx,height/2+dy)
         gradient.addColorStop(0,bg.color)
         gradient.addColorStop(1,bg.end)
         ctx.fillStyle=gradient
@@ -55,7 +59,10 @@ export async function render(cards:Card[],store:BoardStore,width:number,height:n
     ctx.translate(b.x+b.width/2,b.y+b.height/2);ctx.rotate(b.angle*Math.PI/180)
     ctx.translate(-b.width/2,-b.height/2)
     ctx.beginPath();ctx.roundRect(0,0,b.width,b.height,16)
-    if(item.kind!=='freeText'){
+    const x=.5+(b.x+b.width/2-region.x-region.width/2)*scale/w
+    const y=.5+(b.y+b.height/2-region.y-region.height/2)*scale/h
+    const automatic=cardInk(item,backdropColor(bg,x,y,w/h,pixels)??background)
+    if(!transparentCard(item)){
       ctx.fillStyle=item.paper||(item.kind==='quote'?'#dcefe9':'#ffffff');ctx.fill()
       ctx.strokeStyle='#c9d8d6';ctx.stroke()
     }
@@ -64,12 +71,12 @@ export async function render(cards:Card[],store:BoardStore,width:number,height:n
     const lines:{text:string,font:string,color:string,height:number}[]=[]
     function add(value:string|undefined,font:string,color:string,lineHeight:number){
       if(!value)return
-      color=item.ink||(item.paper?contrastInk(item.paper):color)
-      if(item.font&&item.size){
+      color=automatic||color
+      if(item.size){
         const small=lineHeight<=20
         const size=small?Math.round(item.size*.83):item.size
         const bold=item.bold||font.startsWith('bold')
-        font=(item.italic?'italic ':'')+(bold?'bold ':'')+size+'px "'+item.font+'"'
+        font=((item.italic??item.kind==='quote')?'italic ':'')+(bold?'bold ':'')+size+'px "'+(item.font??(item.kind==='quote'?'Georgia':'Segoe UI'))+'"'
         lineHeight=size*1.35
       }
       ctx.font=font
@@ -79,7 +86,14 @@ export async function render(cards:Card[],store:BoardStore,width:number,height:n
           if(line&&ctx.measureText(line+word).width>b.width-32){
             lines.push({text:line,font,color,height:lineHeight});line=''
           }
-          line+=word
+          if(ctx.measureText(word).width>b.width-32){
+            for(const letter of word){
+              if(line&&ctx.measureText(line+letter).width>b.width-32){
+                lines.push({text:line,font,color,height:lineHeight});line=''
+              }
+              line+=letter
+            }
+          }else line+=word
         }
         lines.push({text:line,font,color,height:lineHeight})
       }
@@ -112,6 +126,9 @@ export async function render(cards:Card[],store:BoardStore,width:number,height:n
       ctx.drawImage(bitmap,(bitmap.width-sw)/2,(bitmap.height-sh)/2,sw,sh,pad,pad,iw,ih)
       bitmap.close()
       top=ih+24
+    }
+    if(bg?.kind==='image'&&transparentCard(item)&&!item.ink){
+      ctx.shadowColor=automatic==='#ffffff'?'#000a':'#fffa';ctx.shadowBlur=3*scale
     }
     ctx.textBaseline='top';ctx.textAlign=item.align??(quote?'center':'left')
     for(const line of lines){

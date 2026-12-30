@@ -6,4 +6,5 @@ dist/
 *.log
 coverage/
 test-results/
+test-results-groups/
 playwright-report/

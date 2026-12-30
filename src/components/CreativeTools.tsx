@@ -1,3 +1,5 @@
+import {derivedBackground,fixedBackground} from '../domain/boardColors'
+import {designFlags,type Tone} from '../domain/vision'
 import {PalettePicker,usePalette} from './PalettePicker'
 import {contrastInk, palettePaper} from '../domain/palettes'
 import {useEffect,useMemo,useRef,useState} from 'react'
@@ -23,18 +25,33 @@ export function Backdrop({bg,store}:{bg?:Background,store:BoardStore}){
 
 function DesignPanel({appColors,board,cards,store,focus,apply,busy}:Props){
   const {t}=useTranslation()
-  const [options,set]=useState({...initialDesign,focus})
+  const manual=!!board.background&&(board.background.kind==='image'||!board.background.auto)
+  const [options,set]=useState({...initialDesign,autoFit:true,focus,positions:true,recolor:true,matchBackground:!manual,...board.designPrefs})
+  const [explicit,remember]=useState({rotate:board.designPrefs?.rotate!==undefined,overlap:board.designPrefs?.overlap!==undefined})
+  const prefs=Object.fromEntries(designFlags.filter(k=>k!=='rotate'&&k!=='overlap'||explicit[k]).map(k=>[k,options[k]]))
   const [preset,pick]=useState<Output['preset']|'boardRatio'>('boardRatio')
   const [custom,resize]=useState([1920,1080])
-  const palette=usePalette()
+  const palette=usePalette(board.palette)
   const colors=palette.selection.colors
-  const [variant,setVariant]=useState(0)
+  const [variant,setVariant]=useState(()=>Math.floor(Math.random()*1_000_000_000))
   const rect=bounds(cards)
   const [width,height]=preset==='printA4'?[2480,3508]:preset==='phone'?[1440,2560]:preset==='desktop'?[3840,2160]:custom
   const output:Output|undefined=preset==='boardRatio'?undefined:{preset,width,height}
   const ratio=output?width/height:rect.width/rect.height
   const valid=!output||validOutput(output)
-  const draft=useMemo(()=>valid?design(board,{...options,ratio,variant,palette:colors}):null,[board,options,ratio,variant,valid,colors])
+  const metrics=useMemo(()=>{
+    const ctx=document.createElement('canvas').getContext('2d')!
+    const details=Object.fromEntries(cards.map(({item,goal,category})=>[item.id,{
+      category,goal:goal?goal.title+' · '+t('completed')+' '+goal.target+' / '+goal.target:undefined,
+      image:!!(item.picture||item.kind==='goalCard'&&goal?.cover)
+    }]))
+    return {details,measure:(text:string,font:string)=>{ctx.font=font;return ctx.measureText(text).width}}
+  },[cards,t])
+  const {draft,overflow}=useMemo(()=>{
+    let overflow=false
+    const draft=valid?design(board,{...options,ratio,variant,palette:colors,metrics,onOverflow:()=>{overflow=true}}):null
+    return {draft,overflow}
+  },[board,options,ratio,variant,valid,colors,metrics])
   const previewRef=useRef<HTMLDivElement>(null)
   const [ready,setReady]=useState<Board>()
   const [failed,setFailed]=useState<Board>()
@@ -51,16 +68,20 @@ function DesignPanel({appColors,board,cards,store,focus,apply,busy}:Props){
     }).catch(()=>{if(active)setFailed(draft)})
     return ()=>{active=false}
   },[draft,cards,store,ratio,t])
-  const choices=cards.filter(c=>!c.item.locked&&!c.item.boardTitle)
+  const choices=cards.filter(c=>!c.item.locked&&!c.item.positionLocked&&!c.item.boardTitle)
   const error=!valid?t('limitSize'):!draft?t('noSpace'):failed===draft?t('exportFailed'):''
   return <>
     <div className="layout-tabs">{layouts.map(layout=><button key={layout} aria-pressed={layout===options.layout}
-      onClick={()=>{set({...options,layout,rotate:layout==='collage',overlap:layout==='collage'});setVariant(0)}}>{t(layout)}</button>)}</div>
+      onClick={()=>{set({...options,layout,rotate:explicit.rotate?options.rotate:options.positions&&layout==='collage'&&options.arrangement!=='structured',overlap:explicit.overlap?options.overlap:layout==='collage'&&options.arrangement==='playful'})}}>{t(layout)}</button>)}</div>
     <div className="creative-fields">
       <label>{t('ratioLabel')}<select value={preset} onChange={e=>pick(e.target.value as typeof preset)}>
         {['boardRatio','printA4','desktop','phone','custom'].map(key=><option key={key} value={key}>{t(key)}</option>)}
       </select></label>
       <PalettePicker appColors={appColors} board={board.palette} fallback="originalColors" selection={palette.selection} onChange={palette.select}/>
+      {options.layout==='collage'&&<label>{t('arrangement')}<select value={options.arrangement??'natural'} onChange={e=>{
+        const arrangement=e.target.value as typeof options.arrangement
+        set({...options,arrangement,rotate:explicit.rotate?options.rotate:options.positions&&arrangement!=='structured',overlap:explicit.overlap?options.overlap:arrangement==='playful'})
+      }}>{['structured','natural','playful'].map(v=><option key={v} value={v}>{t(v)}</option>)}</select></label>}
       {options.layout==='focusLayout'&&<label>{t('mainCard')}<select value={choices.some(c=>c.item.id===options.focus)?options.focus:''}
         onChange={e=>set({...options,focus:e.target.value})}><option value="">{t('autoPick')}</option>
         {choices.map(({item,goal})=><option key={item.id} value={item.id}>{(item.title||item.body||item.alt||goal?.title||t(item.kind)).slice(0,48)}</option>)}
@@ -74,14 +95,17 @@ function DesignPanel({appColors,board,cards,store,focus,apply,busy}:Props){
     </div>
     <button className="shuffle-design" onClick={()=>{palette.refresh();setVariant(n=>n+1)}}><Shuffle size={16}/>{t('shuffle')}</button>
     <small>{t('designHint')}</small>
+    {overflow&&<small role="status">{t('fitWarning')}</small>}
     <details className="more"><summary>{t('additional')}</summary>
       {colors&&<label><input type="checkbox" checked={!!options.matchBackground}
         onChange={e=>set({...options,matchBackground:e.target.checked})}/>{t('matchBackground')}</label>}
+      {(['autoFit','positions','recolor'] as const).map(key=><label key={key}><input type="checkbox" checked={key==='recolor'&&!colors?false:options[key]} disabled={key==='recolor'&&!colors}
+        onChange={e=>set({...options,[key]:e.target.checked,...(key==='positions'&&!e.target.checked?{rotate:false,resize:false}:{})})}/>{t(key)}</label>)}
       {(['keepText','resize','rotate','overlap'] as const).map(key=><label key={key}>
-        <input type="checkbox" checked={options[key]} onChange={e=>set({...options,[key]:e.target.checked})}/>
+        <input type="checkbox" checked={options[key]} disabled={!options.positions&&key!=='keepText'} onChange={e=>{if(key==='rotate'||key==='overlap')remember({...explicit,[key]:true});set({...options,[key]:e.target.checked})}}/>
         {t(key==='resize'?'resizeCards':key==='rotate'?'rotateCards':key==='overlap'?'overlapPhotos':key)}</label>)}
     </details>
-    <button className="primary" disabled={busy||!draft||ready!==draft} onClick={()=>draft&&apply({...draft,freeform:{...draft.freeform,output}})}>{t('applyLayout')}</button>
+    <button className="primary" disabled={busy||!draft||ready!==draft} onClick={()=>draft&&apply({...draft,background:colors&&options.matchBackground&&palette.selection.mode!=='boardColors'?fixedBackground(draft.background):draft.background,designPrefs:prefs,freeform:{...draft.freeform,output}})}>{t('applyLayout')}</button>
   </>
 }
 
@@ -90,8 +114,8 @@ function InspirePanel({appColors,board,initial,apply,busy}:Props){
   const [topic,choose]=useState('')
   const [language,translate]=useState(i18n.language==='cs'?1:0)
   const [number,pick]=useState(()=>drawQuote(''))
-  const [appearance,setAppearance]=useState(()=>randomQuoteStyle())
-  const palette=usePalette()
+  const [appearance,setAppearance]=useState(()=>({...randomQuoteStyle(),...(board.palette?palettePaper(board.palette):{})}))
+  const palette=usePalette(board.palette)
   function restyle(){
     const colors=palette.refresh()
     const style=randomQuoteStyle(appearance.paper)
@@ -151,19 +175,27 @@ function BackgroundPanel({appColors,board,store,apply,busy}:Props){
   const {t}=useTranslation()
   const palette=usePalette(board.palette)
   const bg=board.background
-  const [kind,pick]=useState<string>(bg?.kind??'default')
+  const [kind,pick]=useState<string>(bg?.kind!=='image'&&bg?.auto?bg.auto:bg?.kind??'default')
+  const tones:Tone[]=['soft','deep','blend','deepBlend']
+  const automatic=tones.includes(kind as Tone)
   const [color,start]=useState(bg&&bg.kind!=='image'?bg.color:'#d9f3e5')
   const [end,stop]=useState(bg?.kind==='gradient'?bg.end:'#ddeeff')
   const [upload,set]=useState<Upload>()
   const [loading,wait]=useState(false)
   const [error,fail]=useState(false)
   const picture=upload?.picture??(bg?.kind==='image'?bg.picture:undefined)
-  const background:Background|undefined=kind==='image'&&picture?{kind,picture}:kind==='solid'?{kind,color}:kind==='gradient'?{kind,color,end}:undefined
+  const background:Background|undefined=automatic&&palette.selection.colors?derivedBackground(palette.selection.colors,kind as Tone):kind==='image'&&picture?{kind,picture}:kind==='solid'?{kind,color}:kind==='gradient'?{kind,color,end}:undefined
   const source=useMemo(()=>upload?{...store,image:async()=>upload.blob}:store,[store,upload])
   return <>
     <div className="layout-tabs">{['default','solid','gradient','image'].map((value,i)=>
       <button key={value} aria-pressed={value===kind} onClick={()=>pick(value)}>{t(['bgDefault','solid','gradient','bgImage'][i])}</button>)}</div>
     <PalettePicker appColors={appColors} board={board.palette} fallback="noPalette" selection={palette.selection} onChange={palette.select}/>
+    {palette.selection.colors&&<div className="tone-options">{tones.map(tone=>{
+      const sample=derivedBackground(palette.selection.colors!,tone)
+      return <button key={tone} aria-pressed={kind===tone} onClick={()=>pick(tone)}>
+        <span aria-hidden="true" style={{background:sample.kind==='gradient'?'linear-gradient(120deg,'+sample.color+','+sample.end+')':sample.kind==='solid'?sample.color:undefined}}/>{t('tone'+tone)}
+      </button>
+    })}</div>}
     <div className="bg-preview"><Backdrop bg={background} store={source}/></div>
     {(kind==='solid'||kind==='gradient')&&<div className="creative-fields">
       {palette.selection.colors&&<button onClick={()=>{
@@ -180,8 +212,8 @@ function BackgroundPanel({appColors,board,store,apply,busy}:Props){
       try{set(await encodeImage(file))}catch{fail(true)}finally{wait(false)}
     }}/></label>}
     {kind==='image'&&error&&<p role="alert">{t('imageError')}</p>}
-    <button className="primary" disabled={busy||loading||(kind==='image'&&(!picture||error))}
-      onClick={()=>apply({...board,background,palette:palette.selection.colors},kind==='image'?upload:undefined)}>{t('save')}</button>
+    <button className="primary" disabled={busy||loading||automatic&&!palette.selection.colors||(kind==='image'&&(!picture||error))}
+      onClick={()=>apply({...board,designPrefs:{...board.designPrefs,matchBackground:automatic||kind==='default'},background:palette.selection.mode==='boardColors'?background:fixedBackground(background)},kind==='image'?upload:undefined)}>{t('save')}</button>
   </>
 }
 

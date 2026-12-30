@@ -104,3 +104,13 @@
   .track-toolbar>.track-heading>.period{flex:1 0 auto;justify-content:center}
   .track-toolbar>.track-heading>.period:only-child{flex-grow:0}
 }
+
+@media(min-width:1050px){
+  .goal-tracker .track-table .panel.goal,.goal-tracker .track-columns{
+    grid-template-columns:1.2fr 1fr 1.4fr 1fr 112px;column-gap:clamp(12px,1.3vw,24px)
+  }
+  .goal-tracker .track-table .track-controls{justify-content:flex-end;justify-self:end}
+  .goal-tracker .track-summary>div:first-child{display:grid;gap:6px}
+}
+.goal-trend{color:var(--accent);max-width:440px;margin:12px auto}
+.goal-trend figcaption{display:flex;justify-content:space-between;gap:10px;font-size:14px}

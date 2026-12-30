@@ -46,7 +46,7 @@ export function distribute(items:VisionItem[],boxes:Record<string,Box>,colors:st
   const offset=variant%uses.length
   uses.push(...uses.splice(0,offset))
   return items.map(item=>{
-    if(item.locked||item.kind==='image'||item.kind==='freeText')return item
+    if(item.locked||item.designLocked||item.kind==='image'||item.kind==='freeText')return item
     const box=boxes[item.id]
     const x=box.x+box.width/2,y=box.y+box.height/2
     let best=uses[0],distance=-1

@@ -25,7 +25,7 @@ On Vision Board choose Free text for a heading without a card. Text style offers
 
 Settings → Appearance offers System, Light and Dark with ten palettes or Custom. Horizon is the default. Horizon Extended adds blue, cyan and coral accents. Custom assigns independent colors to all six sections. Reset appearance restores System, Horizon and default custom colors. Other settings and board artwork stay intact.
 
-Design for me, Inspire me and Board background share the [brand palette library](docs/BRAND_GUIDELINES.md). Choose App palette to copy the active colors. Saved board colors remain independent of appearance changes. See the [original comparison board](docs/brand/identity.png).
+Design for me, Inspire me and Board background share the [brand palette library](docs/BRAND_GUIDELINES.md). App palette follows the active colors. Fixed palettes stay independent of appearance changes. See the [original comparison board](docs/brand/identity.png).
 
 ## Settings and backup
 
@@ -57,26 +57,49 @@ Use Quick actions to add a goal, challenge, idea or vision item. Log progress an
 
 ## Vision Board
 
+### Design variations
+
+- Balanced spreads cards evenly across centered rows. Photos fill their slots with a centered crop.
+- Creative collage varies density, offsets and proportions. Structured uses uneven columns. Playful allows more displacement than Natural.
+- Focus uses a variable central card and one or more circular, elliptical, rectangular or mosaic layers.
+- Bento divides space into nested blocks with variable split directions and proportions.
+- Editorial varies the lead side or uses a banner, with weighted columns below.
+
+The format guides proportions. Locked cards, image ratios, long text and minimum sizes can shift cards away from the ideal shape.
+
+### Selection and output
+
+- Ctrl/Command-click cards or Shift-drag a rectangle. On touch, tap Select multiple and tap cards. Ctrl/Command+A selects all outside text fields. Escape clears selection. Drag the selection or use arrow keys. Fit selection centers the chosen cards.
+- Change a single property across selected cards. A− and A+ step each card from its own size. More actions offers alignment, distribution, scaling, layering, duplication and deletion. One operation creates one undo step. Selection is temporary.
+- Lock position protects geometry and layer controls. Lock design excludes a card from automatic and batch restyling. Full lock also prevents deletion. In the card editor, Randomize design and Reset design leave content intact.
+- Fit adjusts the canvas to the available screen space. At 100% a board unit occupies one CSS pixel. Whole-board export fits all content independently of zoom. Save output guide retains the output format and A4 margin for this workspace. The guide crops the visible region, so pan and zoom affect framed export. Remove saved guide clears the preference.
+- In Goal Tracker, open the history icon to review, edit or remove entries. Trends show measurements or cumulative counts and milestones in entry order, starting at two entries.
+
 ### Creative tools
 
 - Undo and Redo work per mode and period during the current page session. Use Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z. On macOS use Command+Z or Command+Shift+Z. Editing fields and open dialogs keep their own shortcuts. A drag and a whole design each count as one change. New edits discard the redo branch. Reloading, resetting Demo or replacing Local data clears the corresponding history. Each board retains at most 50 steps and an estimated 32 MiB of snapshots and displaced image data.
-- Design for me rearranges the full board, including filtered cards. Choose Balanced, Creative collage, Focus or Masonry. Use Shuffle for another arrangement. Only the applied design enters board history. Focus starts with the selected movable card when possible. Choose Current board, A4, Desktop, Phone or Custom. An explicit format becomes the initial export preset. Preview the result, then apply or cancel. Under Additional options choose whether to preserve formatting, resize, rotate or allow limited photo overlap. Locked cards and very long text may constrain placement. Check the preview and adjust individual cards before printing.
+- Design for me works on the whole board. Compare Balanced, Focus, Bento and Editorial. Creative collage has Structured (formerly Masonry), Natural and Playful arrangements. Each opening starts with a fresh seed. Shuffle generates one composition per click. Click again for another arrangement. With movement disabled, few cards or many locks, variation can be limited. Only the applied design enters board history. Focus starts with the selected movable card when possible. Choose Current board, A4, Desktop, Phone or Custom. An explicit format becomes the initial export preset. Preview the result, then apply or cancel. Under Additional options choose whether to preserve formatting, resize, rotate or allow limited photo overlap. Locked cards and very long text may constrain placement. Check the preview and adjust individual cards before printing.
 - Use Free text and select Use as board title to reserve a heading. Only one text can be the title. No space is reserved without one. Select a card and use the lock button or its context menu to protect position, size, rotation and deletion. Text remains editable. Duplicates start unlocked without the title designation.
-- Color palette defaults to Original colors in Design for me. Compare swatches directly in the menu. Use arrows to browse, Enter to select or Escape to cancel. Select a preset, the saved board palette, Random palette or Custom palette. Shuffle redistributes colors and generates a new palette in random mode. Match board background under Additional options replaces the current background with the final swatch. Apply design saves the colors and arrangement together.
-- Board background lets you save or clear a palette without rearranging cards. Choose a color count from one to five for Custom palette. Match board background uses the first swatch for solid fills or the first and last for gradients. Saved colors appear first in the card editor.
-- Inspire me starts with Completely random colors. Choose a palette to limit the background colors of new quotes. New style refreshes a random palette. Adding a quote leaves the board palette unchanged.
+- Use the Board palette dropdown in the toolbar. Its name and swatches show the current selection. App palette follows appearance settings by default. Choose a fixed preset, Random palette, Custom palette or No palette. Use arrows to browse, Enter to select or Escape to cancel. Selection saves immediately per workspace. Only Custom palette opens an editor. Select it again to edit, or select Random palette again to reroll.
+- New cards, Inspire me, Design for me and Board background use this default. Changing it leaves existing cards intact. Tool-specific palette choices stay local to that operation. With a palette, Design for me initially enables Change card colors and Match board background. Manual backgrounds and photos opt out of matching unless explicitly replaced. Apply design saves Additional options for this board. Cancel discards the draft. Rotation and overlap follow the layout until explicitly adjusted. Match board background selects a derived tone for each design. Auto-fit text measures the content at the selected font, independently of Preserve text formatting. It can use intermediate sizes from 14 to 52 px. Disable it for fixed typography. If a card is too small, allow resizing or shorten the text. Review the preview before applying, especially for dynamic goal data. Design locks are respected.
+- Choose a color count from one to five for Custom palette. Match board background uses the first swatch for solid fills or the first and last for gradients. Saved colors appear first in the card editor.
+- Inspire me starts with random colors when No palette is selected. Choose a palette to limit the background colors of new quotes. New style refreshes a random palette. Adding a quote leaves the board palette unchanged.
 - Inspire me offers 153 bilingual suggestions across nine topics. Click or tap the preview to edit up to 300 characters. Automatic quotation marks disappear while typing. Turn off Show quotation marks for slogans. You can also change this option when editing a saved quote. New style randomly combines colors, font, size, alignment, bold and italic while preserving your draft. New quote keeps the look. Changing topic, language or suggestion replaces the text. Added quotes keep their language and appearance. Use Free text for a board heading.
+- Choose Soft, Deep, Soft gradient or Deep gradient under Board background for shades derived from the board palette. They follow palette changes. Choosing another palette inside the tool creates a fixed result. Use Solid color or Gradient for manual control.
+- Select the checkerboard swatch for a transparent card. Free text and transparent cards automatically adapt to the background. Use Auto contrast in the typography controls to clear a manual text color. Image contrast uses a small sample at the card center and a text shadow. Check the export preview when the image is busy or the crop changes.
 - Board background supports the default canvas, a solid color, a diagonal gradient or an optimized local picture. The background fills the visible canvas and the export area. Image cropping depends on aspect ratio. Transparent PNG omits the background. A4 keeps the margin separate.
 
 All creative operations run locally in the loaded application. They require no account or external generator.
 
-Choose a year or Long-term. Add a note, quote, image or goal card. Assign a category to filter the board and link any card to a goal. Reopen the board after changing goals to see updated results. Deleting a goal keeps its cards.
+Choose a year or Long-term. Add a note, quote, image or goal card. Use the second toolbar row to select cards and access locking, editing, layer controls, deletion and duplication. Optional categories and goal links remain in the editor. Reopen the board after changing goals to see updated results. Deleting a goal keeps its cards.
 
-Drag a card to move it and use its corner to resize it. Pan the background, pinch to zoom or use the zoom buttons. Fit to view brings all visible cards back. Select a covered card from the list to edit it or change its layer. The overlapping-square buttons move it one visible layer backward or forward. Hover or focus with Tab for a hint. Right-click, long-press or use Shift+F10 to move directly to the front or back of the visible stack. Locked cards cannot be reordered. With a card focused, arrows move one unit and Shift + arrows move ten. Edit → Position and size provides precise coordinates, dimensions and rotation. Moves save on release. Demo data lasts until reset or reload. Local data stays in this browser.
+Drag a card to move it and use its corner to resize it. Pan the background, pinch to zoom or use the zoom buttons. Fit to view brings all visible cards back. Select a covered card from the list to edit it or change its layer. The overlapping-square buttons move it one visible layer backward or forward. Hover or focus with Tab for a hint. Right-click, long-press or use Shift+F10 to move directly to the front or back of the visible stack. Locked cards cannot be reordered. With a card focused, arrows move one unit and Shift + arrows move ten. Edit → Position and size provides precise coordinates, dimensions and rotation. Moves save silently on release. Storage errors remain visible with a reload option. Demo data lasts until reset or reload. Local data stays in this browser.
 
 Choose JPEG, PNG or WebP files up to 20 MiB and 40 megapixels for cards or goal covers. Provide alternative text for board images. Photos are resized locally. Keep originals separately. Replacing or deleting an image removes its stored copy. No remote image requests are made.
 
 ### Export a visual
+
+Choose Export board at the right edge below the canvas, alongside the zoom controls. On narrow screens the button wraps. Hide frame sits beside Fit to view while the guide is visible. It returns to whole-board export without deleting a saved guide. Frame guidance appears below the controls.
 
 Choose Export board. A4 uses a single PDF page with 10 mm margins by default and optional landscape orientation. Desktop (3840 × 2160) and Phone (1440 × 2560) produce PNG files. Custom offers PNG or PDF from 64 to 8192 pixels per side, up to 16 megapixels. The board fits the visible category selection by default. Use Frame on board to pan and zoom before reopening export. Review the preview before downloading. The image renderer uses a light print style and embeds raster content in PDF. Use a Local backup for editable data.
 

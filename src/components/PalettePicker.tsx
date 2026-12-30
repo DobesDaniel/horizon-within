@@ -1,3 +1,4 @@
+import type {Board} from '../domain/vision'
 import {ChevronDown} from 'lucide-react'
 import {useId,useLayoutEffect,useRef,useState} from 'react'
 import {useTranslation} from 'react-i18next'
@@ -19,10 +20,11 @@ export function usePalette(initial?:string[]){
 }
 
 type Props={
+  toolbar?:boolean,disabled?:boolean,
   appColors:string[],board?:string[],fallback:string,selection:Selection,onChange:(value:Selection)=>void
 }
 
-export function PalettePicker({appColors,board,fallback,selection,onChange}:Props){
+export function PalettePicker({toolbar,disabled,appColors,board,fallback,selection,onChange}:Props){
   const {t}=useTranslation()
   const {mode,colors}=selection
   const [custom,setCustom]=useState(board??branding.palette)
@@ -33,7 +35,7 @@ export function PalettePicker({appColors,board,fallback,selection,onChange}:Prop
     {mode:'appColors',label:t('appPalette'),colors:appColors},
     ...Object.entries(library).map(([mode,colors])=>({mode,label:t(mode),colors})),
     {mode:'randomColors',label:t('randomColors'),colors:mode==='randomColors'?colors:random},
-    {mode:'customColors',label:t('customColors'),colors:custom},
+    {mode:'customColors',label:t('customColors'),colors:toolbar?colors??branding.palette:custom},
   ]
   const id=useId()
   const root=useRef<HTMLDivElement>(null)
@@ -54,8 +56,12 @@ export function PalettePicker({appColors,board,fallback,selection,onChange}:Prop
   function choose(index:number){
     const option=options[index]
     highlight(null)
-    if(option.mode===mode)return
-    if(mode==='randomColors')setRandom(generatePalette())
+    if(option.mode===mode){
+      if(toolbar&&mode==='customColors')onChange(selection)
+      if(toolbar&&mode==='randomColors')onChange({mode,colors:generatePalette()})
+      return
+    }
+    if(option.mode==='randomColors')setRandom(generatePalette())
     onChange({mode:option.mode,colors:option.colors})
   }
   function update(colors:string[]){
@@ -64,8 +70,8 @@ export function PalettePicker({appColors,board,fallback,selection,onChange}:Prop
   }
   return <div className="palette-picker">
     <div className="palette-control" ref={root}>
-      <span id={id+'-label'}>{t('palette')}</span>
-      <button type="button" role="combobox" aria-labelledby={id+'-label'} aria-expanded={open}
+      <span id={id+'-label'}>{t(toolbar?'boardColors':'palette')}</span>
+      <button type="button" disabled={disabled} title={options[selected].label} className={toolbar?'period':undefined} role="combobox" aria-labelledby={id+'-label'} aria-expanded={open}
         aria-controls={open?id:undefined} aria-activedescendant={open?id+'-'+active:undefined}
         onBlur={()=>highlight(null)} onClick={()=>highlight(open?null:selected)}
         onKeyDown={e=>{
@@ -94,14 +100,7 @@ export function PalettePicker({appColors,board,fallback,selection,onChange}:Prop
         </div>)}
       </div>}
     </div>
-    {mode==='customColors'?<div className="palette-custom">
-      <select aria-label={t('paletteSize')} value={custom.length} onChange={e=>update(
-        Array.from({length:Number(e.target.value)},(_,i)=>custom[i]??branding.palette[i]))}>
-        {[1,2,3,4,5].map(n=><option key={n}>{n}</option>)}
-      </select>
-      {custom.map((color,i)=><input key={i} type="color" aria-label={t('paletteColor')+' '+(i+1)}
-        value={color} onChange={e=>update(custom.map((c,j)=>i===j?e.target.value:c))}/>)}
-    </div>:null}
+    {!toolbar&&mode==='customColors'?<CustomColors custom={custom} update={update}/>:null}
   </div>
 }
 
@@ -109,4 +108,47 @@ function Swatches({colors}:{colors?:string[]}){
   return colors&&<span className="palette-strip" aria-hidden="true" title={colors.join(', ')}>
     {colors.map((color,i)=><span key={i} style={{backgroundColor:color}}/>)}
   </span>
+}
+
+function CustomColors({custom,update}:{custom:string[],update:(colors:string[])=>void}){
+  const {t}=useTranslation()
+  return <div className="palette-custom">
+      <select aria-label={t('paletteSize')} value={custom.length} onChange={e=>update(
+        Array.from({length:Number(e.target.value)},(_,i)=>custom[i]??branding.palette[i]))}>
+        {[1,2,3,4,5].map(n=><option key={n}>{n}</option>)}
+      </select>
+      {custom.map((color,i)=><input key={i} type="color" aria-label={t('paletteColor')+' '+(i+1)}
+        value={color} onChange={e=>update(custom.map((c,j)=>i===j?e.target.value:c))}/>)}
+    </div>
+}
+
+export function boardSelection(board:Board,appColors:string[]):Selection{
+  if(board.followPalette||(!board.palette&&board.followPalette===undefined))return {mode:'appColors',colors:appColors}
+  if(!board.palette)return {mode:'default'}
+  const preset=Object.entries(library).find(([,colors])=>colors.join()===board.palette!.join())
+  return {mode:board.paletteKind??preset?.[0]??'customColors',colors:board.palette}
+}
+
+export function BoardPalette({appColors,selection,busy,save}:{
+  appColors:string[],selection:Selection,busy:boolean,save:(value:Selection)=>Promise<boolean>
+}){
+  const {t}=useTranslation()
+  const modal=useRef<HTMLDialogElement>(null)
+  const [draft,setDraft]=useState<string[]>([])
+  return <>
+    <PalettePicker toolbar disabled={busy} appColors={appColors} fallback="noPalette" selection={selection} onChange={value=>{
+      if(value.mode!=='customColors'){void save(value);return}
+      setDraft(selection.colors??branding.palette)
+      modal.current?.showModal()
+    }}/>
+    <dialog ref={modal} onClose={()=>setDraft([])} className="editor custom-board-colors" aria-label={t('customColors')}>
+      {draft.length>0&&<><h2>{t('customColors')}</h2>
+      <CustomColors custom={draft} update={setDraft}/>
+      <button className="primary" disabled={busy} onClick={async()=>{
+        await save({mode:'customColors',colors:draft})
+        modal.current?.close()
+      }}>{t('save')}</button>
+      <button disabled={busy} onClick={()=>modal.current?.close()}>{t('cancel')}</button></>}
+    </dialog>
+  </>
 }

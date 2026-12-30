@@ -146,3 +146,29 @@ Supersedes the shared editable layout decision. Keep the current view in dashboa
 The shell owns the transient view selection across route and period changes. Mode changes and hiding the selection clear it. A native mobile picker complements horizontal gestures. Keep the two history windows independent and compute daily results once for the longer window.
 
 Store sparse visual overrides per view and widget. Resolve a named palette separately from its selected accent so a module or swatch can follow the app or stay on a pinned palette. A fixed accent uses the existing contrast adjustments. Branded artwork always uses the identity palette. Themed artwork follows the resolved palette. Older explicit Welcome styles survive upgrades.
+
+## M7.52 — Board editing
+
+Selection is temporary and uses existing card IDs. Partial updates preserve unrelated fields. A batch uses one revision and one history step, including every displaced image. The existing storage transaction validates all image references before writing. Board defaults and saved output guides are optional. App palette tracking resolves at use time so switching themes does not repaint saved content. The guide stores format and margin, while the viewport stays session-local.
+
+## M7.52.17 — One palette per board
+
+The toolbar owns the board default. Creative tools receive resolved colors and cannot overwrite that preference. App palette follows appearance changes. A fixed palette keeps its swatches. Existing cards retain their own colors until explicitly restyled. Only custom swatches need a separate editor.
+
+## M7.52.18–M7.52.22 — Adaptive board styling
+
+Resolve automatic ink at render time. Editor and export sample their own crop at the card center. For photographs use a small in-memory luminance map and a subtle shadow. Manual ink takes precedence. The contrast target applies to the sampled color. A varied photograph cannot guarantee uniform contrast across the entire text.
+
+Save design preferences with the applied board revision. Keep layout-dependent rotation and overlap defaults until explicitly overridden. Store adaptive background tones with fallback colors and resolve them against the active board palette. A different palette picked within a tool produces fixed colors.
+
+## M7.52.23–M7.52.32 — Variable board compositions
+
+Each dialog starts with a random seed. The domain derives slots from the seed, format, layout and movable card count. Placement then handles text, image aspect ratios, locks and collisions. Applying a design uses the rendered draft. No seed or shuffle history is persisted.
+
+Shuffle compares normalized centers and extents using symmetric nearest-neighbor distances. It ignores card identity, translation, scale, fixed cards and the heading. Try at most six seeds (two above 80 items), accepting a sufficiently different candidate early or choosing the most distinct valid result. This bounds retries when constraints leave few possible arrangements. The post-release wallpaper and print enhancements remain separate.
+
+## M7.52.33–M7.52.44 and M7.52.47 — One composition per click
+
+Supersedes the similarity retry policy of M7.52.30. Shuffle produces a single seeded layout. Users can shuffle again. Candidate scoring and search are deferred indefinitely. Deterministic collision handling, row distribution and text fitting operate within that one layout. Focus uses geometric layers. Horizon has been retired as a layout, while its palette and previously placed cards remain available.
+
+The browser provides font measurements to the layout rules. The board stores the chosen size, not the measurement context. Auto-fit respects design locks. Geometry locks prevent automatic growth. A preview warning indicates possible clipping. Background matching varies among four derived tones.

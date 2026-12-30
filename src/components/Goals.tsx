@@ -140,7 +140,7 @@ export function Goals({view,changeView,selectScope,weekStart,boards,store, categ
   const groupOf=(status:string)=>status==='completed'?'completed':['active','upcoming','inProgress'].includes(status)?'active':'archive'
   const matches=goalList(rows,filters,today,i18n.language)
   const visible=matches.filter(row=>group==='allOptions'||groupOf(row.result.status)===group)
-  return <section className="goals">
+  return <section className="goals goal-tracker">
     <div className="track-toolbar">
       <button className="period action" disabled={loading || busy} onClick={() => open({kind:'goal'})}><Plus size={18}/>{t('addGoal')}</button>
     {!!rows.length && <GoalBrowser filters={filters} change={next=>{setFilters(next);if(next.status)setGroup('allOptions')}} labels={labels} count={visible.length}/>}
@@ -222,6 +222,8 @@ export function Goals({view,changeView,selectScope,weekStart,boards,store, categ
         })}
         </>} history={<>
           {weekly && <WeekResults weekly={weekly} format={format}/>}
+          {!weekly&&item.entries.length>1&&(measurement||item.type==='count'||item.type==='milestone')&&
+            <GoalTrend entries={item.entries} cumulative={!measurement} format={format} label={t('goalTrend')}/>}
           {!item.entries.length && <p>{t('noEntries')}</p>}
           {[...item.entries].reverse().sort((a,b) => b.date.localeCompare(a.date)).map(e =>
             <div className="entry" key={e.id}>
@@ -321,4 +323,16 @@ export function Goals({view,changeView,selectScope,weekStart,boards,store, categ
       </form>}
     </dialog>
   </section>
+}
+
+function GoalTrend({entries,cumulative,format,label}:{entries:{date:string,amount:number}[],cumulative:boolean,format:(date:string)=>string,label:string}){
+  const sorted=[...entries].sort((a,b)=>a.date.localeCompare(b.date))
+  let total=0
+  const values=sorted.map(e=>cumulative?(total+=e.amount):e.amount)
+  const low=Math.min(...values),range=Math.max(...values)-low
+  const points=values.map((v,i)=>[i*300/(values.length-1),range?76-72*(v-low)/range:40].join(',')).join(' ')
+  return <figure className="goal-trend">
+    <svg role="img" aria-label={label} viewBox="-3 0 306 80"><polyline points={points} fill="none" stroke="currentColor" strokeWidth="2"/></svg>
+    <figcaption>{[0,sorted.length-1].map(i=><span key={i}>{format(sorted[i].date)} · {values[i]}</span>)}</figcaption>
+  </figure>
 }

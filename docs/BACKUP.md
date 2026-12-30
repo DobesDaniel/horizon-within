@@ -43,3 +43,11 @@ Version 1 remains readable. For a five-module custom record, Settings inherits t
 ## M7.47.27–M7.47.41 Appearance
 
 The optional appearance preference contains shared defaults and per-view widget overrides. Stored choices include palette names, swatch positions, six-digit hex accents and history lengths. Missing appearance data uses application defaults. Import rejects invalid values before replacement. The last selected dashboard view is session-only.
+
+Board records may include palette preferences, position and design locks, and an output guide with a margin of 0–40 mm. Older boards can omit these fields. Selection, viewport and undo stacks are transient.
+
+M7.52.17 retains stored colors and accepts legacy cardPalette and toolPalette flags for compatibility. Those flags no longer control individual tools. With no saved colors, an absent followPalette defaults to the app palette and explicit false selects No palette. Optional paletteKind preserves randomColors or customColors across reloads.
+
+M7.52.18–M7.52.22 add optional boolean designPrefs, a transparent paper value and optional auto tones on solid (soft, deep) and gradient (blend) backgrounds. Stored colors remain the fallback when the palette is absent. Image sampling data is never persisted.
+
+M7.52.47 accepts integer text sizes from 14 through 52, the optional autoFit design preference and the deepBlend gradient tone. Existing board geometry needs no migration.

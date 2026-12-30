@@ -1,4 +1,5 @@
-import type {Background,Output} from '../domain/vision'
+import {Download} from 'lucide-react'
+import type {Board,Background,Output} from '../domain/vision'
 import {useEffect,useRef,useState,type RefObject} from 'react'
 import {createPortal} from 'react-dom'
 import {useTranslation} from 'react-i18next'
@@ -6,20 +7,20 @@ import {bounds,guide,pdf,render,type Card} from '../application/boardExport'
 import type {BoardStore} from '../application/BoardStore'
 import {branding} from '../config/branding'
 
-export function ExportBoard({cards,store,viewport,view,background,output}:{output?:Output,background?:Background,cards:Card[],store:BoardStore,
+export function ExportBoard({cards,store,viewport,view,background,output,pinned,pin}:{pinned?:Board['guide'],pin:(guide?:Board['guide'])=>void,output?:Output,background?:Background,cards:Card[],store:BoardStore,
   viewport:RefObject<HTMLDivElement|null>,view:{x:number,y:number,z:number}}) {
   const {t}=useTranslation()
   const modal=useRef<HTMLDialogElement>(null)
   const [preset,setPreset]=useState<string>(output?.preset??'printA4')
-  const [wide,setWide]=useState(false)
+  const [wide,setWide]=useState(!!output&&output.width>output.height&&output.preset==='printA4')
   const [custom,setCustom]=useState(output?.preset==='custom'?[output.width,output.height]:[1920,1080])
-  const [margin,setMargin]=useState(10)
+  const [margin,setMargin]=useState(pinned?.margin??10)
   const [asPdf,setPdf]=useState(!output||output.preset==='printA4')
   const [transparent,setTransparent]=useState(false)
   const [useBg,setUseBg]=useState(true)
   const [paper,setPaper]=useState('#ffffff')
   const [show,setShow]=useState(true)
-  const [frame,setFrame]=useState(false)
+  const [frame,setFrame]=useState(!!pinned)
   const [preview,setPreview]=useState('')
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState(false)
@@ -63,11 +64,12 @@ export function ExportBoard({cards,store,viewport,view,background,output}:{outpu
     a.click()
   }
   return <>
-    <button className="period" disabled={!cards.length} onClick={()=>modal.current?.showModal()}>{t('exportBoard')}</button>
+    {frame&&<button className="period" onClick={()=>setFrame(false)}>{t('hideFrame')}</button>}
+    <button className="period board-export" disabled={!cards.length} onClick={()=>modal.current?.showModal()}><Download aria-hidden="true"/>{t('exportBoard')}</button>
     {frame&&valid&&viewport.current&&createPortal(<div className="guide" style={{left:rect.x,top:rect.y,width:rect.width,height:rect.height}}>
       {pad>0&&<div style={{position:'absolute',inset}}/>}
     </div>,viewport.current)}
-    {frame&&<small>{t('frameHelp')} <button className="period" onClick={()=>setFrame(false)}>{t('whole')}</button></small>}
+    {frame&&<small className="frame-help">{t('frameHelp')}</small>}
     <dialog ref={modal} className="editor goal-editor export" aria-labelledby="export-title"
       onCancel={e=>{if(busy)e.preventDefault()}} onClose={()=>{setPreview('');setError(false)}}>
       <form onSubmit={e=>{e.preventDefault();void generate()}}>
@@ -87,6 +89,10 @@ export function ExportBoard({cards,store,viewport,view,background,output}:{outpu
             {!asPdf&&<label><input type="checkbox" checked={transparent} onChange={e=>setTransparent(e.target.checked)}/>{t('transparent')}</label>}
             {background&&(asPdf||!transparent)&&<label><input type="checkbox" checked={useBg} onChange={e=>setUseBg(e.target.checked)}/>{t('useBg')}</label>}
             {(asPdf||!transparent)&&(!background||!useBg||a4)&&<label>{t('paper')}<input type="color" value={paper} onChange={e=>setPaper(e.target.value)}/></label>}
+            <button type="button" disabled={!valid} onClick={()=>{
+              pin({output:{preset:preset as Output['preset'],width,height},margin});setFrame(true);modal.current?.close()
+            }}>{t('pinFrame')}</button>
+            {pinned&&<button type="button" onClick={()=>{pin();setFrame(false);modal.current?.close()}}>{t('clearFrame')}</button>}
             <button type="button" disabled={!valid} aria-pressed={frame} onClick={()=>{setFrame(!frame);if(!frame)modal.current?.close()}}>{t('frame')}</button>
             <button className="primary" disabled={!valid||!cards.length}>{busy?'…':t('preview')} · {width} × {height}</button>
           </fieldset>}
