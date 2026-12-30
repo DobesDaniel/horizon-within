@@ -58,3 +58,11 @@ Use Segoe UI with system sans-serif fallbacks. Use regular body text, semibold c
 All production files are under public/brand. The default SVG files are symbol.svg, logo.svg and tagline.svg. Each also has -dark and -mono variants. PNG assets are icon-16.png, icon-32.png, icon-48.png, icon-192.png and icon-512.png. The two large icons prepare for future installation work. No service worker or install manifest is enabled.
 
 Update src/config/branding.ts and src/config/colors.ts together with the artwork when changing the identity. Run the README checks and inspect the signature theme captures from tests/identity.spec.ts before release.
+
+## Dashboard artwork
+
+Welcome and Year overview share Brand Horizon A+. Keep the sun circular at 733/920 of the artwork width, partially hidden behind the first wave. Use the same two non-crossing curves and a subtle halo at 55% opacity. Scale the water and disc independently on narrow cards. Reserve space for the Welcome progress ring. Branded uses dashboardArt in src/config/branding.ts. Themed follows the widget palette. Simple has no illustration. This landscape treatment does not change the W5.3 symbol.
+
+## Tracker grid cards
+
+Use the current module accent by default, or resolve the assigned category through the same contrast-adjusted palette. Unassigned cards retain the module accent. Simple uses a plain surface, Accent adds a top stripe, Tinted mixes 10% accent into the surface, and Colored reverses the surface and accent for primary actions. Keep category names and status text visible independently of color. Table rows and detail surfaces remain neutral.

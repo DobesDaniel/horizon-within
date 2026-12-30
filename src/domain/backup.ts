@@ -46,7 +46,7 @@ export function validateData(data:Omit<Snapshot,'images'>) {
       check(JSON.stringify(prefs[key].filter(id=>originalWidgets.some(old=>old===id)))===JSON.stringify(preferences[key]))
       continue
     }
-    if(['appearance','views','disabledViews','layout','widths','greetingName','goalView','challengeView','lastYear','palette','custom'].includes(key)&&preferences[key]===undefined)continue
+    if(['appearance','views','disabledViews','layout','widths','greetingName','goalCards','challengeCards','goalView','challengeView','lastYear','palette','custom'].includes(key)&&preferences[key]===undefined)continue
     if(key==='custom'&&preferences.custom&&preferences.custom.settings===undefined){
       check(JSON.stringify(prefs.custom)===JSON.stringify({...preferences.custom,settings:prefs.custom.dashboard}))
       continue

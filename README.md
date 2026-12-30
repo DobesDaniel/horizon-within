@@ -15,6 +15,8 @@ Explore the linked sample workspace in English or Czech. Settings → Reset Demo
 
 Choose Long-term or the remembered year. Open the arrow to browse five years at a time or type a year and press Enter. Selecting this year follows the calendar into January. Other years stay fixed until you change them.
 
+In Settings → Appearance, expand **Tracker cards · Grid view**. Goal Tracker and Challenge Tracker each start with Accent and the module color. Simple keeps a neutral surface, Accent adds a top stripe, Tinted uses a light wash and Colored fills the card with a contrasting foreground. Choose Category to follow each assigned category color. Unassigned cards follow the module palette. Table view stays neutral. Reset appearance restores both trackers along with the app palette and theme. Backups include the two choices for each tracker.
+
 Goal Tracker starts with active goals. Recommended order puts overdue goals first, then considers priority, due date, progress and name. Use the group buttons to see completed or archived goals. Each tracker remembers its grid or table view independently. Open the title for details, the history button for dated entries and the ellipsis for editing and deletion. Check in records a new daily completion directly. Log activity adds one frequency entry. Use Log with details for a note or Calendar for a different date.
 
 Both trackers show group counts for the selected period, search and filters. Current includes active and upcoming challenges. History includes successful, unsuccessful and cancelled challenges. Ideas are visible in every period. Both trackers place Grid and Table on the right of the status groups. On narrow screens these controls can wrap. The Active goal group includes active, upcoming and in-progress goals. Use the status filter to isolate one state. Goals without a future start are active immediately. A deadline can make a goal overdue independently of its tracking state.
@@ -51,7 +53,7 @@ Daily statistics count scheduled daily challenges through today. Frequency and c
 
 Dashboard appearance controls all views. Choose Simple, Tinted or Accent and a color source. Module colors connect actions and metrics to their respective trackers. Dashboard color uses one accent. Follow app palette tracks the active palette (initially Horizon). Selecting a named palette pins that widget to it. A numbered swatch follows its position in that palette. Fixed color keeps an independent accent, adjusted for contrast in light and dark modes. Use default removes an individual override.
 
-Welcome and Year overview start with Branded artwork in Horizon colors. Themed uses the resolved widget palette for the horizon, while Simple omits the illustration. Year overview can hide the date, tagline or year meter.
+Welcome and Year overview use the A+ Brand Horizon illustration by default. A soft glow surrounds the sun behind two shallow gradient waves. Themed uses the resolved widget palette for the horizon, while Simple omits the illustration. Year overview can hide the date, tagline or year meter.
 
 Use Quick actions to add a goal, challenge, idea or vision item. Log progress and Today’s check-in support inline entries. Tap a checkmark to complete, +1 to count, or enter a reading. Daily values replace the day’s total. Cumulative entries add increments. Select the title to open the full editor or checklist. Undo restores the previous record for eight seconds after the last quick save while the Dashboard stays open.
 

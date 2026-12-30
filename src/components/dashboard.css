@@ -207,16 +207,23 @@ header .compact-switch button {padding:8px;min-width:38px;justify-content:center
 .dash-grid [data-surface=tinted],.dash-grid [data-surface=tinted] .dash-counts a,.dash-grid [data-surface=tinted] .dash-actions .period {background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
 .dash-grid [data-surface=accent],.dash-grid [data-surface=accent] .dash-counts a,.dash-grid [data-surface=accent] .dash-actions .period {box-shadow:inset 0 4px var(--accent)}
 .dash-grid article:is([data-widget=stats],[data-widget=quickActions][data-width=wide]) {box-shadow:none;background:none}
-.dash-grid article:not([data-art=simple]) {position:relative;isolation:isolate;overflow:hidden;padding-bottom:72px}
-.horizon-art {position:absolute;inset:0;z-index:-1;pointer-events:none}
-.horizon-art i {position:absolute;bottom:15px;right:24%;width:clamp(54px,9cqw,82px);aspect-ratio:1;border-radius:100%}
-.horizon-art svg {position:absolute;width:100%;height:65px;bottom:-1px;left:0}
+.dash-grid article:not([data-art=simple]) {position:relative;isolation:isolate;overflow:hidden;padding-bottom:84px;min-height:180px}
+.horizon-art {position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none;--sea-height:clamp(48px,9cqw,80px)}
+/* The sun meets the trough at (733,151) in the 920 by 216 artwork. */
+.horizon-art i {position:absolute;left:79.674%;bottom:calc(var(--sea-height)*.8125);width:clamp(60px,14.4cqw,140px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,34%)}
+.horizon-art i::after {content:"";position:absolute;inset:0;background:currentColor;border-radius:50%}
+.horizon-art i span {position:absolute;z-index:-1;width:348%;height:297%;left:50%;top:53%;transform:translate(-50%,-50%)}
+.horizon-art svg {position:absolute;width:100%;height:var(--sea-height);bottom:0;left:0}
 .dash-grid article:not([data-art=simple]) .welcome-card :is(h2,time,p) {color:inherit}
 .dash-grid article:not([data-art=simple]) .welcome-card .dash-ring {color:var(--ink);--accent:#fec23f;--wash:#ffffff42}
-.dash-grid article:not([data-art=simple]) .welcome-card {padding:0}
+.dash-grid article:not([data-art=simple]) .welcome-card {padding:0 32% 0 0}
+.dash-grid article:not([data-art=simple])>.dash-motto {max-width:65%}
+.dash-grid article:not([data-art=simple])>p:not(.dash-motto) {max-width:62%}
 .dash-grid [data-widget=overview] .year-meter {max-width:58%}
-@container(max-width:600px){
-  .horizon-art i {right:10%;width:54px}
+@container(max-width:540px){
+  .dash-grid article:not([data-art=simple]) .welcome-card {flex-direction:column;align-items:flex-start;text-align:left;gap:12px;padding-right:32%}
+  .dash-grid article:not([data-art=simple]) .welcome-card .dash-ring strong {width:98px;height:98px}
+  .dash-grid article:not([data-art=simple]) .welcome-card .dash-ring span {width:82px;height:82px;font-size:19px}
 }
 .dash-grid h2 small {margin-left:auto;font-size:12px;font-weight:500;white-space:nowrap;color:var(--muted)}
 .history-chart {display:flex;flex-direction:column;justify-content:space-between}

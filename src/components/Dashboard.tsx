@@ -293,7 +293,7 @@ export default function Dashboard(props:Props) {
       const art=id==='welcome'?settings.welcomeStyle:id==='overview'?overview.overviewStyle??'branded':'simple'
       const colors=art==='themed'?appPalette(paletteFor(id)):branding.palette
       return <article className="panel" key={id} data-widget={id} data-width={layout.widths[id]} data-surface={options(id).surface??'simple'} data-art={art}
-        style={{...paint(id),...(art!=='simple'&&{background:'linear-gradient(110deg,color-mix(in srgb,'+colors[0]+' 65%,#051927),color-mix(in srgb,'+colors[1]+' 54%,#051927))',color:'#fff'})}}>
+        style={{...paint(id),...(art!=='simple'&&{background:art==='branded'?'linear-gradient('+branding.dashboardArt.sky.join(',')+')':'linear-gradient(110deg,color-mix(in srgb,'+colors[0]+' 65%,#051927),color-mix(in srgb,'+colors[1]+' 54%,#051927))',color:'#fff'})}}>
         {art!=='simple'&&<HorizonArt colors={colors}/>}
         {id!=='welcome'&&<h2><Icon size={20}/>{t(id==='overview' && scope==='longTerm'?'lifeOverview':titles[id]??id)}{id==='overview' && scope!=='longTerm'?' · '+scope:''}{(id==='trend'||id==='heatmap')&&<small>{history(id)} {i18n.language==='cs'&&history(id)===4?'týdny':t('chartWeeks')}</small>}</h2>}
         {content(id)}

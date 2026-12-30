@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### M7.54
+
+- Added Simple, Accent, Tinted and Colored grid cards for goals and challenges, with separate style and color settings for each tracker.
+- New and legacy preferences default to Accent with module colors. Category colors fall back to the module when no category is assigned.
+
+### M7.53
+
+- Updated Welcome and Year overview with the A+ Brand Horizon illustration, a subtle solar glow and two responsive gradient waves.
+
 ### M7.52.51
 
 - Renamed the frame dismissal action to Hide frame and moved it next to Fit to view.

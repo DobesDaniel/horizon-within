@@ -93,8 +93,8 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
       <Routes>
         <Route path="/calendar" element={<section className="panel empty"><span className="tile"><CalendarDays/></span><h2>{t('soon')}</h2></section>}/>
         <Route path="/dashboard" element={<Suspense fallback={<p role="status">…</p>}><Dashboard view={view} selectView={selectView} today={today} {...workspace} scope={scope} key={mode+scope}/></Suspense>}/>
-        <Route path="/goals" element={<Suspense fallback={<p role="status">…</p>}><Goals view={preferences.goalView} changeView={goalView=>update({goalView})} selectScope={period=>update({period})} weekStart={preferences.weekStart} boards={boards} key={mode + scope} scope={scope} store={goals} categories={categories} challenges={challenges}/></Suspense>}/>
-        <Route path="/challenges" element={<Suspense fallback={<p role="status">…</p>}><Challenges view={preferences.challengeView} changeView={challengeView=>update({challengeView})} weekStart={preferences.weekStart} key={mode + scope} scope={scope} store={challenges} categories={categories} goals={goals}/></Suspense>}/>
+        <Route path="/goals" element={<Suspense fallback={<p role="status">…</p>}><Goals cards={preferences.goalCards} view={preferences.goalView} changeView={goalView=>update({goalView})} selectScope={period=>update({period})} weekStart={preferences.weekStart} boards={boards} key={mode + scope} scope={scope} store={goals} categories={categories} challenges={challenges}/></Suspense>}/>
+        <Route path="/challenges" element={<Suspense fallback={<p role="status">…</p>}><Challenges cards={preferences.challengeCards} view={preferences.challengeView} changeView={challengeView=>update({challengeView})} weekStart={preferences.weekStart} key={mode + scope} scope={scope} store={challenges} categories={categories} goals={goals}/></Suspense>}/>
         <Route path="/vision-board" element={<Suspense fallback={<p role="status">…</p>}>
           <VisionBoard appColors={appPalette(preferences)} key={mode + scope} scope={scope} store={boards} categories={categories} goals={goals}/>
         </Suspense>}/>

@@ -1,10 +1,10 @@
 import {useTranslation} from 'react-i18next'
 import {customSwatches} from '../config/colors'
 import {accentStyle} from './appearance'
-import {colors,modules,paletteNames,moduleSwatches,defaultCustom,type Preferences} from '../domain/workspace'
+import {cardStyles,trackerCards,colors,modules,paletteNames,moduleSwatches,defaultCustom,type Preferences} from '../domain/workspace'
 export function Palette({prefs,update}:{prefs:Preferences,update:(value:Partial<Preferences>)=>void}) {
   const {t}=useTranslation()
-  return <fieldset className="palettes"><legend>{t('palette')}</legend>
+  return <><fieldset className="palettes"><legend>{t('palette')}</legend>
     <div>{([...paletteNames,'custom'] as const).map(name=>
       <label key={name}><input type="radio" name="palette" value={name} checked={prefs.palette===name}
         onChange={()=>update({palette:name})}/>{t(name)}
@@ -19,6 +19,32 @@ export function Palette({prefs,update}:{prefs:Preferences,update:(value:Partial<
         aria-label={t(color)} aria-pressed={prefs.custom[id]===color} onClick={()=>update({custom:{...prefs.custom,[id]:color}})}>
         <i style={accentStyle(customSwatches[color])}/></button>)}</div>
     </details>)}
-    <button className="period" type="button" onClick={()=>update({theme:'system',palette:'horizon',accent:'teal',custom:{...defaultCustom}})}>{t('resetAppearance')}</button>
+    <button className="period" type="button" onClick={()=>update({goalCards:trackerCards(),challengeCards:trackerCards(),theme:'system',palette:'horizon',accent:'teal',custom:{...defaultCustom}})}>{t('resetAppearance')}</button>
   </fieldset>
+  <details className="tracker-appearance">
+    <summary className="period">{t('trackerAppearance')}</summary>
+    {(['goalCards','challengeCards'] as const).map(key=>{
+      const cards=prefs[key]
+      const name=t(key==='goalCards'?'goals':'challenges')
+      return <fieldset key={key}>
+        <legend>{name}</legend>
+        <label>{t('trackerStyle')}
+          <select name={key+'Style'} value={cards.style} onChange={event=>{
+            const style=cardStyles.find(id=>id===event.target.value)
+            if(style)update({[key]:{...cards,style}})
+          }}>
+            {cardStyles.map(id=><option key={id} value={id}>{t('tracker_'+id)}</option>)}
+          </select>
+        </label>
+        <label>{t('trackerColor')}
+          <select name={key+'Color'} value={cards.color} onChange={event=>
+            update({[key]:{...cards,color:event.target.value}})}>
+            <option value="module">{t('trackerModule')}</option>
+            <option value="category">{t('trackerCategory')}</option>
+          </select>
+        </label>
+      </fieldset>
+    })}
+    <small>{t('trackerFallback')}</small>
+  </details></>
 }

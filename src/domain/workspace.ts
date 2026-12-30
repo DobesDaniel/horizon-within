@@ -55,7 +55,18 @@ function readDesign(value:Design){
   }
   return valid
 }
+export const cardStyles=['simple','accent','tinted','colored'] as const
+export type TrackerCards={style:typeof cardStyles[number],color:'module'|'category'}
+export function trackerCards(value?:TrackerCards):TrackerCards {
+  return {
+    style:value && cardStyles.includes(value.style)?value.style:'accent',
+    color:value?.color==='category'?'category':'module',
+  }
+}
+
 export type Preferences = {
+  goalCards:TrackerCards
+  challengeCards:TrackerCards
   appearance:Appearance
   views:Partial<Record<View,ViewConfig>>
   disabledViews:View[]
@@ -79,7 +90,7 @@ export type Preferences = {
 export type Workspace = { mode: Mode, preferences: Preferences }
 
 export function defaults(): Preferences {
-  return { appearance:{defaults:{}},views:{},disabledViews:[],layout:'balanced',widths:{},greetingName:'',goalView:'grid',challengeView:'grid',palette:'horizon',custom:{...defaultCustom},lastYear:'current',weekStart:1, startup:'dashboard', order:[...widgets], hidden:[], accent: 'teal', theme: 'system', language: 'en', period: 'current' }
+  return { goalCards:trackerCards(),challengeCards:trackerCards(),appearance:{defaults:{}},views:{},disabledViews:[],layout:'balanced',widths:{},greetingName:'',goalView:'grid',challengeView:'grid',palette:'horizon',custom:{...defaultCustom},lastYear:'current',weekStart:1, startup:'dashboard', order:[...widgets], hidden:[], accent: 'teal', theme: 'system', language: 'en', period: 'current' }
 }
 
 export function readPreferences(value: unknown): Preferences {
@@ -138,6 +149,7 @@ export function readPreferences(value: unknown): Preferences {
   }
   return {appearance,layout,views,disabledViews,
     greetingName:typeof source.greetingName==='string'?source.greetingName.trim().slice(0,40):'',widths:sizes,
+    goalCards:trackerCards(source.goalCards),challengeCards:trackerCards(source.challengeCards),
     goalView:source.goalView==='table'?'table':'grid',challengeView:source.challengeView==='table'?'table':'grid',palette,custom,lastYear, accent, theme, language, period, weekStart:weekStart===0?0:1, startup:startPages.includes(startup)?startup:'dashboard',
     order:[...new Set([...known(order),...widgets])], hidden:migrated?[...known(hidden),...previousWidgets.slice(originalWidgets.length),'welcome']:beforeWelcome?[...new Set<Widget>([...known(hidden),'welcome'])]:known(hidden) }
 }

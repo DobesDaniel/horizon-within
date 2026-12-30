@@ -1,3 +1,4 @@
+import type {TrackerCards} from '../domain/workspace'
 import {categoryStyle} from './appearance'
 import {Detail,SortHeader,type Display} from './Tracker'
 import {ask,notify,useDismiss} from './Feedback'
@@ -16,7 +17,7 @@ import type { GoalStore } from '../application/GoalStore'
 import { progress, type Goal } from '../domain/goals'
 import { comparisons, decimal, localDay, type Comparison, type Scope } from '../domain/goals'
 
-type Props = Display & { weekStart:0|1,store: ChallengeStore, categories: CategoryStore, scope: Scope, goals: GoalStore }
+type Props = Display & { cards:TrackerCards, weekStart:0|1,store: ChallengeStore, categories: CategoryStore, scope: Scope, goals: GoalStore }
 type Editor = { item: Challenge, date?: string, logId?: string }
 
 function logLabel(item: Challenge) {
@@ -59,7 +60,7 @@ function blank(start = ''): Challenge {
 
 const normalize = (text:string) => text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim()
 
-export function Challenges({view,changeView,weekStart,store,categories,scope,goals}: Props) {
+export function Challenges({cards,view,changeView,weekStart,store,categories,scope,goals}: Props) {
   const [filters,setFilters] = useState({...defaults,group:typeof scope==="number"&&scope<new Date().getFullYear()?"archive":"now"})
   const [targets,setTargets] = useState<Goal[]>([])
   const {t,i18n} = useTranslation()
@@ -206,7 +207,9 @@ export function Challenges({view,changeView,weekStart,store,categories,scope,goa
           const numeric = item.type === 'dailyNumeric'
           const isToday = today >= item.start && today <= item.end
           const last = item.end < today ? item.end : today
-          return <article className="panel goal" key={item.id}>
+          return <article className="panel goal" key={item.id}
+            data-card-style={view==='grid'?cards.style:undefined}
+            style={view==='grid'&&cards.color==='category'&&label?categoryStyle(label.color):undefined}>
             <div className="track-meta"><span><Flag size={18}/>{t(item.type)}</span>
               {label && <span className="category-label" data-accent={label.color} style={categoryStyle(label.color)}>{categoryName(label,t)}</span>}</div>
             <Detail title={item.title} calendar={item.start && <ChallengeCalendar weekStart={weekStart} item={item} today={today} scope={scope} busy={busy} edit={(date,logId) => setEditor({item,date,logId})}/>} count={item.logs.length} actions={<>

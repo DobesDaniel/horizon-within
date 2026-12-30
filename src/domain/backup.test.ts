@@ -37,14 +37,25 @@ test('round trip preserves Unicode, multiple periods, references and complete pr
   data.preferences.layout='custom'
   data.preferences.widths={todayList:'wide',week:'compact'}
   data.preferences.greetingName='Alex'
+  data.preferences.goalCards={style:'tinted',color:'category'}
+  data.preferences.challengeCards={style:'colored',color:'module'}
   data.preferences.goalView='table'
   data.preferences.hidden=['recentActivity']
   data.preferences.weekStart=0
   data.preferences.language='cs'
   expect(await decodeBackup(await encodeBackup(data))).toEqual(data)
 })
+test('invalid tracker styles and color sources cannot enter through a backup',()=>{
+  const data=sample()
+  Object.assign(data.preferences.goalCards,{style:'unknown'})
+  expect(()=>validateData(data)).toThrow()
+  Object.assign(data.preferences.goalCards,{style:'accent',color:'unknown'})
+  expect(()=>validateData(data)).toThrow()
+})
 test('legacy tracker settings are optional and invalid view names are rejected',()=>{
   const data=sample()
+  Reflect.deleteProperty(data.preferences,'goalCards')
+  Reflect.deleteProperty(data.preferences,'challengeCards')
   Reflect.deleteProperty(data.preferences,'goalView')
   Reflect.deleteProperty(data.preferences,'challengeView')
   expect(()=>validateData(data)).not.toThrow()

@@ -1,3 +1,4 @@
+import type {TrackerCards} from '../domain/workspace'
 import {categoryStyle} from './appearance'
 import {Detail,SortHeader,Views,type Display} from './Tracker'
 import {ask,notify,useDismiss} from './Feedback'
@@ -19,10 +20,10 @@ import { comparisons, decimal, localDay, measured, progress, validGoal, type Ent
 import type { ChallengeStore } from '../application/ChallengeStore'
 import { challengeProgress, type Challenge } from '../domain/challenges'
 
-type Props = Display & { selectScope:(value:Scope)=>void, weekStart:0|1,boards:BoardStore, store: GoalStore, categories: CategoryStore, scope: Scope, challenges: ChallengeStore }
+type Props = Display & { cards:TrackerCards, selectScope:(value:Scope)=>void, weekStart:0|1,boards:BoardStore, store: GoalStore, categories: CategoryStore, scope: Scope, challenges: ChallengeStore }
 type Editor = { kind: 'goal', goal?: Goal } | { kind: 'entry', goal: Goal, entry?: Entry }
 
-export function Goals({view,changeView,selectScope,weekStart,boards,store, categories, scope, challenges}: Props) {
+export function Goals({cards,view,changeView,selectScope,weekStart,boards,store, categories, scope, challenges}: Props) {
   const [linkedChallenges,setLinkedChallenges] = useState<Challenge[]>([])
   const {t, i18n} = useTranslation()
   const [rows, setRows] = useState<Goal[]>([])
@@ -167,7 +168,9 @@ export function Goals({view,changeView,selectScope,weekStart,boards,store, categ
       const value = (n?: number) => n === undefined ? '—' : [number.format(n), item.unit].filter(Boolean).join(' ')
       const category = labels.find(c => c.id === item.category)
       const Icon = measurement ? Target : item.type === 'count' ? Hash : CheckCircle2
-      return <article id={'goal-'+item.id} tabIndex={-1} className="panel goal" key={item.id}>
+      return <article id={'goal-'+item.id} tabIndex={-1} className="panel goal" key={item.id}
+            data-card-style={view==='grid'?cards.style:undefined}
+            style={view==='grid'&&cards.color==='category'&&category?categoryStyle(category.color):undefined}>
         {item.cover && <PictureView store={boards} picture={item.cover} alt={item.title}/>}
         <div className="track-meta">
           <span><Icon size={18}/>{t(item.type)}</span>
