@@ -1,3 +1,4 @@
+import {exitTo} from './workspace'
 import {test,expect} from '@playwright/test'
 import {section} from './settings'
 
@@ -18,8 +19,8 @@ test('desktop settings keep the menu beside the current panel and preserve deep 
   await expect(page.getByLabel('Default view')).toBeVisible()
   await expect(menu).toBeVisible()
   await section(page,'general')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
+  await exitTo(page,'Local')
+  await page.goto('./#/settings#general')
   await expect(menu.locator('a')).toHaveCount(8)
   await section(page,'data')
   await expect(page.getByText('Export backup')).toBeVisible()

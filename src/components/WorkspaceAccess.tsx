@@ -1,5 +1,5 @@
 import {useRef,useState,useEffect,type CSSProperties} from 'react'
-import {ArrowRight,ChevronDown,Compass,HardDrive,LogOut,RotateCcw,X} from 'lucide-react'
+import {ArrowRight,ChevronDown,Compass,HardDrive,LogOut,RotateCcw} from 'lucide-react'
 import {useTranslation} from 'react-i18next'
 import type {useWorkspace} from '../application/useWorkspace'
 import {branding} from '../config/branding'
@@ -48,54 +48,78 @@ export function LandingPage({busy,error,enter}:{
         <a href={branding.repository} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>
     </main>
-    <svg className="entry-waves" aria-hidden viewBox="0 0 1200 150" preserveAspectRatio="none">
-      <path fill="var(--foam)" d="M0 34 Q150 0 300 34 T600 34 T900 34 T1200 34 V150 H0Z"/>
-      <path fill="var(--wave)" d="M0 66 Q150 100 300 66 T600 66 T900 66 T1200 66 V150 H0Z"/>
-      <path fill="var(--sea)" d="M0 98 Q150 64 300 98 T600 98 T900 98 T1200 98 V150 H0Z"/>
-      <path fill="var(--deep)" d="M0 126 Q150 158 300 126 T600 126 T900 126 T1200 126 V150 H0Z"/>
+    <svg className="entry-waves" aria-hidden viewBox={branding.waves.viewBox} preserveAspectRatio="none">
+      {['foam','wave','sea','deep'].map((tone,i)=>
+        <path key={tone} fill={'var(--'+tone+')'} d={branding.waves.paths[i]}/>
+      )}
     </svg>
   </div>
 }
 
-export function WorkspaceMenu({workspace,exit}:{workspace:ReturnType<typeof useWorkspace>,exit:()=>void}){
+type AccessProps={workspace:ReturnType<typeof useWorkspace>,exit:()=>void}
+
+function WorkspaceActions({workspace,exit,beforeReset}:AccessProps & {beforeReset?:()=>void}){
+  const {t}=useTranslation()
+  const {mode,busy,resetDemo}=workspace
+  const demo=mode==='demo'
+  return <>
+    {demo&&<button disabled={busy} onClick={async()=>{
+      beforeReset?.()
+      if(await ask(t('confirmReset'),'resetDemo')){resetDemo();notify()}
+    }}><RotateCcw aria-hidden size={18}/>{t('resetDemo')}</button>}
+    <button disabled={busy} onClick={exit}>
+      <LogOut aria-hidden size={18}/>{t(demo?'exitDemo':'leaveWorkspace')}
+    </button>
+  </>
+}
+
+export function WorkspaceCard({workspace,exit}:AccessProps){
+  const {t}=useTranslation()
+  const demo=workspace.mode==='demo'
+  const Icon=demo?Compass:HardDrive
+  return <section className="workspace-card" aria-labelledby="workspace-title">
+    <h2 id="workspace-title"><Icon aria-hidden size={20}/>{t(demo?'demoWorkspace':'localWorkspace')}</h2>
+    <WorkspaceActions workspace={workspace} exit={exit}/>
+  </section>
+}
+
+export function WorkspaceMenu({workspace,exit}:AccessProps){
   const {t}=useTranslation()
   const [open,setOpen]=useState(false)
-  const dialog=useRef<HTMLDialogElement>(null)
-  useEffect(()=>{if(open)dialog.current?.showModal()},[open])
-  const {mode,busy,switchMode,resetDemo}=workspace
-  const demo=mode==='demo'
-  const close=()=>{
-    dialog.current?.close()
-    setOpen(false)
-  }
-  return <>
-    <button className="badge workspace-trigger" disabled={busy} aria-haspopup="dialog"
-      aria-label={t('workspace')+' · '+t(mode)} onClick={()=>setOpen(true)}>
+  const container=useRef<HTMLDivElement>(null)
+  const trigger=useRef<HTMLButtonElement>(null)
+  const {mode,busy}=workspace
+  useEffect(()=>{
+    if(!open)return
+    function dismiss(event:Event){
+      if(event.target instanceof Node&&!container.current?.contains(event.target))setOpen(false)
+    }
+    function escape(event:KeyboardEvent){
+      if(event.key==='Escape'){
+        setOpen(false)
+        trigger.current?.focus()
+      }
+    }
+    document.addEventListener('pointerdown',dismiss)
+    document.addEventListener('focusin',dismiss)
+    document.addEventListener('keydown',escape)
+    return ()=>{
+      document.removeEventListener('pointerdown',dismiss)
+      document.removeEventListener('focusin',dismiss)
+      document.removeEventListener('keydown',escape)
+    }
+  },[open])
+  return <div className="workspace-menu" ref={container}>
+    <button className="badge workspace-trigger" disabled={busy} ref={trigger}
+      aria-expanded={open} aria-controls={open?'workspace-actions':undefined}
+      aria-label={t('workspace')+' · '+t(mode)} onClick={()=>setOpen(!open)}>
       {t(mode)}<ChevronDown aria-hidden size={16}/>
     </button>
-    {open&&<dialog ref={dialog} onClose={()=>setOpen(false)} className="workspace-dialog" aria-labelledby="workspace-title"
-      onClick={event=>{if(event.target===event.currentTarget)close()}}>
-      <div>
-        <div className="flex items-center justify-between">
-          <h2 id="workspace-title">{t('workspace')} · {t(mode)}</h2>
-          <button onClick={close} aria-label={t('close')}><X size={20}/></button>
-        </div>
-        <p>{t(demo?'temporary':'localInfo')}</p>
-        <button disabled={busy} onClick={()=>{
-          close()
-          void switchMode(demo?'local':'demo')
-        }}>
-          {demo?<HardDrive size={19}/>:<Compass size={19}/>}{t(demo?'useLocal':'useDemo')}
-        </button>
-        {demo&&<button disabled={busy} onClick={async()=>{
-          close()
-          if(await ask(t('confirmReset'),'resetDemo')){resetDemo();notify()}
-        }}><RotateCcw size={19}/>{t('resetDemo')}</button>}
-        <p id="exit-info">{t(demo?'demoExitHint':'exitHint')}</p>
-        <button disabled={busy} aria-describedby="exit-info" onClick={()=>{close();exit()}}>
-          <LogOut size={19}/>{t('leaveWorkspace')}
-        </button>
-      </div>
-    </dialog>}
-  </>
+    {open&&<div id="workspace-actions" role="group" aria-label={t('workspace')}>
+      <WorkspaceActions workspace={workspace} exit={exit} beforeReset={()=>{
+        setOpen(false)
+        trigger.current?.focus()
+      }}/>
+    </div>}
+  </div>
 }

@@ -1,3 +1,4 @@
+import {openLocalSettings,exitTo} from './workspace'
 import {section} from './settings'
 import {test,expect,type Page} from '@playwright/test'
 
@@ -11,10 +12,7 @@ async function home(page:Page) {
   await expect(page.locator('.dash-grid')).toBeVisible()
 }
 async function local(page:Page) {
-  await page.goto('./#/settings#general')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
-  await expect(page.locator('header .badge')).toHaveText('Local')
+  await openLocalSettings(page)
 }
 
 test('layout persists in Local, explicit links override startup and Demo is separate',async({page})=>{
@@ -38,8 +36,7 @@ test('layout persists in Local, explicit links override startup and Demo is sepa
   await home(page)
   await expect(tiles).toHaveCount(5)
   await expect(tiles.first()).toHaveAttribute('data-widget','stats')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Demo').click()
+  await exitTo(page,'Demo')
   await home(page)
   await expect(tiles).toHaveCount(6)
   await expect(tiles.first()).toHaveAttribute('data-widget','overview')
@@ -82,10 +79,7 @@ test('dashboard opens the goal editor once and derives results from saved progre
 })
 
 test('idea, challenge check-in and board creation use their existing dialogs',async({page})=>{
-  await page.goto('./#/settings#general')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
-  await expect(page.locator('header .badge')).toHaveText('Local')
+  await openLocalSettings(page)
   await home(page)
   const actions=page.locator('.dash-actions')
   const d=page.getByRole('dialog')

@@ -12,7 +12,8 @@ const groups = [
 ] as const
 type Section = typeof groups[number][1][number][0]
 
-export function SettingsFrame({busy,switching,local,children}:{
+export function SettingsFrame({busy,switching,local,workspaceCard,children}:{
+  workspaceCard:ReactNode
   busy:boolean, switching:boolean, local:boolean, children:Record<Section,ReactNode>
 }) {
   const {t}=useTranslation()
@@ -35,6 +36,7 @@ export function SettingsFrame({busy,switching,local,children}:{
   },[active,selected])
   return <div className="settings-layout" data-detail={!!selected}>
     <div className="settings-menu panel" role="navigation" aria-label={t('backSettings')} ref={menu}>
+      {workspaceCard}
       {visible.map(({group,available})=>{
         return available.length>0&&<div key={group}>
           <h2>{t(group)}</h2>

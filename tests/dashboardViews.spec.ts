@@ -1,11 +1,9 @@
+import {openLocalSettings} from './workspace'
 import {section} from './settings'
 import {test,expect} from '@playwright/test'
 
 test('view settings are independent, persistent and reset only the edited view',async({page})=>{
-  await page.goto('./#/settings')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
-  await expect(page.locator('header .badge')).toHaveText('Local')
+  await openLocalSettings(page)
   const panel=page.locator('.dash-options')
   const edit=(name:string)=>panel.getByRole('button',{name,exact:true}).click()
   await section(page,'widgets')

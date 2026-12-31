@@ -1,12 +1,10 @@
+import {openLocalSettings} from './workspace'
 import {section} from './settings'
 import {test,expect} from '@playwright/test'
 import {readFile} from 'node:fs/promises'
 
 test('module colors, remembered year and calendar placeholder',async({page})=>{
-  await page.goto('./#/settings')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
-  await expect(page.locator('header .badge')).toHaveText('Local')
+  await openLocalSettings(page)
   await section(page,'appearance')
   await page.getByRole('radio',{name:'Custom'}).check()
   await page.locator('.palettes summary').filter({hasText:'Goal Tracker'}).click()
@@ -117,10 +115,7 @@ test('board exports actual PNG and single-page A4 PDF, including frame preview',
 
 test('selecting this year follows January rollover while another year stays fixed',async({page})=>{
   await page.clock.setFixedTime(new Date(2028,11,31,12))
-  await page.goto('./#/settings')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
-  await expect(page.locator('header .badge')).toHaveText('Local')
+  await openLocalSettings(page)
   await page.locator('nav a').first().click()
   const year=page.locator('.period-switch > button').nth(1)
   const list=page.locator('.year-list')

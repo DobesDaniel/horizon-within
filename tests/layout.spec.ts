@@ -1,3 +1,4 @@
+import {openLocalSettings} from './workspace'
 import {test,expect} from '@playwright/test'
 
 test('status row ends at the grid edge and neighboring card titles align',async({page})=>{
@@ -27,10 +28,7 @@ test('status row ends at the grid edge and neighboring card titles align',async(
 })
 
 test('double click, contextual duplication, keyboard menu and layer changes',async({page})=>{
-  await page.goto('./#/settings#general')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
-  await expect(page.locator('header .badge')).toHaveText('Local')
+  await openLocalSettings(page)
   await page.locator('nav a').nth(4).click()
   await page.getByText('Note',{exact:true}).click()
   const d=page.locator('dialog[aria-labelledby=card-heading]')
@@ -100,10 +98,7 @@ test('layer hints, single steps, extremes, undo and locks',async({page})=>{
 test.describe('touch shortcuts',()=>{
   test.use({hasTouch:true,viewport:{width:360,height:800}})
   test('double tap edits and stationary hold opens the menu',async({page})=>{
-    await page.goto('./#/settings#general')
-    await page.locator('header .badge').click()
-    await page.getByText('Switch to Local').click()
-    await expect(page.locator('header .badge')).toHaveText('Local')
+    await openLocalSettings(page)
     await page.locator('nav a').nth(4).tap()
     await page.getByText('Note',{exact:true}).tap()
     await page.getByLabel('Text',{exact:true}).fill('Touch')

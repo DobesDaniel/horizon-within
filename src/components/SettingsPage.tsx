@@ -1,3 +1,4 @@
+import {WorkspaceCard} from './WorkspaceAccess'
 import {lazy,Suspense} from 'react'
 import {useTranslation} from 'react-i18next'
 import {Monitor,Moon,Sun} from 'lucide-react'
@@ -13,14 +14,15 @@ const themeIcons = { system: Monitor, light: Sun, dark: Moon }
 const BackupPanel=lazy(()=>import('./BackupPanel'))
 const DashboardOptions=lazy(async()=>({default:(await import('./Dashboard')).Options}))
 
-export function SettingsPage({workspace,pages}:{
+export function SettingsPage({workspace,pages,exit}:{
+  exit:()=>void
   workspace:ReturnType<typeof useWorkspace>
   pages:readonly {id:ReturnType<typeof useWorkspace>['preferences']['startup']}[]
 }) {
   const {t}=useTranslation()
-  const {mode,preferences,update,busy,switchMode,categories}=workspace
+  const {mode,preferences,update,busy,refreshLocal,categories}=workspace
   const {language,theme}=preferences
-  return <SettingsFrame busy={busy} switching={workspace.switching} local={mode==='local'}>
+  return <SettingsFrame workspaceCard={<WorkspaceCard workspace={workspace} exit={exit}/>} busy={busy} switching={workspace.switching} local={mode==='local'}>
     {{
       general: <>
         <label>{t('language')}
@@ -53,7 +55,7 @@ export function SettingsPage({workspace,pages}:{
       </>,
       categories: <Categories key={mode} store={categories}/>,
       data: <Suspense fallback={<p role="status">…</p>}>
-        <BackupPanel disabled={busy} refresh={async()=>{await switchMode('local')}}/>
+        <BackupPanel disabled={busy} refresh={async()=>{await refreshLocal()}}/>
       </Suspense>,
       widgets: <div className="dash"><Suspense fallback={<p role="status">…</p>}><DashboardOptions {...workspace}/></Suspense></div>,
       goals: <TrackerAppearance prefs={preferences} update={update} field="goalCards"/>,

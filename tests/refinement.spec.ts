@@ -1,10 +1,8 @@
+import {openLocalSettings} from './workspace'
 import { expect, test } from '@playwright/test'
 
 test('annual links survive reload and unlink without losing local progress', async ({page}) => {
-  await page.goto('./#/settings#general')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
-  await expect(page.locator('.badge')).toHaveText('Local')
+  await openLocalSettings(page)
   await page.locator('nav a').nth(3).click()
   const d = page.locator('.goal-editor')
   const period = page.locator('header .year-menu')
@@ -51,10 +49,7 @@ test('annual links survive reload and unlink without losing local progress', asy
 
 test('mobile filtering, sorting, empty results and weekly pagination', async ({page}) => {
   await page.setViewportSize({width:320,height:780})
-  await page.goto('./#/settings#general')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
-  await expect(page.locator('header .badge')).toHaveText('Local')
+  await openLocalSettings(page)
   await page.locator('nav a[href$="/goals"]').click()
   const d = page.locator('.goal-editor')
   for (const title of ['Alpha','Čtení']) {

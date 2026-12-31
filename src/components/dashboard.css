@@ -206,11 +206,11 @@ header .compact-switch button {padding:8px;min-width:38px;justify-content:center
 .dash-grid [data-surface=accent],.dash-grid [data-surface=accent] .dash-counts a,.dash-grid [data-surface=accent] .dash-actions .period {box-shadow:inset 0 4px var(--accent)}
 .dash-grid article:is([data-widget=stats],[data-widget=quickActions][data-width=wide]) {box-shadow:none;background:none}
 .dash-grid article:not([data-art=simple]) {position:relative;isolation:isolate;overflow:hidden;padding-bottom:84px;min-height:180px}
-.horizon-art {position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none;--sea-height:clamp(48px,9cqw,80px)}
-/* The sun meets the trough at (733,151) in the 920 by 216 artwork. */
-.horizon-art i {position:absolute;left:79.674%;bottom:calc(var(--sea-height)*.8125);width:clamp(60px,14.4cqw,140px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,34%)}
+.horizon-art {position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none;--sea-height:34%}
+/* Keep the B center and halo independent of the responsive B+ disc. */
+.horizon-art i {position:absolute;left:80%;bottom:26%;margin-bottom:1.92%;width:clamp(60px,14.4cqw,140px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,50%)}
 .horizon-art i::after {content:"";position:absolute;inset:0;background:currentColor;border-radius:50%}
-.horizon-art i span {position:absolute;z-index:-1;width:348%;height:297%;left:50%;top:53%;transform:translate(-50%,-50%)}
+.horizon-art span {position:absolute;z-index:-1;width:41.76%;aspect-ratio:348/297;left:80%;bottom:26%;margin-bottom:1.56%;transform:translate(-50%,50%)}
 .horizon-art svg {position:absolute;width:100%;height:var(--sea-height);bottom:0;left:0}
 .dash-grid article:not([data-art=simple]) .welcome-card :is(h2,time,p) {color:inherit}
 .dash-grid article:not([data-art=simple]) .welcome-card .dash-ring {color:var(--ink);--accent:#fec23f;--wash:#ffffff42}

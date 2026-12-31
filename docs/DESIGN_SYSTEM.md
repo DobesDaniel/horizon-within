@@ -48,4 +48,4 @@ Inspire me uses a growing, styled plain-text field inside the preview. A pencil 
 
 ## Alpha surfaces
 
-Follow [brand guidelines](BRAND_GUIDELINES.md) for the responsive A+ artwork, tracker card colors and export signatures. Keep tracker surface choices independent of category assignment. Retain text labels and visible focus indicators. About pairs the package version with a separate phase label and keeps public issue guidance near the links. Wrap links on narrow screens.
+Follow [brand guidelines](BRAND_GUIDELINES.md) for the shared B and B+ artwork, tracker card colors and export signatures. Keep tracker surface choices independent of category assignment. Retain text labels and visible focus indicators. About pairs the package version with a separate phase label and keeps public issue guidance near the links. Wrap links on narrow screens.

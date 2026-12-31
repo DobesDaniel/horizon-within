@@ -1,8 +1,22 @@
 import {test,expect,type Page} from '@playwright/test'
 
+test('M10.12 balanced entry waves leave both workspace choices in view',async({page})=>{
+  await page.goto('./')
+  for(const [width,height,ratio] of [[1440,900,.26],[390,844,.18]]){
+    await page.setViewportSize({width,height})
+    const waves=page.locator('.entry-waves')
+    await expect(waves.locator("path")).toHaveCount(4)
+    await expect(waves).toBeInViewport({ratio:0.99})
+    const box=await waves.boundingBox()
+    expect(Math.abs(box!.height-height*ratio)).toBeLessThan(1)
+    await expect(page.getByRole('button',{name:'Use locally'})).toBeInViewport({ratio:1})
+    expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThanOrEqual(height)
+  }
+})
+
 async function leave(page:Page){
   await page.locator('.workspace-trigger').click()
-  await page.getByRole('button',{name:'Exit workspace'}).click()
+  await page.locator('#workspace-actions').getByRole('button',{name:/^Exit (workspace|Demo)$/}).click()
   await expect(page.getByRole('button',{name:'Use locally'})).toBeVisible()
 }
 
@@ -22,6 +36,8 @@ test('first visit, keyboard menu, Demo reload, fresh visit and exit',async({page
   await trigger.focus()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('button',{name:'Reset Demo'})).toBeVisible()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button',{name:'Reset Demo'})).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(trigger).toBeFocused()
   await page.reload()
@@ -31,6 +47,40 @@ test('first visit, keyboard menu, Demo reload, fresh visit and exit',async({page
   await demo.click()
   await leave(page)
   expect(await page.evaluate(()=>indexedDB.databases())).toEqual([])
+})
+
+test('mobile shows a mode label and Settings actions while desktop keeps its dropdown',async({page})=>{
+  await page.goto('./#/settings')
+  const trigger=page.locator('.workspace-trigger')
+  const actions=page.locator('#workspace-actions')
+  const settings=page.locator('nav a').last()
+  for(const width of [320,336,361,414,760,761,1280]){
+    await page.setViewportSize({width,height:800})
+    const indicator=page.locator(width<=760?'aside .workspace-indicator':'header .workspace-trigger')
+    await expect(indicator).toBeVisible()
+    await expect(trigger).toHaveCount(width<=760?0:1)
+    await expect(page.locator('.workspace-card button')).toHaveText(['Reset Demo','Exit Demo'])
+    if(width<=760){
+      const box=(await indicator.boundingBox())!
+      const gear=(await settings.boundingBox())!
+      const brand=(await page.locator('.brand').boundingBox())!
+      expect(box.x+box.width).toBeLessThanOrEqual(gear.x)
+      expect(brand.x+brand.width).toBeLessThanOrEqual(box.x)
+      expect(Math.abs(box.y+box.height/2-gear.y-gear.height/2)).toBeLessThan(5)
+      await expect(page.locator('.workspace-card')).toBeInViewport()
+      if(width===414)await page.screenshot({path:'test-results/m10-settings-mobile.png'})
+      continue
+    }
+    await trigger.click()
+    await expect(actions.getByRole('button')).toHaveText(['Reset Demo','Exit Demo'])
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    const bounds=(await actions.boundingBox())!
+    expect(bounds.x).toBeGreaterThanOrEqual(0)
+    expect(bounds.x+bounds.width).toBeLessThanOrEqual(width)
+    if(width===1280)await page.screenshot({path:'test-results/m10-menu-'+width+'.png'})
+    await page.locator('h1').click()
+    await expect(trigger).toHaveAttribute('aria-expanded','false')
+  }
 })
 
 test('Local resumes startup, follows links and retains personal records after exit',async({page})=>{
@@ -53,7 +103,8 @@ test('Local resumes startup, follows links and retains personal records after ex
   await page.goto('./#/settings#about')
   await expect(page.locator('.release-info')).toBeVisible()
   await page.locator('.workspace-trigger').click()
-  await expect(dialog.getByText('Reset Demo')).toHaveCount(0)
+  await expect(page.locator('#workspace-actions button')).toHaveCount(1)
+  await expect(page.getByText('Reset Demo')).toHaveCount(0)
   await page.keyboard.press('Escape')
   await leave(page)
   await page.reload()
@@ -78,19 +129,21 @@ test('Czech entry and workspace menu fit a narrow dark screen',async({page})=>{
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320)
   await page.getByRole('button',{name:'Vyzkoušet demo'}).click()
   await expect(page.locator('h1')).toHaveText('Přehled')
-  await page.locator('.workspace-trigger').click()
+  await page.locator('nav a').last().click()
   await expect(page.getByRole('button',{name:'Obnovit demo'})).toBeVisible()
-  await page.getByRole('button',{name:'Opustit prostor'}).click()
+  await page.getByRole('button',{name:'Ukončit demo'}).click()
   await expect(page.getByRole('button',{name:'Používat místně'})).toBeVisible()
   await page.getByRole('button',{name:'Používat místně'}).click()
-  await expect(page.locator('.workspace-trigger')).toHaveText('Místní')
+  await expect(page.locator('.workspace-indicator')).toHaveText('Místní')
   await page.reload()
   await expect(page.locator('h1')).toHaveText('Přehled')
-  await page.locator('.workspace-trigger').click()
+  await page.locator('nav a').last().click()
+  await expect(page.locator('.workspace-card button')).toHaveText(['Opustit prostor'])
+  await page.screenshot({path:'test-results/m10-local-cs.png'})
   await page.getByRole('button',{name:'Opustit prostor'}).click()
   await page.getByText('English',{exact:true}).click()
   await page.getByRole('button',{name:'Use locally'}).click()
-  await expect(page.locator('.workspace-trigger')).toHaveText('Místní')
+  await expect(page.locator('.workspace-indicator')).toHaveText('Místní')
 })
 
 test('unavailable Local reports a recoverable error on entry',async({page})=>{

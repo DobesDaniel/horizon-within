@@ -64,7 +64,11 @@ export function trackerCards(value?:TrackerCards):TrackerCards {
   }
 }
 
+export const backgrounds=['plain','subtle','balanced','vivid'] as const
+export type AppBackground=typeof backgrounds[number]
+export const defaultBackground:AppBackground='vivid'
 export type Preferences = {
+  appBackground:AppBackground
   goalCards:TrackerCards
   challengeCards:TrackerCards
   appearance:Appearance
@@ -90,7 +94,7 @@ export type Preferences = {
 export type Workspace = { mode: Mode, preferences: Preferences }
 
 export function defaults(): Preferences {
-  return { goalCards:trackerCards(),challengeCards:trackerCards(),appearance:{defaults:{}},views:{},disabledViews:[],layout:'balanced',widths:{},greetingName:'',goalView:'grid',challengeView:'grid',palette:'horizon',custom:{...defaultCustom},lastYear:'current',weekStart:1, startup:'dashboard', order:[...widgets], hidden:[], accent: 'teal', theme: 'system', language: 'en', period: 'current' }
+  return { appBackground:defaultBackground,goalCards:trackerCards(),challengeCards:trackerCards(),appearance:{defaults:{}},views:{},disabledViews:[],layout:'balanced',widths:{},greetingName:'',goalView:'grid',challengeView:'grid',palette:'horizon',custom:{...defaultCustom},lastYear:'current',weekStart:1, startup:'dashboard', order:[...widgets], hidden:[], accent: 'teal', theme: 'system', language: 'en', period: 'current' }
 }
 
 export function readPreferences(value: unknown): Preferences {
@@ -148,6 +152,7 @@ export function readPreferences(value: unknown): Preferences {
     appearance[v]=entries
   }
   return {appearance,layout,views,disabledViews,
+    appBackground:backgrounds.includes(source.appBackground)?source.appBackground:defaultBackground,
     greetingName:typeof source.greetingName==='string'?source.greetingName.trim().slice(0,40):'',widths:sizes,
     goalCards:trackerCards(source.goalCards),challengeCards:trackerCards(source.challengeCards),
     goalView:source.goalView==='table'?'table':'grid',challengeView:source.challengeView==='table'?'table':'grid',palette,custom,lastYear, accent, theme, language, period, weekStart:weekStart===0?0:1, startup:startPages.includes(startup)?startup:'dashboard',

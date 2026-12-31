@@ -1,10 +1,8 @@
+import {openLocalSettings} from './workspace'
 import {test,expect,type Page} from '@playwright/test'
 const click=(page:Page,name:string)=>page.getByRole('button',{name,exact:true}).click()
 async function local(page:Page){
-  await page.goto('./#/settings#general')
-  await page.locator('header .badge').click()
-  await click(page,'Switch to Local')
-  await expect(page.locator('header .badge')).toHaveText('Local')
+  await openLocalSettings(page)
   await page.locator('nav a').nth(4).click()
 }
 test('inspiration styles, locking, keyboard history and independent periods',async({page})=>{

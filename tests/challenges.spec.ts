@@ -1,11 +1,9 @@
+import {openLocalSettings,exitTo} from './workspace'
 import {section} from './settings'
 import { expect, test } from '@playwright/test'
 
 test('local idea becomes a single cross-year challenge with editable history', async ({page}) => {
-  await page.goto('./#/settings#general')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
-  await expect(page.locator('.badge')).toHaveText('Local')
+  await openLocalSettings(page)
   await page.locator('nav a').nth(2).click()
   const d = page.locator('.goal-editor')
   const save = async () => {
@@ -61,9 +59,8 @@ test('local idea becomes a single cross-year challenge with editable history', a
   await page.locator('.history-open').click()
   await expect(page.getByText('Chapter')).toBeVisible()
   await page.keyboard.press('Escape')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Demo').click()
-  await expect(page.locator('header .badge')).toHaveText('Demo')
+  await exitTo(page,'Demo')
+  await expect(page.locator('.workspace-trigger,.workspace-indicator')).toHaveText('Demo')
   await page.locator('nav a').nth(2).click()
   await expect(page.getByText('Evening reading',{exact:true}).first()).toBeVisible()
   await expect(page.getByText('Read',{exact:true})).toHaveCount(0)
@@ -71,10 +68,7 @@ test('local idea becomes a single cross-year challenge with editable history', a
 
 test('Czech mobile numeric check-in replaces the same date and allows deletion', async ({page}) => {
   await page.setViewportSize({width:320,height:780})
-  await page.goto('./#/settings#general')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
-  await expect(page.locator('header .badge')).toHaveText('Local')
+  await openLocalSettings(page)
   await page.getByRole('combobox').selectOption('cs')
   await expect(page.locator('h1')).toHaveText('Nastavení')
   await page.locator('nav a').nth(2).click()

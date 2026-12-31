@@ -192,5 +192,9 @@ This keeps unfinished features out of maintenance releases without a permanent i
 The owner approved the [roadmap](ROADMAP.md) for planning. Implementation, infrastructure and deployment are separate decisions.
 
 - M9 groups Settings by purpose so new modules can add controls without extending a single page. Use a persistent secondary menu on wide screens and a list with a return link on smaller screens. Section fragments keep links shareable without writing navigation state into preferences or backups. M10 replaces the mode badge shortcut with workspace actions. See [Settings](SETTINGS.md).
-- M10 moves workspace access to a minimal entry page and a workspace menu. Use the site root for entry and retain explicit module links. Remember Local through the existing mode key. Exit removes that choice while retaining IndexedDB. See [workspace access](WORKSPACE_ACCESS.md). Defer a tutorial for later review.
+- M10 moves workspace access to a minimal entry page and a workspace menu. Use the site root for entry and retain explicit module links. M10.11 consolidates workspace actions in Settings, keeping the desktop shortcut and a static mode indicator beside the mobile gear. A future authenticated profile can use the same card. Remember Local through the existing mode key. Exit removes that choice while retaining IndexedDB. See [workspace access](WORKSPACE_ACCESS.md). Defer a tutorial for later review.
 - M11 prioritizes reliable access to the same personal workspace across devices. Refresh on entry, return and save, guard against stale writes and expose failed saves. Avoid real-time infrastructure for the first iteration. Keep transfers explicit and preserve Demo and Local isolation.
+
+## M10.14
+
+Store appBackground with workspace preferences. Existing preferences and older backups without the field use Vivid. Reject unrecognized values during import. Use a decorative, non-interactive layer behind the workspace so board editing and export retain their own background.

@@ -1,10 +1,8 @@
+import {openLocalSettings} from './workspace'
 import { expect, test } from '@playwright/test'
 
 test('local clock threshold survives reload and recalculates strict equality', async ({page}) => {
-  await page.goto('./#/settings#general')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
-  await expect(page.locator('.badge')).toHaveText('Local')
+  await openLocalSettings(page)
   await page.locator('nav a').nth(2).click()
   const d = page.locator('.goal-editor')
   const save = async () => {
@@ -38,10 +36,7 @@ test('local clock threshold survives reload and recalculates strict equality', a
 
 test('Czech mobile avoidance has no preselected answer and deletion restores no entry', async ({page}) => {
   await page.setViewportSize({width:320,height:780})
-  await page.goto('./#/settings#general')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
-  await expect(page.locator('header .badge')).toHaveText('Local')
+  await openLocalSettings(page)
   await page.getByRole('combobox').selectOption('cs')
   await expect(page.locator('h1')).toHaveText('Nastavení')
   await page.locator('nav a').nth(2).click()
@@ -70,10 +65,7 @@ test('Czech mobile avoidance has no preselected answer and deletion restores no 
 })
 
 test('threshold idea accepts decimal comma and negative readings', async ({page}) => {
-  await page.goto('./#/settings#general')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
-  await expect(page.locator('header .badge')).toHaveText('Local')
+  await openLocalSettings(page)
   await page.locator('nav a[href$="/challenges"]').click()
   const d = page.locator('.goal-editor')
   await page.getByText('Add idea').click()

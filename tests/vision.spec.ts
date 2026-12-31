@@ -1,10 +1,8 @@
+import {openLocalSettings} from './workspace'
 import {test,expect,type Page} from '@playwright/test'
 
 async function local(page:Page,index=4) {
-  await page.goto('./#/settings#general')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
-  await expect(page.locator('.badge')).toHaveText('Local')
+  await openLocalSettings(page)
   await page.locator('nav a').nth(index).click()
 }
 async function save(page:Page) {

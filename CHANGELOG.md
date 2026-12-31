@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+### M10.14
+
+- Add four application backgrounds with live samples in Appearance. Vivid is the default for new and existing workspaces. Backups preserve the choice.
+
+### M10.13
+
+- Align the landing page and dashboard waves using shared curves. Keep the existing sun size on Welcome and Year overview and preserve themed and simple styles.
+
+### M10.12
+
+- Give the landing page taller, gently staggered Horizon waves and a soft background gradient.
+
+### M10.11
+
+- Put mode-specific actions at the top of Settings. Keep the desktop dropdown and show a non-interactive mode label beside the mobile Settings shortcut.
+- Share reset confirmation and exit behavior across both entry points.
+
+### M10.10
+
+- Replace the workspace dialog with a compact dropdown beside Settings on mobile and beside the period controls on desktop.
+- Choose modes on the entry page only. Keep Reset Demo confirmation and offer immediate exit in both modes.
+
 ### M10.1–M10.9
 
 - Introduce a bilingual Horizon entry page for temporary Demo and browser-only Local workspaces.

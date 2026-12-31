@@ -1,10 +1,8 @@
+import {openLocalSettings} from './workspace'
 import {test,expect} from '@playwright/test'
 
 test('styled free text and rotation persist in Local',async({page})=>{
-  await page.goto('./#/settings#general')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
-  await expect(page.locator('header .badge')).toHaveText('Local')
+  await openLocalSettings(page)
   await page.locator('nav a').nth(4).click()
   await page.getByRole('button',{name:'Free text'}).click()
   const d=page.getByRole('dialog')
@@ -51,7 +49,7 @@ test('views stay independent and demo reset preserves settings across year bound
   const row=page.locator('article.goal').filter({hasText:'Evening reading'})
   await row.getByText('Check in',{exact:true}).click()
   await expect(row).toContainText('Today · Completed')
-  await page.locator('header .badge').click()
+  await page.locator('nav a').last().click()
   await expect(page.getByText('Clear demo data')).toHaveCount(0)
   await page.getByText('Reset Demo',{exact:true}).click()
   await page.locator('.confirm .accept').click()

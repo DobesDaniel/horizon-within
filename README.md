@@ -17,7 +17,7 @@ The [development roadmap](docs/ROADMAP.md#approved-priorities-after-alpha) cover
 
 ## Workspace preview
 
-Explore the linked sample workspace in English or Czech. Demo → Reset Demo regenerates examples relative to today and restores default categories while keeping session preferences. Reloading starts a fresh sample session. Local stays separate.
+Explore the linked sample workspace in English or Czech. Settings → Reset Demo regenerates examples relative to today and restores default categories while keeping session preferences. Reloading starts a fresh sample session. Local stays separate.
 
 Choose Long-term or the remembered year. Open the arrow to browse five years at a time or type a year and press Enter. Selecting this year follows the calendar into January. Other years stay fixed until you change them.
 
@@ -35,7 +35,7 @@ In Vision Board → Export board, choose Branding before previewing. None remove
 
 On Vision Board choose Free text for a heading without a card. Text style offers five system fonts, four sizes, alignment, bold, italic and text color. Availability depends on your device. Check contrast against the canvas and export background. Drag the top handle to rotate, hold Shift for 15-degree increments or double-tap the handle to reset. Exact rotation remains available in the editor. Calendar is a placeholder between Dashboard and Challenge Tracker. On mobile, use the gear at the top to open Settings.
 
-Settings → Appearance offers System, Light and Dark with ten palettes or Custom. Horizon is the default. Horizon Extended adds blue, cyan and coral accents. Custom assigns independent colors to all six sections. Reset appearance restores System, Horizon and default custom colors. Other settings and board artwork stay intact.
+Settings → Appearance offers System, Light and Dark with ten palettes or Custom. Horizon is the default. Horizon Extended adds blue, cyan and coral accents. Custom assigns independent colors to all six sections. Application background offers Plain, Subtle, Balanced and Vivid (default). The waves follow each module accent and stay outside Vision Board exports. Reset appearance restores System, Horizon, Vivid, default custom colors and tracker card styles. Other settings and board artwork stay intact.
 
 Design for me, Inspire me and Board background share the [brand palette library](docs/BRAND_GUIDELINES.md). App palette follows the active colors. Fixed palettes stay independent of appearance changes. See the [original comparison board](docs/brand/identity.png).
 
@@ -65,7 +65,7 @@ Daily statistics count scheduled daily challenges through today. Frequency and c
 
 Dashboard appearance controls all views. Choose Simple, Tinted or Accent and a color source. Module colors connect actions and metrics to their respective trackers. Dashboard color uses one accent. Follow app palette tracks the active palette (initially Horizon). Selecting a named palette pins that widget to it. A numbered swatch follows its position in that palette. Fixed color keeps an independent accent, adjusted for contrast in light and dark modes. Use default removes an individual override.
 
-Welcome and Year overview use the A+ Brand Horizon illustration by default. A soft glow surrounds the sun behind two shallow gradient waves. Themed uses the resolved widget palette for the horizon, while Simple omits the illustration. Year overview can hide the date, tagline or year meter.
+Welcome and Year overview use Brand Horizon B+ by default. Three waves share their curves with the landing page and partially cover a softly lit sun. Themed uses the resolved widget palette for the horizon, while Simple omits the illustration. Year overview can hide the date, tagline or year meter.
 
 Use Quick actions to add a goal, challenge, idea or vision item. Log progress and Today’s check-in support inline entries. Tap a checkmark to complete, +1 to count, or enter a reading. Daily values replace the day’s total. Cumulative entries add increments. Select the title to open the full editor or checklist. Undo restores the previous record for eight seconds after the last quick save while the Dashboard stays open.
 
@@ -143,7 +143,7 @@ Local goals remain in this browser profile. Demo goals disappear on reload or re
 
 At the site root choose **Try Demo** for temporary samples or **Use locally** for your own data. Local resumes at your selected startup page. Valid module links open the requested page. Opening the root after Demo shows the entry page again.
 
-Open the workspace button in the header to switch modes on the current page, reset Demo or choose **Exit workspace**. Switching keeps the modes separate. Exit ends the temporary sample session and stops automatic Local return. It does not erase or lock local records. Anyone using this browser profile can select Use locally again.
+Choose **Settings → Exit Demo** or **Settings → Exit workspace** to return to the entry page and choose another mode. Exit ends the temporary sample session and stops automatic Local return. It does not erase or lock local records. Anyone using this browser profile can select Use locally again. On phones the header shows the current mode. Tap the Settings gear and choose an action from the workspace card at the top. Desktop also offers a shortcut in the header.
 
 Use the header to follow the current calendar year, pin a past or future year or select Long-term. This selection applies across screens. In Settings, add, edit or delete categories shared across periods. Eight defaults follow the interface language until renamed. Local stores your selection and categories in IndexedDB. Reset Demo restores the original categories.
 

@@ -9,7 +9,7 @@
 .settings-menu a,.settings-back {display:flex;align-items:center;gap:10px;min-height:44px;font-weight:550}
 .settings-menu a {font-size:15px;padding:8px 12px;border-radius:10px}
 .settings-menu svg {flex:none;color:var(--accent)}
-.settings-menu svg:last-child {display:none;margin-left:auto}
+.settings-menu a svg:last-child {display:none;margin-left:auto}
 .settings-menu a:hover {background:var(--bg)}
 .settings-menu [aria-current] {background:var(--wash);color:var(--accent);font-weight:700}
 .settings-layout .preferences {max-width:none;gap:18px}
@@ -30,7 +30,7 @@
   .settings-layout {grid-template-columns:minmax(0,1fr)}
   .settings-layout[data-detail=true] .settings-menu,
   .settings-layout[data-detail=false] .preferences {display:none}
-  .settings-layout .settings-back,.settings-menu svg:last-child {display:flex}
+  .settings-layout .settings-back,.settings-menu a svg:last-child {display:flex}
   .settings-menu [aria-current] {background:transparent;color:inherit;font-weight:550}
   .settings-layout .panel.preferences {padding:14px}
 }

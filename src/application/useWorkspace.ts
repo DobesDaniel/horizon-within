@@ -73,6 +73,6 @@ export function useWorkspace(initial: Awaited<ReturnType<typeof restoreWorkspace
   }
   return { ...workspace, error, busy, switching:pending==='switch', resetDemo, exitWorkspace,revision, ...content[workspace.mode],
     enterWorkspace: (mode:Mode,language:Preferences['language'])=>apply(mode,mode==='demo'?{language}:undefined,language),
-    switchMode: (mode: Mode) => apply(mode),
+    refreshLocal: () => apply('local'),
     update: (changes: Partial<Preferences>) => apply(workspace.mode, changes) }
 }

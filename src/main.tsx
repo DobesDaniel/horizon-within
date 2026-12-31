@@ -1,4 +1,4 @@
-import { StrictMode, lazy, Suspense, useEffect, useState } from 'react'
+import { StrictMode, lazy, Suspense, useEffect, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter, Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import {LandingPage,WorkspaceMenu} from './components/WorkspaceAccess'
@@ -10,6 +10,7 @@ import {localDay} from './domain/goals'
 import { branding } from './config/branding'
 import i18n from './i18n'
 import { restoreWorkspace, useWorkspace } from './application/useWorkspace'
+import {WaveBackground} from './components/AppBackground'
 import {moduleStyle} from './components/appearance'
 import {ViewButtons} from './components/DashboardOptions'
 import {appPalette,type View} from './domain/workspace'
@@ -34,6 +35,12 @@ const pages = [
 const Challenges=lazy(async()=>({default:(await import('./components/Challenges')).Challenges}))
 const Dashboard=lazy(()=>import('./components/Dashboard'))
 
+const mobileHeader=window.matchMedia('(max-width: 760px)')
+function subscribeHeader(refresh:()=>void){
+  mobileHeader.addEventListener('change',refresh)
+  return ()=>mobileHeader.removeEventListener('change',refresh)
+}
+
 function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspace>> }) {
   const { t } = useTranslation()
   const workspace=useWorkspace(initial)
@@ -53,6 +60,7 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
   const { theme } = preferences
   const { pathname } = useLocation()
   const navigate=useNavigate()
+  const mobile=useSyncExternalStore(subscribeHeader,()=>mobileHeader.matches)
   const page = pages.find(p => '/' + p.id === pathname.toLowerCase().replace(/\/+$/, ''))
   useEffect(() => {
     document.documentElement.lang = i18n.language
@@ -70,12 +78,20 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
       if(target==='demo')navigate('/'+preferences.startup,{replace:true})
     }}/>
   }
+  function exit(){
+    if(workspace.exitWorkspace()){
+      setSelection(undefined)
+      navigate('/',{replace:true})
+    }
+  }
   const accent=preferences.palette==='custom'?preferences.custom[active]:preferences.palette
   return <div className="shell" data-theme={theme} data-accent={accent} style={moduleStyle(preferences,active)}>
+    <WaveBackground variant={preferences.appBackground} dashboard={active==='dashboard'}/>
     <Feedback/>
     <button className="skip" onClick={() => document.getElementById('content')?.focus()}>{t('skip')}</button>
     <aside>
       <Link to="/dashboard" className="brand" aria-label={branding.name}><img width={34} height={34} src={theme==='dark'?branding.darkSymbol:branding.symbol} alt=""/><span>{branding.name}</span></Link>
+      {mobile&&<span className="badge workspace-indicator">{t(mode)}</span>}
       <nav aria-label={t('navigation')}>
         {pages.map(({id, short, icon: Icon}) =>
           <NavLink style={moduleStyle(preferences,id)} aria-label={t(id)} key={id} to={'/' + id}>
@@ -90,12 +106,7 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
           {active==='dashboard'&&<ViewButtons compact view={view} select={selectView} disabled={preferences.disabledViews}/>}
         </div>
         {page?.id!=='settings'&&<PeriodPicker lastYear={preferences.lastYear} key={mode} period={preferences.period} busy={busy} select={period => update({period,...(period!=='longTerm'&&{lastYear:period})})}/>}
-        <WorkspaceMenu workspace={workspace} exit={()=>{
-          if(workspace.exitWorkspace()){
-            setSelection(undefined)
-            navigate('/',{replace:true})
-          }
-        }}/>
+        {!mobile&&<WorkspaceMenu key={pathname} workspace={workspace} exit={exit}/>}
       </header>
       {error && <p role="alert" className="panel mb-4">{t(error)}</p>}
       <Routes key={mode+workspace.revision}>
@@ -106,7 +117,7 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
         <Route path="/vision-board" element={<Suspense fallback={<p role="status">…</p>}>
           <VisionBoard appColors={appPalette(preferences)} key={mode + scope} scope={scope} store={boards} categories={categories} goals={goals}/>
         </Suspense>}/>
-        <Route path="/settings" element={<SettingsPage workspace={workspace} pages={pages}/>}/>
+        <Route path="/settings" element={<SettingsPage exit={exit} workspace={workspace} pages={pages}/>}/>
       </Routes>
     </main>
   </div>

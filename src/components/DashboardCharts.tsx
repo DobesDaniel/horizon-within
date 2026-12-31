@@ -1,5 +1,5 @@
 import {branding} from '../config/branding'
-import {useId,useState} from 'react'
+import {useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import type {dailyReport} from '../domain/dashboard'
 
@@ -45,27 +45,16 @@ export function HistoryChart({report,count,heat}:{report:Report,count:number,hea
 }
 
 export function HorizonArt({colors}:{colors:readonly string[]}){
-  const id=useId()
   const brand=branding.dashboardArt
   const themed=colors!==branding.palette
-  const sea=themed?[colors[3],colors[1]]:brand.sea
-  const foam=themed?[colors[4],colors[3]]:brand.foam
   const glow=themed?[colors[2],colors[2],colors[2]]:brand.glow
   return <div className="horizon-art" aria-hidden="true">
-    <i style={{color:colors[2]}}>
-      <span style={{opacity:brand.glowOpacity,background:'radial-gradient(ellipse closest-side,'+glow[0]+', '+glow[1]+'70 45%, '+glow[2]+'00)'}}/>
-    </i>
-    <svg viewBox="0 136 920 80" preserveAspectRatio="none" focusable="false">
-      <defs>
-        <linearGradient id={id+'sea'} x2="0" y2="1">
-          <stop stopColor={sea[0]}/><stop offset="1" stopColor={sea[1]}/>
-        </linearGradient>
-        <linearGradient id={id+'foam'} x2="0" y2="1">
-          <stop stopColor={foam[0]}/><stop offset="1" stopColor={foam[1]}/>
-        </linearGradient>
-      </defs>
-      <path fill={'url(#'+id+'sea)'} d="M0 158 C150 146 228 172 372 160 S554 137 647 145 C692 149 710 151 733 151 S840 136 920 143 V216 H0Z"/>
-      <path fill={'url(#'+id+'foam)'} d="M0 191 C147 179 231 204 380 190 S573 174 692 184 S831 179 920 174 V216 H0Z"/>
+    <span style={{opacity:brand.glowOpacity,background:'radial-gradient(ellipse closest-side,'+glow[0]+', '+glow[1]+'70 45%, '+glow[2]+'00)'}}/>
+    <i style={{color:colors[2]}}/>
+    <svg viewBox={branding.waves.viewBox} preserveAspectRatio="none" focusable="false">
+      {[1,3,4].map((tone,i)=>
+        <path key={tone} fill={colors[tone]} d={branding.waves.paths[i]}/>
+      )}
     </svg>
   </div>
 }

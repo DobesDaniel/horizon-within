@@ -73,7 +73,7 @@ General (language, startup page, week start), Appearance (theme, accents, availa
 ### Post-Alpha plans
 
 - M9: Group Settings into Preferences, Workspace, Modules and Information. Use desktop secondary navigation and a mobile section list with a return action. Preserve direct section links and keyboard focus. Show only sections with usable settings.
-- M10: Use the header menu for switching, reset and exit. Keep Demo temporary and preserve Local records on exit. Never transfer data on a mode change.
+- M10: Choose modes on entry. Use the Settings workspace card for confirmed Demo reset and immediate exit. Keep a desktop header shortcut and a mobile mode label. Keep Demo temporary and preserve Local records on exit. Never transfer data on a mode change.
 - M11: Restore the account workspace across devices, refresh on return and save, detect stale edits and communicate failures. Defer real-time updates and offline Cloud sync. Account management is Cloud-only.
 
 ## 6. Design and UX

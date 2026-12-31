@@ -218,7 +218,7 @@ Branch: `feature/m9-settings-redesign`. M9.1–M9.12 merged into main. See the [
 
 ### M10 — Landing page and workspace access
 
-Branch: `feature/m10-landing-page`. M10.1–M10.9 implemented for local review. See [entry designs, return rules and validation](WORKSPACE_ACCESS.md). Cloud authentication remains a design proposal for M11.
+Branch: `feature/m10-landing-page`. M10.1–M10.14 implemented for local review. See [entry designs, return rules and validation](WORKSPACE_ACCESS.md). Cloud authentication remains a design proposal for M11.
 
 | Milestone | Deliverable | Review criteria |
 | --- | --- | --- |
@@ -231,6 +231,11 @@ Branch: `feature/m10-landing-page`. M10.1–M10.9 implemented for local review. 
 | M10.7 | Return behavior | Resume Local unless explicitly exited. A new Demo visit starts at the entry page. |
 | M10.8 | Cloud readiness | Model sign-in and recovery in design proposals only until authentication works. |
 | M10.9 | Validation and documentation | Test first visit, refresh, re-entry, exit, reset, isolation and existing Local profiles. |
+| M10.10 | Workspace menu simplification | Choose modes on entry only. Confirm Demo reset and allow direct exit. M10.11 supersedes the original mobile dropdown. |
+| M10.11 | Account and workspace settings integration | Place actions above the Settings section list. Keep the desktop dropdown and show a static mobile mode label beside Settings. Defer account controls to M11. |
+| M10.12 | Balanced landing waves | Increase the decorative wave area and soften the background transition on desktop and phones. |
+| M10.13 | Shared Horizon waves | Harmonized B on entry and B+ on Welcome and Year overview. Preserve W5.3 and the responsive sun diameter. |
+| M10.14 | Application background | Four preview choices with Vivid as the default. Module accents, fixed mobile-safe waves and backward-compatible backups. |
 
 ### M11 — Cloud, authentication and synchronization
 

@@ -36,6 +36,7 @@ test('round trip preserves Unicode, multiple periods, references and complete pr
   data.boards[0].items[0].locked=true
   data.preferences.layout='custom'
   data.preferences.widths={todayList:'wide',week:'compact'}
+  data.preferences.appBackground='balanced'
   data.preferences.greetingName='Alex'
   data.preferences.goalCards={style:'tinted',color:'category'}
   data.preferences.challengeCards={style:'colored',color:'module'}
@@ -194,5 +195,13 @@ test('per-widget palette, fixed color and independent periods survive import',as
   data.preferences.appearance={defaults:{palette:'app'},insights:{heatmap:{weeks:12,palette:'ocean'},trend:{weeks:4,color:'fixed',fixed:'#837abb'}}}
   expect((await decodeBackup(await encodeBackup(data))).preferences.appearance).toEqual(data.preferences.appearance)
   Object.assign(data.preferences.appearance.insights!.trend!,{fixed:'invalid'})
+  expect(()=>validateData(data)).toThrow()
+})
+
+test('M10.14 preserves older backups and rejects unknown backgrounds',async()=>{
+  const data=sample()
+  Reflect.deleteProperty(data.preferences,'appBackground')
+  expect((await decodeBackup(await encodeBackup(data))).preferences.appBackground).toBe('vivid')
+  Object.assign(data.preferences,{appBackground:'unknown'})
   expect(()=>validateData(data)).toThrow()
 })

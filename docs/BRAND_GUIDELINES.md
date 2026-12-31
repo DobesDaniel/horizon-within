@@ -61,7 +61,7 @@ Update src/config/branding.ts and src/config/colors.ts together with the artwork
 
 ## Dashboard artwork
 
-Welcome and Year overview share Brand Horizon A+. Keep the sun circular at 733/920 of the artwork width, partially hidden behind the first wave. Use the same two non-crossing curves and a subtle halo at 55% opacity. Scale the water and disc independently on narrow cards. Reserve space for the Welcome progress ring. Branded uses dashboardArt in src/config/branding.ts. Themed follows the widget palette. Simple has no illustration. This landscape treatment does not change the W5.3 symbol.
+The Harmonized B landing page uses all four paths in branding.waves, from foam to deep teal. Welcome and Year overview use B+ with the first three paths in sea, wave and foam colors across the bottom 34% of the card. Center the circular sun horizontally at 80% of the width and retain its original responsive diameter (60–140px). The first wave masks the lower edge. Keep the 55% halo independent of the disc size. Scale the water and disc independently on narrow cards. Reserve space for the Welcome progress ring. Branded uses dashboardArt in src/config/branding.ts. Themed follows the widget palette. Simple has no illustration. This landscape treatment does not change the W5.3 symbol.
 
 ## Tracker grid cards
 
@@ -74,3 +74,7 @@ Use the local W5.3 symbol, logo and tagline assets at 90% opacity. Sample the fo
 ## Release identity
 
 Show the version prefixed with v and the independent release phase in Settings → About. Use a short text badge alongside the name and symbol. Keep phase indicators out of board exports.
+
+## M10.14 Application background
+
+Keep the four shared curves in the lower 30% of the workspace above mobile navigation. Use a transparent-to-13% module accent wash and per-layer opacity of 3.3% (Subtle), 8.5% (Balanced) or 16% (Vivid). Multiply wave opacity by 0.78 on Dashboard. Plain removes both wash and waves. Keep entry, widget art and exported boards independent.

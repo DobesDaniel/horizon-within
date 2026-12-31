@@ -1,3 +1,4 @@
+import {openLocalSettings} from './workspace'
 import {section} from './settings'
 import {test,expect} from '@playwright/test'
 
@@ -62,10 +63,7 @@ test('signature themes render the same demo at desktop and mobile widths',async(
 test('all themes support Czech mobile Settings and independent Local module colors',async({page})=>{
   test.setTimeout(90000)
   await page.setViewportSize({width:320,height:820})
-  await page.goto('./#/settings#general')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
-  await expect(page.locator('header .badge')).toHaveText('Local')
+  await openLocalSettings(page)
   await page.getByRole('combobox',{name:'Language'}).selectOption('cs')
   await section(page,'appearance')
   await expect(page.locator('h1')).toHaveText('Nastavení')

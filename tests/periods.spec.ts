@@ -1,3 +1,4 @@
+import {exitTo} from './workspace'
 import {section} from './settings'
 import { expect, test } from '@playwright/test'
 
@@ -61,13 +62,13 @@ test('upgrade M2.1 data and preserve categories across periods and reloads', asy
   await section(page,'categories')
   await expect(page.getByText('Updated')).toBeVisible()
   await section(page,'general')
-  await page.locator('header .badge').click()
-  await page.getByText('Přejít do dema').click()
+  await exitTo(page,'Demo')
+  await page.goto('./#/settings#general')
   await section(page,'categories')
   await expect(rows).toHaveCount(8)
   await section(page,'general')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
+  await exitTo(page,'Local')
+  await page.goto('./#/settings#general')
   await section(page,'categories')
   await page.getByLabel('Smazat Updated').click()
   await page.locator('.confirm .accept').click()

@@ -2,6 +2,8 @@
 
 ## Entry design
 
+M10.13 applies Harmonized B curves to the Balanced layout from M10.12. The logo remains the only sun on the landing page. The four decorative Horizon layers occupy 26% of the small viewport height, or 18% at widths up to 620px. The content stays centered above the waves. Check the collapsed privacy section at 1440 × 900 and 390 × 844 without scrolling.
+
 The desktop design places two equally prominent choices below the W5.3 symbol and tagline. Side-by-side descriptions let visitors compare where their changes go. On phones the same choices stack in reading order. Both layouts keep the language switch, privacy details, license and repository accessible without entering a workspace. The Horizon palette and system appearance apply before a profile opens.
 
 | Action | Result |
@@ -12,11 +14,14 @@ The desktop design places two equally prominent choices below the W5.3 symbol an
 | Open the root with Local remembered | Resume the saved startup page. |
 | Open a valid module or Settings link | Honor the link before the startup preference. Use Local when remembered, otherwise Demo. |
 | Reload an open Demo module | Keep the route and start fresh examples. A new visit to the root shows the entry page. |
-| Switch from the header | Stay on the current module using the other workspace's records and preferences. Demo changes survive switching within the same page session. |
+| Change workspace | Exit, then select a mode on the entry page. No records are transferred. |
 | Reset Demo | Confirm before replacing temporary content. Keep Demo preferences. |
-| Exit workspace | Return to the root, end the temporary session and forget automatic Local return. Preserve Local records. |
+| Exit Demo | Return to the entry page and discard temporary changes without confirmation. |
+| Exit workspace | Stop automatic Local return and go to the entry page. Preserve Local records. |
 
-Select the current mode in the header to open the dialog. Escape dismisses it. Reset is available only in Demo. To remove Local records, use the separate confirmation flow in [Settings](SETTINGS.md).
+The workspace card sits above the section links in Settings. From a module on a phone, tap the Settings gear, then Exit Demo or Exit workspace. The mode label next to the gear is informational. From a Settings detail page, return to All settings to reach the card. Only Demo offers reset, with confirmation. Local deletion remains a separate confirmed action under Data & backup.
+
+Above 760 CSS pixels the header also provides the same actions in a dropdown. Tab moves between actions and Escape returns focus to its trigger. Clicking or moving focus outside closes it. At 335 pixels and below only the brand symbol is shown beside the mode label and gear.
 
 ## Storage and privacy
 
@@ -26,7 +31,7 @@ When storage fails, the app reports the problem. A failed Local load does not im
 
 ## Future sign-in proposal
 
-M11 can place an invitation-only sign-in form above the two existing choices on desktop. On mobile, use a single column and keep both alternatives reachable below the form. Recovery should open a separate step with a return to sign-in. An authenticated workspace would offer sign-out. No credentials, registration, recovery links or inactive account controls are delivered in M10.
+M11 can place an invitation-only sign-in form above the two existing choices on desktop. On mobile, use a single column and keep both alternatives reachable below the form. Recovery should open a separate step with a return to sign-in. An authenticated workspace would show identity, account settings and sign-out in the same card. No credentials, registration, recovery links or inactive account controls are delivered in M10.
 
 ## Validation
 

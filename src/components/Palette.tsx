@@ -1,10 +1,22 @@
 import {useTranslation} from 'react-i18next'
 import {customSwatches} from '../config/colors'
 import {accentStyle} from './appearance'
-import {cardStyles,trackerCards,colors,modules,paletteNames,moduleSwatches,defaultCustom,type Preferences} from '../domain/workspace'
+import {WaveBackground} from './AppBackground'
+import {backgrounds,defaultBackground,cardStyles,trackerCards,colors,modules,paletteNames,moduleSwatches,defaultCustom,type Preferences} from '../domain/workspace'
 export function Palette({prefs,update}:{prefs:Preferences,update:(value:Partial<Preferences>)=>void}) {
   const {t}=useTranslation()
-  return <><fieldset className="palettes"><legend>{t('palette')}</legend>
+  return <>
+  <fieldset className="background-options">
+    <legend>{t('appBackground')}</legend>
+    <div>{backgrounds.map(variant=>
+      <label key={variant}>
+        <input type="radio" name="appBackground" value={variant} checked={prefs.appBackground===variant}
+          onChange={()=>update({appBackground:variant})}/>
+        {t(`bg_${variant}`)}
+        <WaveBackground variant={variant} preview/>
+      </label>)}</div>
+  </fieldset>
+  <fieldset className="palettes"><legend>{t('palette')}</legend>
     <div>{([...paletteNames,'custom'] as const).map(name=>
       <label key={name}><input type="radio" name="palette" value={name} checked={prefs.palette===name}
         onChange={()=>update({palette:name})}/>{t(name)}
@@ -19,7 +31,7 @@ export function Palette({prefs,update}:{prefs:Preferences,update:(value:Partial<
         aria-label={t(color)} aria-pressed={prefs.custom[id]===color} onClick={()=>update({custom:{...prefs.custom,[id]:color}})}>
         <i style={accentStyle(customSwatches[color])}/></button>)}</div>
     </details>)}
-    <button className="period" type="button" onClick={()=>update({goalCards:trackerCards(),challengeCards:trackerCards(),theme:'system',palette:'horizon',accent:'teal',custom:{...defaultCustom}})}>{t('resetAppearance')}</button>
+    <button className="period" type="button" onClick={()=>update({appBackground:defaultBackground,goalCards:trackerCards(),challengeCards:trackerCards(),theme:'system',palette:'horizon',accent:'teal',custom:{...defaultCustom}})}>{t('resetAppearance')}</button>
     <p>{t('resetScope')}</p>
   </fieldset>
   </>

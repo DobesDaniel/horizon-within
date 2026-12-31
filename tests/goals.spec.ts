@@ -1,11 +1,9 @@
+import {openLocalSettings,exitTo} from './workspace'
 import {section} from './settings'
 import { expect, test } from '@playwright/test'
 
 test('local count, edits, reload, category deletion and period isolation', async ({page}) => {
-  await page.goto('./#/settings#general')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
-  await expect(page.locator('.badge')).toHaveText('Local')
+  await openLocalSettings(page)
   await page.locator('nav a').nth(3).click()
   const dialog = page.locator('.goal-editor')
   const save = async () => {
@@ -57,9 +55,8 @@ test('local count, edits, reload, category deletion and period isolation', async
   await page.locator('header .year-menu').click()
   await page.locator('.year-list').getByText(String(new Date().getFullYear()),{exact:true}).click()
   await expect(card).toContainText('1 / 2')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Demo').click()
-  await expect(page.locator('header .badge')).toHaveText('Demo')
+  await exitTo(page,'Demo')
+  await expect(page.locator('.workspace-trigger,.workspace-indicator')).toHaveText('Demo')
   await page.locator('nav a').nth(3).click()
   await expect(page.getByText('Read books',{exact:true})).toHaveCount(0)
   await expect(page.getByText('Read 24 books',{exact:true}).first()).toBeVisible()
@@ -67,10 +64,7 @@ test('local count, edits, reload, category deletion and period isolation', async
 
 test('mobile Czech completion, undo and delete in Local', async ({page}) => {
   await page.setViewportSize({width:320,height:760})
-  await page.goto('./#/settings#general')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
-  await expect(page.locator('header .badge')).toHaveText('Local')
+  await openLocalSettings(page)
   await page.getByRole('combobox').selectOption('cs')
   await page.locator('nav a').nth(3).click()
   await page.getByText('Přidat cíl').click()

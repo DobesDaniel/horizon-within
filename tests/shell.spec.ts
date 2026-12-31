@@ -1,3 +1,4 @@
+import {openLocalSettings,exitTo} from './workspace'
 import {section} from './settings'
 import { test, expect } from '@playwright/test'
 
@@ -8,8 +9,8 @@ test('local preferences survive reload, mode changes and demo reset', async ({pa
   await page.getByRole('radio', {name:'Ocean'}).check()
   expect(await page.evaluate(() => indexedDB.databases())).toEqual([])
   await section(page,'general')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
+  await exitTo(page,'Local')
+  await page.goto('./#/settings#general')
   await expect(shell).toHaveAttribute('data-accent','horizon')
   await section(page,'appearance')
   await page.getByRole('radio', {name:'Sunset'}).check()
@@ -22,53 +23,49 @@ test('local preferences survive reload, mode changes and demo reset', async ({pa
   await page.reload()
   await expect(shell).toHaveAttribute('data-theme','dark')
   await expect(shell).toHaveAttribute('data-accent','sunset')
-  await page.locator('header .badge').click()
-  await page.getByText('Přejít do dema').click()
+  await exitTo(page,'Demo')
+  await page.goto('./#/settings#general')
   await section(page,'appearance')
   await page.getByRole('radio', {name:'Ocean'}).check()
   await section(page,'general')
-  await page.locator('header .badge').click()
+  await page.locator('nav a').last().click()
   await page.getByText('Reset Demo').click()
   await page.locator('.confirm .accept').click()
   await expect(shell).toHaveAttribute('data-accent','ocean')
   await page.reload()
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
+  await exitTo(page,'Local')
+  await page.goto('./#/settings#general')
   await expect(page.locator('h1')).toHaveText('Nastavení')
   await expect(shell).toHaveAttribute('data-accent','sunset')
 })
 
-test('settings wait for a pending Local database upgrade before accepting edits', async ({page}) => {
-  await page.goto('./#/settings#general')
+test('entry waits for a pending Local upgrade before accepting more actions', async ({page}) => {
+  await page.goto('./')
   const blocker=await page.evaluateHandle(()=>new Promise<IDBDatabase>((resolve,reject)=>{
     const request=indexedDB.open('horizon-within-local',10)
     request.onupgradeneeded=()=>request.result.createObjectStore('preferences')
     request.onsuccess=()=>resolve(request.result)
     request.onerror=()=>reject(request.error)
   }))
-  const settings=page.locator('.preferences')
+  const entry=page.locator('main')
   try{
-    await page.locator('header .badge').click()
-    await page.getByText('Switch to Local').click()
-    await expect(settings).toHaveAttribute('aria-busy','true')
-    await expect(settings).toHaveJSProperty('inert',true)
+    await page.getByText('Use locally').click()
+    await expect(entry).toHaveAttribute('aria-busy','true')
+    await expect(page.getByText('Try Demo')).toBeDisabled()
   }finally{
     await blocker.evaluate(db=>db.close())
   }
-  await expect(settings).toHaveJSProperty('inert',false)
-  await expect(page.locator('header .badge')).toHaveText('Local')
+  await expect(page.locator('.workspace-trigger,.workspace-indicator')).toHaveText('Local')
+  await page.goto('./#/settings#general')
   await section(page,'appearance')
   await page.getByRole('radio',{name:'Dark'}).check()
-  await expect(settings).toHaveAttribute('aria-busy','false')
+  await expect(page.locator('.preferences')).toHaveAttribute('aria-busy','false')
   await page.reload()
   await expect(page.locator('.shell')).toHaveAttribute('data-theme','dark')
 })
 
 test('a failed write restores the previous accent', async ({page}) => {
-  await page.goto('./#/settings#general')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
-  await expect(page.locator('.badge')).toHaveText('Local')
+  await openLocalSettings(page)
   await page.evaluate(() => {
     IDBObjectStore.prototype.put = () => { throw new DOMException('Full', 'QuotaExceededError') }
   })
@@ -80,10 +77,11 @@ test('a failed write restores the previous accent', async ({page}) => {
 
 test('blocked IndexedDB leaves demo usable', async ({page}) => {
   await page.addInitScript(() => Object.defineProperty(window, 'indexedDB', {value: undefined}))
-  await page.goto('./#/settings#general')
-  await page.locator('header .badge').click()
-  await page.getByText('Switch to Local').click()
+  await page.goto('./')
+  await page.getByText('Use locally').click()
   await expect(page.getByRole('alert')).toBeVisible()
+  await page.getByText('Try Demo').click()
+  await page.locator('nav a').last().click()
   await section(page,'appearance')
   await page.getByRole('radio', {name:'Ocean'}).check()
   await expect(page.locator('.badge')).toHaveText('Demo')
