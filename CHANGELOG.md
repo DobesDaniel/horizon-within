@@ -184,7 +184,7 @@
 - Added board text styling, card colors, standalone text and direct rotation.
 - Added compact tracker layouts, goal groups, details, history and quick challenge logging.
 - Separated restoring sample data from clearing demo content. Both preserve session preferences.
-- Deferred final logo design to M9 (Landing and polish).
+- Deferred final logo design to a later visual review.
 
 ### M7.5–M7.12
 

@@ -179,4 +179,18 @@ Reuse shared artwork and palette tokens. Keep tracker card presentation in prefe
 
 The package version is the numeric release identifier. The branding configuration supplies the independent Alpha, Beta or Stable phase. Use patch increments for fixes, minor increments for feature sets and 1.0.0 for the first stable version. Milestone numbers never determine versions. Keep changes under Unreleased until publication.
 
-Prepare a static, account-free Alpha before Cloud. Manual dispatch separates publishing from daily commits. Only the deployment job has Pages and OIDC write permissions. Production output is restricted to public assets, notices and compiled files. Reassess shared-origin storage and authentication hosting before M9.
+Prepare a static, account-free Alpha before Cloud. Manual dispatch separates publishing from daily commits. Only the deployment job has Pages and OIDC write permissions. Production output is restricted to public assets, notices and compiled files. Reassess shared-origin storage and authentication hosting during M11.1.
+
+## Temporary feature branches after the first Alpha
+
+Keep `main` ready for fixes and manual deployment while larger changes are in progress. Start one temporary feature branch per major milestone from current `main`. Small fixes and documentation may land directly on `main`. The owner manages Git operations in GitHub Desktop and removes temporary branches after merging. Run the complete README checks before merging feature work.
+
+This keeps unfinished features out of maintenance releases without a permanent integration branch, mandatory pull requests or separate release branches. Version changes belong to release preparation. Publishing from `main` remains a separate, explicitly approved action. See the [branch workflow](../CONTRIBUTING.md#branch-workflow).
+
+## Post-Alpha priorities — M9 through M11
+
+The owner approved the [roadmap](ROADMAP.md) for planning. Implementation, infrastructure and deployment are separate decisions.
+
+- M9 groups Settings by purpose so new modules can add controls without extending a single page. Start with vertical desktop navigation and a mobile section list. Review the designs before implementation.
+- M10 moves workspace access to a minimal entry page and a workspace menu. Keep the existing switch available until replacement navigation is usable. Show only working entry methods. Defer a tutorial for later review.
+- M11 prioritizes reliable access to the same personal workspace across devices. Refresh on entry, return and save, guard against stale writes and expose failed saves. Avoid real-time infrastructure for the first iteration. Keep transfers explicit and preserve Demo and Local isolation.

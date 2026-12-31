@@ -80,7 +80,6 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M7.43 | Visual consistency | Align navigation, dashboard, controls, dialogs and tracker states |
 | M7.44 | Accessibility and regression | Check contrast, keyboard use, responsive views and persistence |
 | M7.45 | Brand guidelines | Document the identity, asset inventory and design decisions |
-| M7.46 | Calendar | Proposed, pending approval |
 | M7.47.1 | Dashboard layout | Responsive hierarchy and shared widget rendering |
 | M7.47.2 | Overview | Horizon artwork, calendar progress and linked statistics |
 | M7.47.3 | Today | Pending first, expandable completed checks and inline logging |
@@ -122,9 +121,6 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M7.47.39 | Quick actions | Add vision and module accents |
 | M7.47.40 | Validation | Compatibility, accessibility and browser coverage |
 | M7.47.41 | Palette binding | Follow the app, pin a palette or choose a fixed accent |
-| M7.48 | Idea Pool / Notes | Proposed, pending approval |
-| M7.49 | Statistics and insights | Proposed, pending approval |
-| M7.50 | Comprehensive UX/UI audit | Proposed, pending approval |
 | M7.51.1 | Goal table spacing and actions | Complete |
 | M7.51.2 | Progress history trends | Complete |
 | M7.51.3 | Goal Tracker regression checks | Complete |
@@ -192,26 +188,102 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M8.6 | Production validation | Complete locally. Hosted checks belong to M8.8 |
 | M8.7 | First deployment | Published v0.1.0 · Alpha on 2026-12-31 |
 | M8.8 | Post-deployment verification | Hosted automation complete. Physical devices and publication of the local fix remain pending |
-| M9 | Cloud and authentication | Future approval, hosting review, email recovery, RLS, quotas and isolation |
-| M10 | Calendar | Tentative |
-| M11 | Idea Pool / Notes | Tentative |
-| M12 | PWA | Tentative |
-| M13 | Additional layouts | Tentative |
-| M14 | First stable release | Future landing page, accessibility, performance and release review |
 
-M7 closed at M7.56. Deferred proposals remain outside its completed scope. See the [release guide](RELEASE.md) for Alpha acceptance and outstanding checks. M9–M14 are provisional.
+M7 closed at M7.56. See the [release guide](RELEASE.md) for Alpha acceptance and outstanding checks.
+
+## Approved priorities after Alpha
+
+Planning approval covers the sequence and scope below. Implementation has not started. The owner approves implementation separately and manages each temporary branch from current main using the [branch workflow](../CONTRIBUTING.md#branch-workflow). Release versions are independent of these IDs.
+
+### M9 — Settings redesign
+
+Branch: `feature/m9-settings-redesign`. Preserve existing preferences and workspace access until M10. Review the visual proposals before building the new navigation.
+
+| Milestone | Deliverable | Review criteria |
+| --- | --- | --- |
+| M9.1 | Settings audit | Map every existing control to a section and identify mode-specific actions. |
+| M9.2 | Desktop and mobile proposals | Compare desktop secondary navigation and a mobile section list with a back action. |
+| M9.3 | Settings navigation | Group Preferences, Workspace, Modules and Information. Hide empty sections. |
+| M9.4 | General | Preserve language, startup page and first day of week. |
+| M9.5 | Appearance | Keep theme, palette, module accents and reset behavior clear. |
+| M9.6 | Categories | Keep shared category editing and handling of existing references. |
+| M9.7 | Data, backup and storage | Separate exports, usage and destructive actions. Show only available operations. |
+| M9.8 | Dashboard | Organize default view, widget order, visibility, sizes and styling. |
+| M9.9 | Trackers | Separate goal and challenge settings while sharing consistent controls. |
+| M9.10 | About | Preserve version, phase, credits, licenses and links. |
+| M9.11 | Accessibility and localization | Verify responsive navigation, keyboard focus, touch and both languages. |
+| M9.12 | Validation and documentation | Test persistence, reload, reset and backup compatibility. Run all README checks. |
+
+### M10 — Landing page and workspace access
+
+Branch: `feature/m10-landing-page`. Move mode selection out of Settings once the replacement entry and exit paths work.
+
+| Milestone | Deliverable | Review criteria |
+| --- | --- | --- |
+| M10.1 | Minimal entry designs | Compare concise desktop and mobile proposals. |
+| M10.2 | Identity | Apply W5.3 and the Horizon palette without a long marketing page. |
+| M10.3 | Entry routing | Show the entry page to new visitors. Preserve startup choices and valid deep links. |
+| M10.4 | Demo and Local | Offer Try Demo and Use locally without an account. Explain persistence. |
+| M10.5 | Workspace menu | Replace the mode indicator with accessible, mode-specific actions including Demo reset. |
+| M10.6 | Exit | Return to the entry page without deleting Local data or transferring records. |
+| M10.7 | Return behavior | Resume Local unless explicitly exited. A new Demo visit starts at the entry page. |
+| M10.8 | Cloud readiness | Model sign-in and recovery in design proposals only until authentication works. |
+| M10.9 | Validation and documentation | Test first visit, refresh, re-entry, exit, reset, isolation and existing Local profiles. |
+
+### M11 — Cloud, authentication and synchronization
+
+Branch: `feature/m11-cloud`. Target about ten invited users and zero recurring cost. Review hosting and security before implementation decisions. Provisioning, billing and deployment require separate explicit approval.
+
+| Milestone | Deliverable | Review criteria |
+| --- | --- | --- |
+| M11.1 | Feasibility | Verify hosting suitability for sign-in, origin isolation, email delivery, recovery and current free limits. |
+| M11.2 | Database and permissions | Define ownership, access policies and shared data versus per-device preferences. |
+| M11.3 | Migrations | Version schema changes and test upgrades on synthetic records. |
+| M11.4 | Authentication | Invite-only sign-in, session restoration, sign-out and recovery. No public signup. |
+| M11.5 | Isolation | Enforce row-level security and verify cross-account denial before using real data. |
+| M11.6 | Cloud persistence | Support existing modules and settings through shared contracts. Preserve Demo and Local. |
+| M11.7 | Private assets | Restrict image access by owner and clean up obsolete assets. |
+| M11.8 | Cross-device access | Refresh on sign-in, return and save. Detect stale writes and report failed saves. Defer real-time and offline sync. |
+| M11.9 | Account | Provide Cloud-only profile, password management and confirmed account deletion. |
+| M11.10 | Backup and transfer | Validate backups and require deliberate Local-to-Cloud transfer with preview. No automatic merge. |
+| M11.11 | Quotas and data safety | Enforce limits outside the client and test failure recovery. |
+| M11.12 | Security and integration | Verify two-account isolation, sessions, private assets, conflicts and deletion. |
+| M11.13 | Release preparation | Document limits, recovery, migration and checks before any release decision. |
+
+## Provisional later phases
+
+These are discussion priorities. Scope, timing and release numbers remain open.
+
+| Phase | Direction | Status |
+| --- | --- | --- |
+| M12 | Calendar | Scope open. Keep the existing placeholder for now. |
+| M13 | Idea Pool and Notes | Discuss plain text versus cards. |
+| M14 | PWA and offline support | Plan installation and offline Local access. |
+| M15 | Statistics and insights | Decide between Dashboard integration and a separate module. |
+| M16 | UX/UI audit and refinements | Review consistency, accessibility and mobile use. |
+| M17 | Help, tutorial and onboarding | Consider a skippable guide that can be reopened from Settings. |
+| M18 | Advanced personalization and layouts | Optional. Review existing customization first. |
+| M19 | Beta and stabilization | Focus on reliability, compatibility and feedback. |
+| M20 | First stable release | Review readiness before scheduling publication. |
 
 ## Ideas for later review
 
 - **Vision Board output layouts (after the first release)** — Explore adapting each Design for me layout to phone and desktop wallpapers and A4 printing. Preview optional space for clocks, icons and taskbars, plus portrait or landscape print margins. Consider a minimalist Wallpaper layout and direct export without changing the saved board. Deferred for review, with no milestone assigned.
 
-- Calendar currently has a navigation placeholder only. Full event views and calendar actions remain deferred.
-
-- **Idea Pool / Notes** — Capture free-form text without creating a goal or challenge. Explore plain text (possibly .txt) or individual cards similar to Vision Board. Format and scope remain open. M7.48 is a proposal only.
-
 ## Historical cross-reference
 
-The earlier M8 Cloud proposal moved to M9. Earlier M9 landing and polish work remains part of the future stable release review. Earlier M10 readiness work is split between M8 and M14. M7.46 and M7.48 are now tracked under M10 and M11.
+| Former proposal | Current destination |
+| --- | --- |
+| M7.46, then M10 Calendar | M12 |
+| M7.48, then M11 Idea Pool | M13 |
+| M7.49 Statistics and insights | M15 |
+| M7.50 UX/UI audit | M16 |
+| M8, then M9 Cloud | M11 |
+| M9 Landing and polish | M10 entry and M16 refinements |
+| M10 Release readiness | M8 Alpha checks and M19–M20 stabilization and stable release |
+| M12 PWA | M14 |
+| M13 Additional layouts | M18 |
+| M14 First stable release | M20 |
 
 ### Earlier tracker IDs
 

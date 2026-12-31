@@ -9,8 +9,8 @@
 | Demo and Local | Separate stores, reset, reload, backup and restore passed on Pages | Recheck the switch guard after the next deployment |
 | Goals, challenges, boards and Dashboard | Domain tests and browser flows including mobile sizes, Czech and English | Real-device smoke tests |
 | Calendar | Placeholder in navigation | Event management is deferred |
-| Cloud, authentication, RLS and quotas | Outside this Alpha | Separate M9 design and security review |
-| Landing page, PWA and additional layouts | Outside this Alpha | Future roadmap review |
+| Cloud, authentication, RLS and quotas | Outside this Alpha | M11 hosting, design and security review |
+| Landing page, PWA and additional layouts | Outside this Alpha | M10 entry page, tentative M14 and M18 extensions |
 | Packaging | Hosted HTTPS, hash routes, About links, local assets and notices checked | Repeat on each deployment |
 
 Use the version in package.json and the phase in src/config/branding.ts. Keep the lockfile version aligned. The package and backup format versions are independent. Record a dated changelog entry only when a release is actually published.

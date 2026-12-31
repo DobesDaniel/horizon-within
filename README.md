@@ -13,6 +13,8 @@ A free, source-available personal development workspace by Daniel Dobeš.
 
 The first public Alpha is live on GitHub Pages. Try Demo without an account or switch to Local to save your work in this browser. Calendar is a placeholder. Cloud accounts, synchronization and PWA installation are deferred. See [release checks and limitations](docs/RELEASE.md).
 
+The [development roadmap](docs/ROADMAP.md#approved-priorities-after-alpha) prioritizes a Settings redesign, a minimal workspace entry page and invite-only Cloud access. These features are planned for future work.
+
 ## Workspace preview
 
 Explore the linked sample workspace in English or Czech. Settings → Reset Demo regenerates examples relative to today and restores default categories while keeping session preferences. Reloading starts a fresh sample session. Local stays separate.
