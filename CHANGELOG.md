@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.2.0 · Alpha — pending publication
+
+This update introduces a workspace landing page, reorganized Settings, customizable backgrounds and Vision Board editing and export improvements. Cloud accounts remain deferred.
+
 ### M10.15–M10.16
 
 - Add English and Czech keyboard help and a board-local clipboard for single cards and groups, including images.

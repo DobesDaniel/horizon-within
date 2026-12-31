@@ -38,7 +38,17 @@ test('view settings are independent, persistent and reset only the edited view',
   await expect(views.getByText('Insights')).toHaveCount(0)
 })
 
+test('annual Insights starts without streaks before the first January check-in',async({page})=>{
+  await page.clock.setFixedTime(new Date(2027,0,1,12))
+  await page.goto('./#/dashboard')
+  await page.locator('.dash-presets').getByRole('button',{name:'Insights'}).click()
+  await expect(page.locator('[data-widget=streaks]')).toBeVisible()
+  await expect(page.locator('.streak-row progress')).toHaveCount(0)
+})
+
 test('dashboard layouts, date sources and charts follow the selected view',async({page})=>{
+  // Demo logs end yesterday. Keep that day inside the selected year.
+  await page.clock.setFixedTime(new Date(2027,5,15,12))
   await page.goto('./#/dashboard')
   const tiles=page.locator('[data-widget]')
   await expect(tiles).toHaveCount(6)

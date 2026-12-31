@@ -1,8 +1,14 @@
-# First Alpha release
+# Alpha releases
+
+## v0.2.0 · Alpha — pending publication
+
+This candidate includes the workspace transition fix, M9 Settings redesign and M10.1–M10.16. Verify fresh entry, returning Local data, Demo exit, appearance preferences, backup import and Vision Board export after deployment. Record the deployed commit, workflow run and UTC date only after success.
+
+## v0.1.0 · Alpha
 
 [HorizonWithin v0.1.0 · Alpha](https://dobesdaniel.github.io/horizon-within/) was published on 2026-12-31 from commit 0659358. [Workflow run #2](https://github.com/DobesDaniel/horizon-within/actions/runs/52923278303) completed at 07:26 UTC. This is a Pages deployment. Git tags and GitHub Releases are separate.
 
-## Scope and audit
+## First release scope and audit
 
 | Area | Local evidence | Remaining work |
 | --- | --- | --- |
