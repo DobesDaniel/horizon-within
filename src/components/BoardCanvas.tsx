@@ -1,5 +1,6 @@
 import {moved} from '../domain/cardGroup'
-import {Lock} from 'lucide-react'
+import {fittedView,selectionInset} from '../domain/boardGeometry'
+import {Keyboard,Lock} from 'lucide-react'
 import {useEffect,useRef,useState,type PointerEvent,type ReactNode} from 'react'
 import {useTranslation} from 'react-i18next'
 import {bound,clamp,type Box} from '../domain/vision'
@@ -23,19 +24,9 @@ export function useCanvas() {
   function center() {
     return {x:(viewport.current?.clientWidth ?? 0)/2,y:(viewport.current?.clientHeight ?? 0)/2}
   }
-  function fit(boxes:Box[]) {
+  function fit(boxes:Box[],inset?:number) {
     const mid=center()
-    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity
-    for (const {x,y,width,height,angle} of boxes) {
-      const c=Math.abs(Math.cos(angle*Math.PI/180)),s=Math.abs(Math.sin(angle*Math.PI/180))
-      const w=(width*c+height*s)/2,h=(height*c+width*s)/2
-      left=Math.min(left,x+width/2-w)
-      right=Math.max(right,x+width/2+w)
-      top=Math.min(top,y+height/2-h)
-      bottom=Math.max(bottom,y+height/2+h)
-    }
-    const z=Math.min(1,(2*mid.x-36)/(right-left),(2*mid.y-36)/(bottom-top))
-    setView(boxes.length ? {x:mid.x-z*(left+right)/2,y:mid.y-z*(top+bottom)/2,z} : {x:0,y:0,z:1})
+    setView(fittedView(boxes,2*mid.x,2*mid.y,inset))
   }
   function initialBox() {
     const mid=center()
@@ -181,7 +172,7 @@ export function BoardCanvas({exportControl,group,multi,pick,saveGroup,backdrop,l
               e.preventDefault()
               if(!busy&&!points.current.size)openMenu(id,e.clientX,e.clientY)
             }}
-            onFocus={e=>{if(e.currentTarget.matches(':focus-visible')) fit([boxes[id]])}}
+            onFocus={e=>{if(e.currentTarget.matches(':focus-visible')) fit([boxes[id]],selectionInset)}}
             onClick={e=>{if(!e.detail){if(multi||e.ctrlKey||e.metaKey)toggle(id);else select(id)}}}
             onKeyDown={e=>{
               if(!busy&&e.key==='F10'&&e.shiftKey){
@@ -190,13 +181,7 @@ export function BoardCanvas({exportControl,group,multi,pick,saveGroup,backdrop,l
                 openMenu(id,rect.left,rect.top)
                 return
               }
-              const delta:Record<string,number[]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}
-              if (!delta[e.key] || busy || locked(id)) return
-              e.preventDefault()
-              const [x,y]=delta[e.key],step=e.shiftKey?10:1
-              if(group.length>1&&group.includes(id)){saveGroup(moved(boxes,movable,x*step,y*step));return}
-              select(id)
-              save(id,bound({...box,x:box.x+x*step,y:box.y+y*step}))
+
             }}>
             {render(id,box)}
             {locked(id)&&<span className="card-lock" title={t('locked')}><Lock size={16}/></span>}
@@ -214,10 +199,31 @@ export function BoardCanvas({exportControl,group,multi,pick,saveGroup,backdrop,l
       </select>
       <button className="period" aria-label={t('zoomIn')} onClick={()=>setView(zoom(view,center(),center(),1.25))}>+</button>
       <button className="period" onClick={()=>setView(zoom(view,center(),center(),1/view.z))}>100%</button>
-      {group.length>0&&<button className="period" onClick={()=>fit(group.map(id=>boxes[id]))}>{t('fitSelection')}</button>}
+      {group.length>0&&<button className="period" onClick={()=>fit(group.map(id=>boxes[id]),selectionInset)}>{t('fitSelection')}</button>}
       <button className="period" onClick={()=>fit(ids.map(id=>boxes[id]))}>{t('fitBoard')}</button>
+      <ShortcutHelp/>
       {exportControl}
     </div>
     <small>{t('boardHelp')} {t('zoomHelp')}</small>
+  </>
+}
+
+function ShortcutHelp(){
+  const {t}=useTranslation()
+  const ref=useRef<HTMLDialogElement>(null)
+  const rows=[
+    ['Ctrl + C','boardCopy'],['Ctrl + X','boardCut'],['Ctrl + V','boardPaste'],
+    ['Ctrl + A','selectCards'],['Ctrl + D','duplicate'],['Delete','remove'],
+    ['Esc','boardClear'],['Ctrl + Z','historyUndo'],['Ctrl + Y / Ctrl + Shift + Z','redo'],
+    ['← ↑ ↓ →','nudgeCard'],['Shift + ← ↑ ↓ →','nudgeFar'],
+  ] as const
+  return <>
+    <button className="period" aria-label={t('boardKeys')} title={t('boardKeys')} onClick={()=>ref.current?.showModal()}><Keyboard/></button>
+    <dialog ref={ref} className="editor board-keys" aria-label={t('boardKeys')}>
+      <h2>{t('boardKeys')}</h2>
+      <p>{t('keyHint')}</p>
+      <dl>{rows.map(([keys,label])=><div key={keys}><dt>{t(label)}</dt><dd><kbd>{keys}</kbd></dd></div>)}</dl>
+      <button className="period" onClick={()=>ref.current?.close()}>{t('close')}</button>
+    </dialog>
   </>
 }

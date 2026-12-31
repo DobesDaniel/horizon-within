@@ -1,3 +1,4 @@
+import {boxBounds} from '../domain/boardGeometry'
 import {branding} from '../config/branding'
 import {luminance} from '../domain/palettes'
 import {backdropColor,cardInk,transparentCard,type Pixels} from '../domain/boardColors'
@@ -9,15 +10,7 @@ import {progress,localDay,type Goal} from '../domain/goals'
 export type Region={x:number,y:number,width:number,height:number}
 export type Card={item:VisionItem,box:Box,goal?:Goal,category?:string}
 export function bounds(cards:Card[]):Region {
-  let x=Infinity,y=Infinity,right=-Infinity,bottom=-Infinity
-  for(const {box:b} of cards){
-    const r=b.angle*Math.PI/180,c=Math.abs(Math.cos(r)),s=Math.abs(Math.sin(r))
-    const dx=(b.width*c+b.height*s)/2,dy=(b.height*c+b.width*s)/2
-    const cx=b.x+b.width/2,cy=b.y+b.height/2
-    x=Math.min(x,cx-dx);right=Math.max(right,cx+dx)
-    y=Math.min(y,cy-dy);bottom=Math.max(bottom,cy+dy)
-  }
-  return {x,y,width:right-x,height:bottom-y}
+  return boxBounds(cards.map(card=>card.box))
 }
 export function guide(width:number,height:number,aspect:number):Region{
   const w=Math.min(width-24,(height-24)*aspect)
@@ -48,7 +41,7 @@ async function drawSignature(ctx:CanvasRenderingContext2D,mark:Exclude<Signature
 }
 
 export async function render(cards:Card[],store:BoardStore,width:number,height:number,margin:number,
-  region:Region,background:string,results:boolean,t:(key:string)=>string,bg?:Background,mark:Signature='none') {
+  region:Region,background:string,results:boolean,t:(key:string)=>string,bg?:Background,mark:Signature='none',inset=0) {
   const canvas=document.createElement('canvas')
   canvas.width=width;canvas.height=height
   const ctx=canvas.getContext('2d')!
@@ -58,7 +51,7 @@ export async function render(cards:Card[],store:BoardStore,width:number,height:n
   const gap=unit*.022
   const markHeight=unit*(mark==='symbol'?.066:.079)
   const contentHeight=mark==='none'?h:h-markHeight-2*gap
-  const scale=Math.min(w/region.width,contentHeight/region.height)
+  const scale=Math.min(w*(1-2*inset)/region.width,(contentHeight-2*h*inset)/region.height)
   ctx.beginPath();ctx.rect(margin,margin,w,h);ctx.clip()
   let pixels:Pixels|undefined
   if(bg){

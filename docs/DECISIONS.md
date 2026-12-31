@@ -198,3 +198,9 @@ The owner approved the [roadmap](ROADMAP.md) for planning. Implementation, infra
 ## M10.14
 
 Store appBackground with workspace preferences. Existing preferences and older backups without the field use Vivid. Reject unrecognized values during import. Use a decorative, non-interactive layer behind the workspace so board editing and export retain their own background.
+
+## M10.15–M10.16
+
+Keep one in-memory clipboard per mounted Vision Board. Capture image blobs before cutting and assign independent IDs on paste. Never read or overwrite the operating system clipboard. Each cut, paste or duplication goes through the existing board history as one change.
+
+Share rotated bounds between the editor and export renderer. Use proportional insets for automatic fitting, accounting for footer space before centering. Preserve explicit A4 margins and manual crops. Camera changes do not modify card geometry.

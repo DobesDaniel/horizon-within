@@ -193,3 +193,7 @@
 
 .board-footer>.board-export{margin-inline-start:auto}
 .board-footer>.frame-help{flex-basis:100%}
+
+.board-keys dl>div {display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:8px 0}
+.board-keys dd {text-align:right;font-size:14px}
+.board-keys p {color:var(--muted);font-size:14px}

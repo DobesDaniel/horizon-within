@@ -1,4 +1,6 @@
 export const boardEn = {
+  boardKeys:'Keyboard shortcuts',boardCopy:'Copy',boardCut:'Cut',boardPaste:'Paste',boardClear:'Clear selection',
+  nudgeCard:'Move by 1 px',nudgeFar:'Move by 10 px',keyHint:'Use ⌘ instead of Ctrl on Mac. Copied cards stay available until you leave this board.',
   cover:'Cover image',removeCover:'Remove cover',image:'Image',quote:'Quote',goalCard:'Goal card',
   altText:'Alternative text',missingPicture:'Image unavailable',imageError:'Choose a valid JPEG, PNG or WebP up to 20 MB and 40 MP.',
   layer:'Select a card',raiseCard:'Bring forward one layer',lowerCard:'Send backward one layer',
@@ -11,6 +13,8 @@ export const boardEn = {
   needGoal:'Create a goal in Goal Tracker first.',blankCard:'Enter text for the card.',cardText:'Text',unlinked:'Goal unlinked',
 }
 export const boardCs:typeof boardEn = {
+  boardKeys:'Klávesové zkratky',boardCopy:'Kopírovat',boardCut:'Vyjmout',boardPaste:'Vložit',boardClear:'Zrušit výběr',
+  nudgeCard:'Posun o 1 px',nudgeFar:'Posun o 10 px',keyHint:'Na Macu použij místo Ctrl klávesu ⌘. Zkopírované karty zůstanou dostupné do opuštění této nástěnky.',
   cover:'Úvodní obrázek',removeCover:'Odebrat úvodní obrázek',image:'Obrázek',quote:'Citát',goalCard:'Karta cíle',
   altText:'Alternativní text',missingPicture:'Obrázek není dostupný',imageError:'Vyber platný JPEG, PNG nebo WebP do 20 MB a 40 Mpx.',
   layer:'Vybrat kartu',raiseCard:'Posunout o vrstvu dopředu',lowerCard:'Posunout o vrstvu dozadu',

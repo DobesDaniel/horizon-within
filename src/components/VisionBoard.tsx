@@ -1,3 +1,6 @@
+import {captureCards,pasteCards,type CardClip} from '../application/boardClipboard'
+import {moved} from '../domain/cardGroup'
+import {selectionInset} from '../domain/boardGeometry'
 import {backdropColor,cardInk,resolveBackground,transparentCard} from '../domain/boardColors'
 import {imageSample} from '../application/imageSample'
 import {BoardPalette,boardSelection} from './PalettePicker'
@@ -62,6 +65,7 @@ export default function VisionBoard({appColors,store,scope,goals,categories}:Pro
   const [targets,setTargets]=useState<Goal[]>([])
   const [labels,setLabels]=useState<Category[]>([])
   const [selection,pick]=useState<string[]>([])
+  const clipboard=useRef<{clip:CardClip,offset:number}|null>(null)
   const [multi,setMulti]=useState(false)
   const group=selection.filter(id=>board?.freeform.order.includes(id))
   const selected=group.length===1?group[0]:''
@@ -157,16 +161,41 @@ export default function VisionBoard({appColors,store,scope,goals,categories}:Pro
   }
   useEffect(()=>{
     function key(e:KeyboardEvent){
-      if(!document.querySelector('dialog[open]')&&!(e.target as HTMLElement)?.closest?.('input,textarea,select,[contenteditable=true]')){
-        if(e.key==='Escape')select('')
-        if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'&&board){e.preventDefault();pick(board.freeform.order);return}
+      if(!board||e.defaultPrevented||e.isComposing||e.altKey||document.querySelector('dialog[open]'))return
+      const target=e.target as HTMLElement
+      if(target.isContentEditable||target.closest?.('input,textarea,select,[role=textbox]'))return
+      const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase()
+      if(!mod){
+        if(k==='escape'){select('');return}
+        if(busy)return
+        if(k==='delete'&&group.length){
+          e.preventDefault()
+          if(!e.repeat)void remove()
+          return
+        }
+        const delta:Record<string,number[]>={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}
+        const focused=target.closest?.('.vision-card')?.getAttribute('data-item')
+        const ids=group.length?group:focused?[focused]:[]
+        if(!ids.length||!Object.hasOwn(delta,k))return
+        e.preventDefault()
+        const movable=ids.filter(id=>!items.get(id)?.locked&&!items.get(id)?.positionLocked)
+        if(!movable.length)return
+        if(!group.length)select(ids[0])
+        const [dx,dy]=delta[k],step=e.shiftKey?10:1
+        void commit({...board,freeform:{...board.freeform,boxes:moved(boxes,movable,dx*step,dy*step)}})
+        return
       }
-      if(!(e.ctrlKey||e.metaKey)||e.altKey||document.querySelector('dialog[open]')||
-        (e.target as HTMLElement)?.closest?.('input,textarea,select,[contenteditable=true]'))return
-      const k=e.key.toLowerCase()
-      if(k!=='z'&&k!=='y')return
+      if(e.shiftKey&&k!=='z')return
+      if(!['a','c','x','v','d','z','y'].includes(k))return
+      if(['c','x','d'].includes(k)&&!group.length)return
+      if(k==='v'&&!clipboard.current)return
       e.preventDefault()
-      if(!e.repeat)restore(k==='y'||e.shiftKey?'redo':'undo')
+      if(busy||e.repeat)return
+      if(k==='a')pick(board.freeform.order)
+      else if(k==='z'||k==='y')restore(k==='y'||e.shiftKey?'redo':'undo')
+      else if(k==='c'||k==='x')void copySelection(k==='x')
+      else if(k==='v')void paste()
+      else void duplicateGroup()
     }
     window.addEventListener('keydown',key)
     return ()=>window.removeEventListener('keydown',key)
@@ -224,24 +253,32 @@ export default function VisionBoard({appColors,store,scope,goals,categories}:Pro
   const links=new Map(targets.map(g=>[g.id,g]))
   const {order,boxes}=board?.freeform ?? {order:[],boxes:{} as Record<string,Box>}
   const ids=order
-  async function duplicateGroup(){
-    if(!board||busy)return
-    let next=board
-    const copies:string[]=[],files:Upload[]=[]
+  const lockedSelection=group.some(id=>items.get(id)?.locked)
+  async function copySelection(cut:boolean){
+    if(!board||busy||!group.length||(cut&&lockedSelection))return
+    setBusy(true)
     try{
-      for(const id of order.filter(id=>group.includes(id))){
-        const copy={...items.get(id)!,id:crypto.randomUUID(),boardTitle:false,locked:false,positionLocked:false,designLocked:false}
-        if(copy.picture){
-          const blob=await store.image(copy.picture.id)
-          if(!blob)throw Error('Missing image')
-          copy.picture={...copy.picture,id:crypto.randomUUID()}
-          files.push({blob,picture:copy.picture})
-        }
-        copies.push(copy.id)
-        next=place({...next,items:[...next.items,copy]},copy.id,{...boxes[id],x:boxes[id].x+32,y:boxes[id].y+32})
-      }
-      if(await commit(next,undefined,undefined,false,undefined,undefined,files))pick(copies)
+      const clip=await captureCards(board,group,store,cut)
+      if(cut&&!await commit(group.reduce(withoutItem,board),undefined,''))return
+      clipboard.current={clip,offset:32}
     }catch{setError('boardError')}
+    finally{setBusy(false)}
+  }
+  async function paste(source=clipboard.current){
+    if(!board||!source||busy)return
+    const {next,copies,files}=pasteCards(board,source.clip,source.offset)
+    if(await commit(next,undefined,undefined,false,undefined,undefined,files)){
+      source.offset+=32
+      pick(copies)
+      setMulti(false)
+    }
+  }
+  async function duplicateGroup(){
+    if(!board||busy||!group.length)return
+    setBusy(true)
+    try{await paste({clip:await captureCards(board,group,store),offset:32})}
+    catch{setError('boardError')}
+    finally{setBusy(false)}
   }
   const current=items.get(selected)
   const box=editor && (boxes[editor.id] ?? availableBox(canvas.initialBox(),Object.values(boxes)))
@@ -264,8 +301,8 @@ export default function VisionBoard({appColors,store,scope,goals,categories}:Pro
     if(current&&board)void commit({...board,items:board.items.map(i=>i.id===selected?{...i,locked:!i.locked,positionLocked:false,designLocked:false}:i)})
   }
   async function remove(){
-    if(current?.locked)return
-    if(board&&await ask(t('deleteCard')))void commit(withoutItem(board,selected),undefined,'')
+    if(!board||!group.length||lockedSelection)return
+    if(await ask(t(group.length===1?'deleteCard':'deleteGroup')))void commit(group.reduce(withoutItem,board),undefined,'')
   }
   const layer=ids.indexOf(selected)
   const destinations={layerFront:ids.length-1,raiseCard:layer+1,lowerCard:layer-1,layerBack:0}
@@ -317,7 +354,7 @@ export default function VisionBoard({appColors,store,scope,goals,categories}:Pro
       <select className="period" aria-label={t('layer')} value={selected} onChange={e=>{
         if(multi&&e.target.value)pick(group.includes(e.target.value)?group.filter(id=>id!==e.target.value):[...group,e.target.value])
         else select(e.target.value)
-        if(!multi&&e.target.value)fit([boxes[e.target.value]])
+        if(!multi&&e.target.value)fit([boxes[e.target.value]],selectionInset)
       }}>
         <option value="">{t('layer')} ({ids.length})</option>
         {ids.map((id,index)=>{

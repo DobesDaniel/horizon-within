@@ -1,0 +1,117 @@
+import {test,expect} from '@playwright/test'
+
+test('M10.15 clipboard retains pictures, selection, spacing and one history step per operation',async({page})=>{
+  await page.goto('./#/vision-board')
+  const cards=page.locator('.vision-card')
+  const selected=page.locator('.vision-card[aria-pressed=true]')
+  const press=(key:string)=>page.keyboard.press(key)
+  await expect(cards).toHaveCount(12)
+  await press('Control+a')
+  const positions=()=>selected.evaluateAll(list=>list.map(el=>parseFloat((el as HTMLElement).style.left)))
+  await expect(selected).toHaveCount(12)
+  const before=await positions()
+  const images=await selected.locator('img').count()
+  expect(images).toBeGreaterThan(0)
+  await press('Control+c')
+  await expect(page.locator('.card-tools select').first()).toBeEnabled()
+  await press('Control+v')
+  await expect(cards).toHaveCount(24)
+  await expect(selected).toHaveCount(12)
+  expect(await positions()).toEqual(before.map(x=>x+32))
+  await expect(selected.locator('img')).toHaveCount(images)
+  await press('Shift+ArrowLeft')
+  await expect.poll(positions).toEqual(before.map(x=>x+22))
+  await press('Control+x')
+  await expect(cards).toHaveCount(12)
+  await press('Control+v')
+  await expect(cards).toHaveCount(24)
+  await expect(selected.locator('img')).toHaveCount(images)
+  await press('Delete')
+  await page.locator('.confirm .accept').click()
+  await expect(cards).toHaveCount(12)
+  await press('Control+z')
+  await expect(cards).toHaveCount(24)
+  await press('Control+Shift+z')
+  await expect(cards).toHaveCount(12)
+})
+
+test('M10.15 keyboard help, locks, single duplicate and editor isolation',async({page})=>{
+  await page.goto('./#/vision-board')
+  const cards=page.locator('.vision-card')
+  await expect(cards).toHaveCount(12)
+  await page.getByRole('button',{name:'Keyboard shortcuts'}).click()
+  await page.keyboard.press('Control+a')
+  await expect(page.locator('.vision-card[aria-pressed=true]')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await cards.first().press('Enter')
+  await page.getByRole('button',{name:'Lock card',exact:true}).click()
+  await expect(cards.first().locator('.card-lock')).toBeVisible()
+  await page.keyboard.press('Control+x')
+  await page.keyboard.press('Delete')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.keyboard.press('Control+d')
+  await expect(cards).toHaveCount(13)
+  await expect(cards.last()).toHaveAttribute('aria-pressed','true')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.vision-card[aria-pressed=true]')).toHaveCount(0)
+  await page.getByText('Note',{exact:true}).click()
+  const field=page.getByLabel('Text',{exact:true})
+  await field.fill('Temporary')
+  await field.press('Control+a')
+  await field.press('Delete')
+  await expect(field).toHaveValue('')
+  await expect(cards).toHaveCount(13)
+})
+
+test('M10.16 whole-board PNG preserves clear edges around the composition',async({page})=>{
+  await page.goto('./#/vision-board')
+  await page.getByRole('button',{name:'Export board'}).click()
+  const dialog=page.getByRole('dialog')
+  await dialog.getByText('Custom',{exact:true}).click()
+  await dialog.locator('select').selectOption('none')
+  await dialog.getByLabel('Transparent').check()
+  await dialog.locator('button.primary').click()
+  const edges=await dialog.locator('img').evaluate(async image=>{
+    if(!(image instanceof HTMLImageElement))throw Error('Missing PNG preview')
+    await image.decode()
+    const canvas=document.createElement('canvas')
+    const w=canvas.width=image.naturalWidth,h=canvas.height=image.naturalHeight
+    const ctx=canvas.getContext('2d')!
+    ctx.drawImage(image,0,0)
+    const pixels=ctx.getImageData(0,0,w,h).data
+    let x=w,y=h,r=0,b=0
+    for(let i=0;i<w*h;i++)if(pixels[i*4+3]){
+      const col=i%w,row=Math.floor(i/w)
+      x=Math.min(x,col);r=Math.max(r,col);y=Math.min(y,row);b=Math.max(b,row)
+    }
+    return [x/w,y/h,(w-1-r)/w,(h-1-b)/h]
+  })
+  expect(Math.min(...edges)).toBeGreaterThan(.048)
+  expect(Math.min(...edges)).toBeLessThan(.06)
+})
+
+test('M10.16 signature leaves the full top inset and A4 starts at 10 mm',async({page})=>{
+  await page.goto('./#/vision-board')
+  await page.getByRole('button',{name:'Export board'}).click()
+  const dialog=page.getByRole('dialog')
+  await dialog.getByText('A4 print',{exact:true}).click()
+  await expect(dialog.getByLabel('Margins (mm)')).toHaveValue('10')
+  await dialog.getByText('Custom',{exact:true}).click()
+  await expect(dialog.locator('select')).toHaveValue('signature')
+  await dialog.locator('input[type=number]').nth(1).fill('600')
+  await dialog.getByLabel('Transparent').check()
+  await dialog.locator('button.primary').click()
+  const first=await dialog.locator('img').evaluate(async el=>{
+    if(!(el instanceof HTMLImageElement))throw Error('Missing PNG preview')
+    await el.decode()
+    const canvas=document.createElement('canvas')
+    canvas.width=el.naturalWidth
+    canvas.height=el.naturalHeight
+    const ctx=canvas.getContext('2d')!
+    ctx.drawImage(el,0,0)
+    const rgba=ctx.getImageData(0,0,canvas.width,canvas.height).data
+    return Math.floor(rgba.findIndex((v,i)=>i%4===3&&v>0)/(4*canvas.width))
+  })
+  expect(first).toBeGreaterThanOrEqual(29)
+  expect(first).toBeLessThan(35)
+})

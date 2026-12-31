@@ -1,3 +1,4 @@
+import {boardInset} from '../domain/boardGeometry'
 import {Download} from 'lucide-react'
 import type {Board,Background,Output} from '../domain/vision'
 import {useEffect,useRef,useState,type RefObject} from 'react'
@@ -48,7 +49,7 @@ export function ExportBoard({cards,store,viewport,view,background,output,pinned,
     try{
       const area=frame?{x:(rect.x+inset-view.x)/view.z,y:(rect.y+inset-view.y)/view.z,
         width:(rect.width-2*inset)/view.z,height:(rect.height-2*inset)/view.z}:bounds(cards)
-      const canvas=await render(cards,store,width,height,pad,area,!asPdf&&transparent?'':paper,show,t,useBg&&(asPdf||!transparent)?background:undefined,marks[preset])
+      const canvas=await render(cards,store,width,height,pad,area,!asPdf&&transparent?'':paper,show,t,useBg&&(asPdf||!transparent)?background:undefined,marks[preset],frame||a4?0:boardInset)
       const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,asPdf?'image/jpeg':'image/png',.95))
       if(!blob)throw Error()
       setPreview(URL.createObjectURL(blob))

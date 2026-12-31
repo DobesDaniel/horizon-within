@@ -83,7 +83,8 @@ The format guides proportions. Locked cards, image ratios, long text and minimum
 
 ### Selection and output
 
-- Ctrl/Command-click cards or Shift-drag a rectangle. On touch, tap Select multiple and tap cards. Ctrl/Command+A selects all outside text fields. Escape clears selection. Drag the selection or use arrow keys. Fit selection centers the chosen cards.
+- Ctrl/Command-click cards or Shift-drag a rectangle. On touch, tap Select multiple and tap cards. Ctrl/Command+A selects all outside text fields. Escape clears selection. Drag the selection or use arrow keys. Fit selection centers the chosen cards with at least 8% clearance on each side.
+- Open Keyboard shortcuts beside the zoom controls. With cards selected, use Ctrl+C to copy, Ctrl+X to cut, Ctrl+V to paste, Ctrl+D to duplicate and Delete to confirm removal. On Mac use Command. The internal clipboard holds one selection including pictures until you leave the board. Pasting selects the copies, moves them 32 board units diagonally per paste within board limits and preserves relative placement. Locked cards block cutting and deletion of the selection. Duplicates are unlocked. Undo reverses each change as a group.
 - Change a single property across selected cards. A− and A+ step each card from its own size. More actions offers alignment, distribution, scaling, layering, duplication and deletion. One operation creates one undo step. Selection is temporary.
 - Lock position protects geometry and layer controls. Lock design excludes a card from automatic and batch restyling. Full lock also prevents deletion. In the card editor, Randomize design and Reset design leave content intact.
 - Fit adjusts the canvas to the available screen space. At 100% a board unit occupies one CSS pixel. Whole-board export fits all content independently of zoom. Save output guide retains the output format and A4 margin for this workspace. The guide crops the visible region, so pan and zoom affect framed export. Remove saved guide clears the preference.
@@ -107,11 +108,13 @@ All creative operations run locally in the loaded application. They require no a
 
 Choose a year or Long-term. Add a note, quote, image or goal card. Use the second toolbar row to select cards and access locking, editing, layer controls, deletion and duplication. Optional categories and goal links remain in the editor. Reopen the board after changing goals to see updated results. Deleting a goal keeps its cards.
 
-Drag a card to move it and use its corner to resize it. Pan the background, pinch to zoom or use the zoom buttons. Fit to view brings all visible cards back. Select a covered card from the list to edit it or change its layer. The overlapping-square buttons move it one visible layer backward or forward. Hover or focus with Tab for a hint. Right-click, long-press or use Shift+F10 to move directly to the front or back of the visible stack. Locked cards cannot be reordered. With a card focused, arrows move one unit and Shift + arrows move ten. Edit → Position and size provides precise coordinates, dimensions and rotation. Moves save silently on release. Storage errors remain visible with a reload option. Demo data lasts until reset or reload. Local data stays in this browser.
+Drag a card to move it and use its corner to resize it. Pan the background, pinch to zoom or use the zoom buttons. Fit to view centers all cards, including rotated corners, with at least 5% clearance per side. Select a covered card from the list to edit it or change its layer. The overlapping-square buttons move it one visible layer backward or forward. Hover or focus with Tab for a hint. Right-click, long-press or use Shift+F10 to move directly to the front or back of the visible stack. Locked cards cannot be reordered. With a card focused, arrows move one unit and Shift + arrows move ten. Edit → Position and size provides precise coordinates, dimensions and rotation. Moves save silently on release. Storage errors remain visible with a reload option. Demo data lasts until reset or reload. Local data stays in this browser.
 
 Choose JPEG, PNG or WebP files up to 20 MiB and 40 megapixels for cards or goal covers. Provide alternative text for board images. Photos are resized locally. Keep originals separately. Replacing or deleting an image removes its stored copy. No remote image requests are made.
 
 ### Export a visual
+
+Whole-board Desktop, Phone and Custom exports reserve at least 5% on each side for card clearance. A4 uses the chosen print margin (10 mm by default). Manual frames keep the chosen crop. The preview and download use the same rendered image.
 
 Choose Export board at the right edge below the canvas, alongside the zoom controls. On narrow screens the button wraps. Hide frame sits beside Fit to view while the guide is visible. It returns to whole-board export without deleting a saved guide. Frame guidance appears below the controls.
 

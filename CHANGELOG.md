@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### M10.15–M10.16
+
+- Add English and Czech keyboard help and a board-local clipboard for single cards and groups, including images.
+- Center rotated cards with proportional space around the board and selection. Keep full-board preview and download margins consistent while respecting print settings and manual crops.
+
 ### M10.14
 
 - Add four application backgrounds with live samples in Appearance. Vivid is the default for new and existing workspaces. Backups preserve the choice.

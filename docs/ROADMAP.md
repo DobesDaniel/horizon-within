@@ -218,7 +218,7 @@ Branch: `feature/m9-settings-redesign`. M9.1–M9.12 merged into main. See the [
 
 ### M10 — Landing page and workspace access
 
-Branch: `feature/m10-landing-page`. M10.1–M10.14 implemented for local review. See [entry designs, return rules and validation](WORKSPACE_ACCESS.md). Cloud authentication remains a design proposal for M11.
+M10.1–M10.14 merged from `feature/m10-landing-page`. M10.15–M10.16 implemented for review on `feature/m10-vision-board-refinements`. See [entry designs, return rules and validation](WORKSPACE_ACCESS.md). Cloud authentication remains a design proposal for M11.
 
 | Milestone | Deliverable | Review criteria |
 | --- | --- | --- |
@@ -236,6 +236,8 @@ Branch: `feature/m10-landing-page`. M10.1–M10.14 implemented for local review.
 | M10.12 | Balanced landing waves | Increase the decorative wave area and soften the background transition on desktop and phones. |
 | M10.13 | Shared Horizon waves | Harmonized B on entry and B+ on Welcome and Year overview. Preserve W5.3 and the responsive sun diameter. |
 | M10.14 | Application background | Four preview choices with Vivid as the default. Module accents, fixed mobile-safe waves and backward-compatible backups. |
+| M10.15 | Vision Board keyboard shortcuts | Copy, cut, paste, duplicate, move and delete selections with lock protection, shortcut help and grouped undo. |
+| M10.16 | Vision Board fit and export margins | Include rotated corners, reserve 5% for the board and 8% for selections, and preserve A4 margins and manual frames. |
 
 ### M11 — Cloud, authentication and synchronization
 
