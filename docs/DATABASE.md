@@ -89,3 +89,7 @@ Board records may include palette as an ordered array of one to five hex colors.
 ## M7.38–M7.45 Appearance
 
 Preferences now allow ten palette IDs or custom, with a sixth custom key named settings. Reading a five-key record derives the missing value from dashboard. The next preference write stores the expanded record. No object store, index or database version change is needed. Existing board color arrays are untouched.
+
+## Current Alpha storage
+
+Dexie remains at schema 5. The workspace preference row holds goalCards and challengeCards independently of goalView and challengeView. Each object has style (simple, accent, tinted, colored) and color (module, category). Missing values use accent and module. Dashboard layouts and widget overrides remain preferences. The board may persist a guide, output dimensions and design options. Export signatures are session UI state. No Alpha schema migration is required.

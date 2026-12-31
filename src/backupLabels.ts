@@ -1,4 +1,7 @@
 export const backupEn={
+  createdBy:'Created by {{author}}',changesLink:'Changelog',issueLink:'Report an issue',noticesLink:'Third-party notices',
+  alphaInfo:'Early access. Try Demo or save data in Local. Cloud sync is unavailable and Calendar is a placeholder.',
+  issuePrivacy:'Issues are public. Leave out personal data, screenshots of private boards and backup files.',
   generalSettings:'General',layouts:'Layout',layoutInfo:'Freeform vision board · Customizable dashboard',
   weekHint:'Applies to calendars and new weekly rules. Existing weekly rules keep their original start day.',
   aboutApp:'About',storagePanel:'Storage',backupPanel:'Data & backup',backupLocal:'Backups are available in Local mode. Demo data is temporary.',
@@ -15,6 +18,9 @@ export const backupEn={
   storageRefresh:'Refresh usage',backupBoards:'Boards',backupImages:'Images',backupRestored:'Local data restored.',backupErased:'Local data deleted.',
 }
 export const backupCs:typeof backupEn={
+  createdBy:'Autor: {{author}}',changesLink:'Přehled změn',issueLink:'Nahlásit problém',noticesLink:'Licence třetích stran',
+  alphaInfo:'Raná verze. Vyzkoušej demo nebo si ulož data v místním režimu. Synchronizace v cloudu zatím není dostupná a kalendář je pouze připravená záložka.',
+  issuePrivacy:'Hlášení jsou veřejná. Neuváděj osobní údaje, nepřikládej snímky soukromých nástěnek ani zálohy.',
   generalSettings:'Obecné',layouts:'Rozložení',layoutInfo:'Volná nástěnka vizí · Přizpůsobitelný přehled',
   weekHint:'Platí pro kalendáře a nová týdenní pravidla. Uložená týdenní pravidla si ponechají původní začátek týdne.',
   aboutApp:'O aplikaci',storagePanel:'Úložiště',backupPanel:'Data a zálohy',backupLocal:'Pro správu uložených dat a záloh přejdi do místního režimu. Demo je dočasné.',

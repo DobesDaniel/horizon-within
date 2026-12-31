@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### M8.1–M8.6
+
+- Prepare v0.1.0 · Alpha for review. Publication and hosted verification are pending.
+- Add the release phase, author, limitations, public issue warning and project links to About in English and Czech.
+- Clarify local storage risks, include distribution notices and split Dexie from the main bundle.
+- Add a manual Pages workflow, output checks, production routing tests and a release guide.
+
 ### M7.56
 
 - Restyled the annual and long-term Demo boards with a Horizon gradient, larger landscape images and centered typography. Card content, ordering and goal links are unchanged.

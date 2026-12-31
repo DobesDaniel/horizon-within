@@ -183,11 +183,23 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M7.54 | Independent grid card styles and module or category colors for both trackers | Complete |
 | M7.55 | Optional Vision Board export signatures for PNG and PDF | Complete |
 | M7.56 | Restyle existing annual and long-term Demo Vision Boards | Complete |
-| M8 | Cloud | Approved hosting, email recovery, RLS, quotas and account isolation |
-| M9 | Landing and polish | Review accessibility, responsiveness and performance. Apply the W5.3 identity to the landing page |
-| M10 | Release readiness | CI, security checks, licensing and approved deployment |
+| M8 | First Alpha Release | v0.1.0 · Alpha |
+| M8.1 | Documentation audit | Complete |
+| M8.2 | Release readiness audit | Local review complete. Hosting checks remain open |
+| M8.3 | Versioning | Complete |
+| M8.4 | Alpha release preparation | Complete |
+| M8.5 | GitHub Pages preparation | Manual workflow prepared, not dispatched |
+| M8.6 | Production validation | Complete locally. Hosted checks belong to M8.8 |
+| M8.7 | First deployment | Pending explicit approval |
+| M8.8 | Post-deployment verification | Requires M8.7 |
+| M9 | Cloud and authentication | Future approval, hosting review, email recovery, RLS, quotas and isolation |
+| M10 | Calendar | Tentative |
+| M11 | Idea Pool / Notes | Tentative |
+| M12 | PWA | Tentative |
+| M13 | Additional layouts | Tentative |
+| M14 | First stable release | Future landing page, accessibility, performance and release review |
 
-M1 through M7.45, M7.47.1–M7.47.41, M7.51.1–M7.51.3 and M7.52.1–M7.52.44, M7.52.47–M7.52.51 and M7.53–M7.56 are complete. M7.52.45 and M7.52.46 are deferred. M7.46, M7.48–M7.50 and M8 await separate approval. PWA and additional layouts follow the first release.
+M7 closed at M7.56. Deferred proposals remain outside its completed scope. See the [release guide](RELEASE.md) for Alpha acceptance and outstanding checks. M9–M14 are provisional.
 
 ## Ideas for later review
 
@@ -198,6 +210,10 @@ M1 through M7.45, M7.47.1–M7.47.41, M7.51.1–M7.51.3 and M7.52.1–M7.52.44, 
 - **Idea Pool / Notes** — Capture free-form text without creating a goal or challenge. Explore plain text (possibly .txt) or individual cards similar to Vision Board. Format and scope remain open. M7.48 is a proposal only.
 
 ## Historical cross-reference
+
+The earlier M8 Cloud proposal moved to M9. Earlier M9 landing and polish work remains part of the future stable release review. Earlier M10 readiness work is split between M8 and M14. M7.46 and M7.48 are now tracked under M10 and M11.
+
+### Earlier tracker IDs
 
 Use the decimal ID for new work. Earlier M3 records and M4 planning notes used letter suffixes. The original Git history is unchanged.
 

@@ -2,6 +2,8 @@ import {version,license} from '../../package.json'
 
 export const branding = {
   version,license,
+  phase:'Alpha',
+  author:'Daniel Dobeš',
   palette:['#034f45','#098f81','#fec23f','#6bd9c9','#c5f1e3'],
   dashboardArt:{
     sky:['#033e3b','#087e73'],

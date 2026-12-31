@@ -105,11 +105,11 @@
 
 ## M7.13–M7.20
 
-Use installed fonts to keep the board offline and avoid external requests. Share tracker controls across goals and challenges while preserving separate domain rules. The owner deferred logo approval to M9 (Landing and polish).
+Use installed fonts to keep the board offline and avoid external requests. Share tracker controls across goals and challenges while preserving separate domain rules. The owner deferred logo approval to later visual polish.
 
 ## M7.21–M7.25
 
-Derive Upcoming from a future consistency start date. Use Active for goals awaiting their first entry. Group both with In progress for browsing. No stored status needs migration. Keep independent image ownership on duplicate by saving a new blob ID in the existing board transaction. Keep the final logo review in M9.
+Derive Upcoming from a future consistency start date. Use Active for goals awaiting their first entry. Group both with In progress for browsing. No stored status needs migration. Keep independent image ownership on duplicate by saving a new blob ID in the existing board transaction. Keep the final logo review for later polish.
 
 ## M7.26–M7.31
 
@@ -125,7 +125,7 @@ Store a snapshot of the chosen swatches per board so changes to branding or pres
 
 ## M7.38–M7.45 Appearance
 
-W5.3 supersedes the earlier M9 logo deferral. Horizon is the default and Horizon Extended is optional. Creative palettes can use lighter fills than interactive controls. Settings has a sixth independent accent. For Custom, App palette uses the five content modules in navigation order to respect the board limit. Appearance reset affects theme, palette and custom accents only.
+W5.3 supersedes the earlier logo deferral. Horizon is the default and Horizon Extended is optional. Creative palettes can use lighter fills than interactive controls. Settings has a sixth independent accent. For Custom, App palette uses the five content modules in navigation order to respect the board limit. Appearance reset also covers tracker cards as of M7.54.
 
 ## M7.47.1–M7.47.11 Dashboard
 
@@ -172,3 +172,11 @@ Shuffle compares normalized centers and extents using symmetric nearest-neighbor
 Supersedes the similarity retry policy of M7.52.30. Shuffle produces a single seeded layout. Users can shuffle again. Candidate scoring and search are deferred indefinitely. Deterministic collision handling, row distribution and text fitting operate within that one layout. Focus uses geometric layers. Horizon has been retired as a layout, while its palette and previously placed cards remain available.
 
 The browser provides font measurements to the layout rules. The board stores the chosen size, not the measurement context. Auto-fit respects design locks. Geometry locks prevent automatic growth. A preview warning indicates possible clipping. Background matching varies among four derived tones.
+
+## M7.53–M7.56 and M8.1–M8.6
+
+Reuse shared artwork and palette tokens. Keep tracker card presentation in preferences and export marks outside saved board content. Demo layouts change presentation only.
+
+The package version is the numeric release identifier. The branding configuration supplies the independent Alpha, Beta or Stable phase. Use patch increments for fixes, minor increments for feature sets and 1.0.0 for the first stable version. Milestone numbers never determine versions. Keep changes under Unreleased until publication.
+
+Prepare a static, account-free Alpha before Cloud. Manual dispatch separates publishing from daily commits. Only the deployment job has Pages and OIDC write permissions. Production output is restricted to public assets, notices and compiled files. Reassess shared-origin storage and authentication hosting before M9.

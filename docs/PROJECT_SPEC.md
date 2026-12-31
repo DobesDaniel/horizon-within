@@ -17,7 +17,7 @@ A personal workspace for envisioning the future, defining meaningful goals, comp
 ## 3. Workspaces and access
 | Mode | Behavior |
 |---|---|
-| Demo | Public sample data, no account, isolated from real data; allow exploration and reset. Proposed: temporary edits only. |
+| Demo | Public sample data, no account, isolated from real data; allow exploration and reset. Temporary edits only. |
 | Local | No account; IndexedDB including images and preferences, persistent in the current browser profile. Full core functionality, export/import. No automatic cross-device sync. |
 | Cloud | Invite-only accounts, approximately 10 initially; Supabase Auth and PostgreSQL/Storage; same core features, cross-device persistence. |
 
@@ -80,6 +80,9 @@ React, Vite, TypeScript, Tailwind CSS, shadcn/ui, Lucide, React Router, Recharts
 Pragmatic presentation/application/domain/data-access separation. Shared typed persistence contract with demo, local and cloud implementations; avoid separate business logic per mode. Candidate entities: workspace/preferences, category, goal, goal progress entry, milestone, challenge, challenge rule/config, challenge log, vision board, vision item, layout metadata, image asset and optional links. Exact schema, IDs, indexes, constraints and deletion rules to be proposed by Codex. Derived progress/status should be reproducible from records and configuration. Separate asset metadata from binary storage. Use schema versions and migrations for local/cloud and backups. Explicitly handle loading, errors, retries and concurrent edits; no complex offline sync. Never put personal data in demo fixtures, logs or Git history.
 
 ## 9. Development sequence
+
+The [roadmap](ROADMAP.md) governs current scheduling. The original sequence below records the baseline. Settings and backups shipped in the development build before Cloud. M8 prepares Demo and Local for the first Alpha. The full product acceptance criteria below remain targets for later phases, including M9 Cloud. Calendar and Notes are proposals outside the Alpha scope.
+
 1. Project foundation: scaffold, docs, navigation, design tokens, i18n, deployment feasibility.
 2. Data foundation: domain model, demo/local adapters, years/categories, test fixtures.
 3. Goals: six types, CRUD, history, calculations and tests.
@@ -106,7 +109,7 @@ Pragmatic presentation/application/domain/data-access separation. Shared typed p
 Public signup, Google login, BYOS/Drive, paid tiers, custom server/admin panel, social features, sharing, independent habits/journal/statistics/bucket list/calendar, complex goal hierarchies, automatic goal carryover, automated goal/challenge progress linking, reminders, advanced rule engine, cloud offline sync, native apps, full theme editor. PWA and additional layouts are deferred, not rejected.
 
 ## 12. Documentation and workflow
-Root: README.md, AGENTS.md, LICENSE, CHANGELOG.md, CONTRIBUTING.md, .env.example. Docs: PROJECT_SPEC.md, ARCHITECTURE.md, ROADMAP.md, DECISIONS.md, DATABASE.md, DESIGN_SYSTEM.md. Keep documentation proportionate; avoid duplicating sources of truth. README includes setup, modes, deployment, privacy, licensing and limitations. Use standard PolyForm Noncommercial 1.0.0 text from https://polyformproject.org/licenses/noncommercial/1.0.0/; distinguish source-available from open source. Author identity to be supplied by user. No assumption that contributions can be relicensed commercially without permission.
+Root: README.md, AGENTS.md, LICENSE, CHANGELOG.md, CONTRIBUTING.md, .env.example. Docs: PROJECT_SPEC.md, ARCHITECTURE.md, ROADMAP.md, DECISIONS.md, DATABASE.md, DESIGN_SYSTEM.md. Keep documentation proportionate; avoid duplicating sources of truth. README includes setup, modes, deployment, privacy, licensing and limitations. Use standard PolyForm Noncommercial 1.0.0 text from https://polyformproject.org/licenses/noncommercial/1.0.0/; distinguish source-available from open source. Author: Daniel Dobeš. No assumption that contributions can be relicensed commercially without permission.
 
 Codex first analyzes and proposes plan; implementation only after explicit approval. Work in small stages, test each, summarize changes, decisions, risks and next step. Minor technical decisions autonomous; major architecture, scope, cost or security changes require approval. Update docs/roadmap. User performs commits/push manually via GitHub Desktop. Do not create remote repo, deploy, provision cloud or activate billing without approval. Work only in selected project directory.
 
@@ -126,7 +129,7 @@ Provide session undo and redo, suggested arrangements of existing cards, one opt
 
 ## M7.32–M7.37
 
-Support independent board palettes in Demo and Local. Offer Horizon, Horizon Extended and eight additional themes, generated harmonies and up to five custom colors. Keep original colors by default in Design for me and completely random colors in Inspire me. Keep photos and locked cards intact and allow matching the board background.
+Support independent board palettes in Demo and Local. Offer Horizon, Horizon Extended and eight additional themes, generated harmonies and up to five custom colors. Allow recoloring by default in Design for me and completely random colors in Inspire me. Keep photos and locked cards intact and allow matching the board background.
 
 ## M7.38–M7.45
 

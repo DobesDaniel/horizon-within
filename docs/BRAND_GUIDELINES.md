@@ -70,3 +70,7 @@ Use the current module accent by default, or resolve the assigned category throu
 ## Vision Board export signatures
 
 Use the local W5.3 symbol, logo and tagline assets at 90% opacity. Sample the footer background to select the light or dark artwork. Treat transparency as white. Reserve space inside the printable area at the bottom right and keep the aspect ratio of both the artwork and the board. None retains the full unsigned composition. Dashboard previews stay unsigned.
+
+## Release identity
+
+Show the version prefixed with v and the independent release phase in Settings → About. Use a short text badge alongside the name and symbol. Keep phase indicators out of board exports.

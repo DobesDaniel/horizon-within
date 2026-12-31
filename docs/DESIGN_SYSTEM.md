@@ -45,3 +45,7 @@ Horizon uses the five brand colors. Horizon Extended adds cyan, blue and coral. 
 Background color controls display centered labels over the selected fill. Use the same contrast calculation as card text. Keep the native color input over the full control with a visible keyboard focus ring and a subtle edge on pale fills.
 
 Inspire me uses a growing, styled plain-text field inside the preview. A pencil and focus outline signal editing. Keep automatic quotation marks outside the editable value and use the same display rule for previews, saved cards and exports.
+
+## Alpha surfaces
+
+Follow [brand guidelines](BRAND_GUIDELINES.md) for the responsive A+ artwork, tracker card colors and export signatures. Keep tracker surface choices independent of category assignment. Retain text labels and visible focus indicators. About pairs the package version with a separate phase label and keeps public issue guidance near the links. Wrap links on narrow screens.

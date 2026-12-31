@@ -231,3 +231,9 @@ header {margin-bottom: 30px}
   .choice {font-size: 13px; padding: 8px 5px; gap: 4px}
   .choice svg, .swatch {width: 15px; height: 15px; flex-shrink: 0}
 }
+
+.release-info {display:grid;gap:8px;overflow-wrap:anywhere}
+.release-phase {border-radius:20px;padding:3px 10px;background:var(--wash);color:var(--accent);font-weight:600;font-size:14px}
+.release-links {display:flex;flex-wrap:wrap;column-gap:18px}
+.release-links a {display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;color:var(--accent)}
+.release-info small {color:var(--muted)}

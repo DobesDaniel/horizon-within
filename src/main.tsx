@@ -144,11 +144,25 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
           {mode==='local'?<Suspense fallback={<p role="status">…</p>}>
             <BackupPanel disabled={busy} refresh={async()=>{await switchMode('local');setGeneration(n=>n+1)}}/>
           </Suspense>:<div><h2 className="settings-title">{t('backupPanel')}</h2><p>{t('backupLocal')}</p></div>}
-          <div><h2 className="settings-title">{t('aboutApp')}</h2>
-            <p>{branding.name} v{branding.version}</p>
-            <p>{branding.license.replaceAll('-', ' ')}</p>
-            <a className="underline" href={branding.repository} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-          </div>
+          <section className="release-info" aria-labelledby="about-title">
+            <h2 id="about-title" className="settings-title">{t('aboutApp')}</h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <img src={theme==='dark'?branding.darkSymbol:branding.symbol} alt="" width="32" height="32"/>
+              <strong>{branding.name}</strong>
+              <span>v{branding.version}</span>
+              <span className="release-phase">{branding.phase}</span>
+            </div>
+            <p>{branding.tagline}</p>
+            <p>{t('alphaInfo')}</p>
+            <p>{t('createdBy',{author:branding.author})} · {branding.license.replaceAll('-', ' ')}</p>
+            <div className="release-links">
+              <a href={branding.repository} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              <a href={branding.repository+'/blob/main/CHANGELOG.md'} target="_blank" rel="noopener noreferrer">{t('changesLink')} ↗</a>
+              <a href={branding.repository+'/issues/new'} target="_blank" rel="noopener noreferrer">{t('issueLink')} ↗</a>
+              {import.meta.env.PROD&&<a href={import.meta.env.BASE_URL+'notices.txt'} target="_blank" rel="noopener noreferrer">{t('noticesLink')} ↗</a>}
+            </div>
+            <small>{t('issuePrivacy')}</small>
+          </section>
         </section>}/>
         <Route path="/" element={<Navigate to={'/'+preferences.startup} replace/>}/>
         <Route path="*" element={<Navigate to="/dashboard" replace/>}/>

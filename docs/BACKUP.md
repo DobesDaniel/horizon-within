@@ -51,3 +51,7 @@ M7.52.17 retains stored colors and accepts legacy cardPalette and toolPalette fl
 M7.52.18–M7.52.22 add optional boolean designPrefs, a transparent paper value and optional auto tones on solid (soft, deep) and gradient (blend) backgrounds. Stored colors remain the fallback when the palette is absent. Image sampling data is never persisted.
 
 M7.52.47 accepts integer text sizes from 14 through 52, the optional autoFit design preference and the deepBlend gradient tone. Existing board geometry needs no migration.
+
+## Alpha compatibility
+
+The v1 manifest includes goalCards and challengeCards under preferences. Missing settings receive the defaults documented in [DATABASE.md](DATABASE.md). Invalid styles or color sources fail import. Export signatures do not alter backups. A board PDF or PNG cannot restore editable records. To move from localhost to Pages, export a private .hwb backup in Local and import it in Local at the new origin. Confirm the preview before replacing existing data.

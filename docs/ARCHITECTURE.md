@@ -2,7 +2,7 @@
 
 ## Interaction refinements (M7.5–M7.12)
 
-Feedback hosts confirmations and transient status messages. The dashboard delegates quick writes to the original stores and refreshes the snapshot. Module palettes resolve from the active route. Demo sample maps are separate from IndexedDB. ExportBoard derives visible layers and crop bounds from the current view. The renderer uses stored image blobs and domain goal progress. Framing and output choices are transient.
+Feedback hosts confirmations and transient status messages. The dashboard delegates quick writes to the original stores and refreshes the snapshot. Module palettes resolve from the active route. Demo sample maps are separate from IndexedDB. ExportBoard derives visible layers and crop bounds from the current view. The renderer uses stored image blobs and domain goal progress. A pinned guide stores its output and margin. Preview and signature choices are transient.
 
 ## Settings and backup (M7.1–M7.4)
 
@@ -64,3 +64,9 @@ The domain palettes module generates colors, computes contrast and distributes s
 ## M7.38–M7.45 Appearance
 
 Branding owns the identity and asset paths. The shared color library defines creative and module swatches. Workspace resolves preferences. The domain palette module calculates contrasting accent pairs and components/appearance.ts maps those pairs to local CSS variables. Semantic and neutral tokens live in src/styles/tokens.css. Board tools receive five resolved swatches and store selected values on apply.
+
+## Alpha boundaries
+
+The shared HorizonArt illustration serves Welcome and Year overview. Each tracker receives independent grid preferences. The board renderer reserves a footer for optional export signatures, leaving Dashboard previews unsigned. Demo creates its own editable sample layouts in memory.
+
+Vite builds for /horizon-within/ with a separate Dexie chunk. The postbuild script adds license notices and validates the artifact. The manual workflow builds and tests without deployment permissions before passing dist to a separate Pages job. See [RELEASE.md](RELEASE.md).

@@ -9,6 +9,8 @@
 
 A free, source-available personal development workspace by Daniel Dobeš.
 
+**v0.1.0 · Alpha** is being prepared for its first public release. Demo and Local are available. Calendar is a placeholder. Cloud accounts, synchronization and PWA installation are deferred. See [release checks and limitations](docs/RELEASE.md).
+
 ## Workspace preview
 
 Explore the linked sample workspace in English or Czech. Settings → Reset Demo regenerates examples relative to today and restores default categories while keeping session preferences. Reloading starts a fresh sample session. Local stays separate.
@@ -176,10 +178,10 @@ Browser tests require Microsoft Edge and an available port 4173. They serve the 
 
 The preview uses no backend. Local preferences belong to the current browser profile and origin, including the port. Clearing site data can remove them. Backups are manual. There is no cross-device sync. If storage is unavailable, check site permissions and retry. See [storage details](docs/DATABASE.md). Invite-only cloud hosting and authentication require separate approval.
 
-Vite builds static files in `dist/` for the GitHub Pages project path with hash routing. No deployment is configured. Client environment variables are public. Never put secrets in them.
+Vite builds static files in `dist/` for the GitHub Pages project path with hash routing. The [manual workflow](.github/workflows/pages.yml) only publishes a checked build after a deliberate dispatch from main. A push cannot publish the app. No hosting change is part of preparation. See the [release guide](docs/RELEASE.md) before publishing. Client environment variables are public. Never put secrets in them.
 
 See the [specification](docs/PROJECT_SPEC.md), [roadmap](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md) and [contribution guide](CONTRIBUTING.md).
 
 ## License
 
-[PolyForm Noncommercial 1.0.0](LICENSE), sourced from the [SPDX license list](https://spdx.org/licenses/PolyForm-Noncommercial-1.0.0.html). Third-party dependencies retain their respective licenses.
+[PolyForm Noncommercial 1.0.0](LICENSE), sourced from the [SPDX license list](https://spdx.org/licenses/PolyForm-Noncommercial-1.0.0.html). Third-party dependencies retain their respective licenses. The production build includes LICENSE.txt and notices.txt.
