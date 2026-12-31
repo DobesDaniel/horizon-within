@@ -191,6 +191,6 @@ This keeps unfinished features out of maintenance releases without a permanent i
 
 The owner approved the [roadmap](ROADMAP.md) for planning. Implementation, infrastructure and deployment are separate decisions.
 
-- M9 groups Settings by purpose so new modules can add controls without extending a single page. Start with vertical desktop navigation and a mobile section list. Review the designs before implementation.
+- M9 groups Settings by purpose so new modules can add controls without extending a single page. Use a persistent secondary menu on wide screens and a list with a return link on smaller screens. Section fragments keep links shareable without writing navigation state into preferences or backups. The mode badge opens General until M10. See [Settings](SETTINGS.md).
 - M10 moves workspace access to a minimal entry page and a workspace menu. Keep the existing switch available until replacement navigation is usable. Show only working entry methods. Defer a tutorial for later review.
 - M11 prioritizes reliable access to the same personal workspace across devices. Refresh on entry, return and save, guard against stale writes and expose failed saves. Avoid real-time infrastructure for the first iteration. Keep transfers explicit and preserve Demo and Local isolation.

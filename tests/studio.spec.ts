@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test'
 
 test('styled free text and rotation persist in Local',async({page})=>{
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
   await page.locator('nav a').nth(4).click()

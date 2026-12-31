@@ -13,15 +13,15 @@ A free, source-available personal development workspace by Daniel Dobeš.
 
 The first public Alpha is live on GitHub Pages. Try Demo without an account or switch to Local to save your work in this browser. Calendar is a placeholder. Cloud accounts, synchronization and PWA installation are deferred. See [release checks and limitations](docs/RELEASE.md).
 
-The [development roadmap](docs/ROADMAP.md#approved-priorities-after-alpha) prioritizes a Settings redesign, a minimal workspace entry page and invite-only Cloud access. These features are planned for future work.
+The [development roadmap](docs/ROADMAP.md#approved-priorities-after-alpha) tracks the Settings redesign in this source tree. The published Alpha still uses the earlier Settings page. A minimal entry page and invite-only Cloud access are planned.
 
 ## Workspace preview
 
-Explore the linked sample workspace in English or Czech. Settings → Reset Demo regenerates examples relative to today and restores default categories while keeping session preferences. Reloading starts a fresh sample session. Local stays separate.
+Explore the linked sample workspace in English or Czech. Settings → General → Reset Demo regenerates examples relative to today and restores default categories while keeping session preferences. Reloading starts a fresh sample session. Local stays separate.
 
 Choose Long-term or the remembered year. Open the arrow to browse five years at a time or type a year and press Enter. Selecting this year follows the calendar into January. Other years stay fixed until you change them.
 
-In Settings → Appearance, expand **Tracker cards · Grid view**. Goal Tracker and Challenge Tracker each start with Accent and the module color. Simple keeps a neutral surface, Accent adds a top stripe, Tinted uses a light wash and Colored fills the card with a contrasting foreground. Choose Category to follow each assigned category color. Unassigned cards follow the module palette. Table view stays neutral. Reset appearance restores both trackers along with the app palette and theme. Backups include the two choices for each tracker.
+Open Settings → Goal Tracker or Settings → Challenge Tracker to customize grid cards. Goal Tracker and Challenge Tracker each start with Accent and the module color. Simple keeps a neutral surface, Accent adds a top stripe, Tinted uses a light wash and Colored fills the card with a contrasting foreground. Choose Category to follow each assigned category color. Unassigned cards follow the module palette. Table view stays neutral. Reset appearance restores both trackers along with the app palette and theme. Backups include the two choices for each tracker.
 
 Goal Tracker starts with active goals. Recommended order puts overdue goals first, then considers priority, due date, progress and name. Use the group buttons to see completed or archived goals. Each tracker remembers its grid or table view independently. Open the title for details, the history button for dated entries and the ellipsis for editing and deletion. Check in records a new daily completion directly. Log activity adds one frequency entry. Use Log with details for a note or Calendar for a different date.
 
@@ -41,7 +41,9 @@ Design for me, Inspire me and Board background share the [brand palette library]
 
 ## Settings and backup
 
-Choose Monday or Sunday for calendars and new weekly schedules. Existing frequency challenges and consistency goals keep their own rules. Settings also includes language, startup page, theme, accent, dashboard controls, shared categories and app information.
+On wide screens, use the section menu beside the current panel. On narrow screens, choose a section and use **All settings** to return. You can bookmark any section. See the [Settings guide](docs/SETTINGS.md) for all controls and mode differences.
+
+In General, choose Monday or Sunday for calendars and new weekly schedules. Existing frequency challenges and consistency goals keep their own rules. Settings also includes language, startup page, theme, accent, dashboard controls, shared categories and app information.
 
 In Local, open Settings → Data & backup → Export backup. Check that the .hwb file downloaded and keep a private copy outside browser storage. It includes preferences, categories, all years, long-term data, history, board layouts and images. It is **not encrypted**. Demo changes are temporary and excluded.
 
@@ -53,7 +55,7 @@ Storage reports stored image sizes separately from the browser estimate, which c
 
 Switch views beside the Dashboard heading. Desktop shows the active label and icons. On mobile, use the picker or swipe horizontally across a non-interactive area. Balanced opens with the year, summary numbers, quick actions, weekly activity, Agenda and recent activity. Focus pairs check-ins with active challenges and shows a simple streak list. Insights combines trends, daily completion, streak bars and monthly year progress. Custom keeps your previous personal arrangement. An explicit view selection survives navigation and period changes. Opening or reloading the app, changing storage mode or hiding that view returns to the configured default.
 
-In Settings → Customize dashboard, choose the default separately from the view you are editing. Each view has independent visibility, order, sizes and widget settings. The default must remain visible. Drag rows or use the arrow buttons. Compact reduces padding, Standard fits a column and Wide spans the row. Narrow screens stack the columns. Restore default layout resets just the edited view. Local remembers changes in this browser. Demo resets on refresh.
+In Settings → Dashboard, choose the default separately from the view you are editing. Each view has independent visibility, order, sizes and widget settings. The default must remain visible. Drag rows or use the arrow buttons. Compact reduces padding, Standard fits a column and Wide spans the row. Narrow screens stack the columns. Restore default layout resets just the edited view. Local remembers changes in this browser. Demo resets on refresh.
 
 Use the settings icon beside a widget for its options. Choose quick actions individually. Focus omits the duplicate check-in shortcut by default. Welcome offers Simple, Branded and Themed styles, an optional name shared across views and independent date, message and ring controls. You can also limit lists, hide completed checks or switch chart styles. Streak bars compare each run with the current longest. Monthly segments use actual month lengths. Long-term omits annual progress.
 
@@ -139,7 +141,7 @@ Create a Long-term goal first, then select it when creating or editing an annual
 
 Local goals remain in this browser profile. Demo goals disappear on reload or reset. Use Settings to export a Local backup. Avoid relying on this preview as the only copy of important information.
 
-Open Settings or select the mode badge. The first visit starts in Demo. Switch to Local to save language, theme and accent in this browser profile. Each mode has independent settings. Returning to Demo in the same page session restores its temporary preferences. Reloading resets them. The last selected mode is remembered when browser storage is available.
+Open Settings → General or select the mode badge. The first visit starts in Demo. Switch to Local to save language, theme and accent in this browser profile. Each mode has independent settings. Returning to Demo in the same page session restores its temporary preferences. Reloading resets them. The last selected mode is remembered when browser storage is available.
 
 Use the header to follow the current calendar year, pin a past or future year or select Long-term. This selection applies across screens. In Settings, add, edit or delete categories shared across periods. Eight defaults follow the interface language until renamed. Local stores your selection and categories in IndexedDB. Reset Demo restores the original categories.
 

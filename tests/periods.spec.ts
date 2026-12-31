@@ -1,8 +1,9 @@
+import {section} from './settings'
 import { expect, test } from '@playwright/test'
 
 test('upgrade M2.1 data and preserve categories across periods and reloads', async ({page}) => {
   await page.setViewportSize({width: 320, height: 800})
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   await page.evaluate(() => new Promise<void>((resolve, reject) => {
     const request = indexedDB.open('horizon-within-local', 10)
     request.onupgradeneeded = () => {
@@ -18,6 +19,7 @@ test('upgrade M2.1 data and preserve categories across periods and reloads', asy
     }
   }))
   await page.reload()
+  await section(page,'categories')
   const rows = page.locator('.category-row')
   await expect(rows).toHaveCount(8)
   await expect(page.locator('.shell')).toHaveAttribute('data-theme','dark')
@@ -30,6 +32,7 @@ test('upgrade M2.1 data and preserve categories across periods and reloads', asy
   await page.getByRole('spinbutton',{name:'Kalendářní rok'}).fill('2040')
   await page.locator('.year-list input').press('Enter')
   await page.locator('header .badge').click()
+  await section(page,'categories')
   await page.getByText('Přidat kategorii').click()
   const modal = page.getByRole('dialog')
   await modal.getByLabel('Název').fill('Test')
@@ -41,6 +44,7 @@ test('upgrade M2.1 data and preserve categories across periods and reloads', asy
   await page.reload()
   await expect(page.locator('.period-switch > [aria-pressed=true]')).toHaveText('2040')
   await page.locator('header .badge').click()
+  await section(page,'categories')
   await page.getByLabel('Upravit Test').click()
   await expect(modal.getByLabel('Modrá')).toHaveAttribute('aria-pressed','true')
   await expect(modal.getByLabel('Letadlo')).toHaveAttribute('aria-pressed','true')
@@ -54,10 +58,15 @@ test('upgrade M2.1 data and preserve categories across periods and reloads', asy
   await page.reload()
   await expect(page.locator('.period-switch > [aria-pressed=true]')).toHaveText('Dlouhodobě')
   await page.locator('header .badge').click()
+  await section(page,'categories')
   await expect(page.getByText('Updated')).toBeVisible()
+  await section(page,'general')
   await page.getByText('Přejít do dema').click()
+  await section(page,'categories')
   await expect(rows).toHaveCount(8)
+  await section(page,'general')
   await page.getByText('Switch to Local').click()
+  await section(page,'categories')
   await page.getByLabel('Smazat Updated').click()
   await page.locator('.confirm .accept').click()
   await expect(rows).toHaveCount(8)

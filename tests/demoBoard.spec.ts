@@ -4,7 +4,7 @@ test('demo board tiles fit English and Czech content in both workspaces',async({
   await page.setViewportSize({width:1440,height:940})
   for(const locale of ['en','cs']){
     if(locale==='cs'){
-      await page.goto('./#/settings')
+      await page.goto('./#/settings#general')
       await page.getByRole('combobox').selectOption('cs')
       await expect(page.locator('h1')).toHaveText('Nastavení')
     }

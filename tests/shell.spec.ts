@@ -1,23 +1,30 @@
+import {section} from './settings'
 import { test, expect } from '@playwright/test'
 
 test('local preferences survive reload, mode changes and demo reset', async ({page}) => {
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   const shell = page.locator('.shell')
+  await section(page,'appearance')
   await page.getByRole('radio', {name:'Ocean'}).check()
   expect(await page.evaluate(() => indexedDB.databases())).toEqual([])
+  await section(page,'general')
   await page.getByText('Switch to Local').click()
   await expect(shell).toHaveAttribute('data-accent','horizon')
+  await section(page,'appearance')
   await page.getByRole('radio', {name:'Sunset'}).check()
   await expect(page.locator('.preferences')).toHaveAttribute('aria-busy','false')
   await page.getByRole('radio', {name:'Dark'}).check()
   await expect(page.locator('.preferences')).toHaveAttribute('aria-busy','false')
+  await section(page,'general')
   await page.getByRole('combobox').selectOption('cs')
   await expect(page.locator('h1')).toHaveText('Nastavení')
   await page.reload()
   await expect(shell).toHaveAttribute('data-theme','dark')
   await expect(shell).toHaveAttribute('data-accent','sunset')
   await page.getByText('Přejít do dema').click()
+  await section(page,'appearance')
   await page.getByRole('radio', {name:'Ocean'}).check()
+  await section(page,'general')
   await page.getByText('Reset Demo').click()
   await page.locator('.confirm .accept').click()
   await expect(shell).toHaveAttribute('data-accent','ocean')
@@ -28,7 +35,7 @@ test('local preferences survive reload, mode changes and demo reset', async ({pa
 })
 
 test('settings wait for a pending Local database upgrade before accepting edits', async ({page}) => {
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   const blocker=await page.evaluateHandle(()=>new Promise<IDBDatabase>((resolve,reject)=>{
     const request=indexedDB.open('horizon-within-local',10)
     request.onupgradeneeded=()=>request.result.createObjectStore('preferences')
@@ -45,6 +52,7 @@ test('settings wait for a pending Local database upgrade before accepting edits'
   }
   await expect(settings).toHaveJSProperty('inert',false)
   await expect(page.locator('header .badge')).toHaveText('Local')
+  await section(page,'appearance')
   await page.getByRole('radio',{name:'Dark'}).check()
   await expect(settings).toHaveAttribute('aria-busy','false')
   await page.reload()
@@ -52,12 +60,13 @@ test('settings wait for a pending Local database upgrade before accepting edits'
 })
 
 test('a failed write restores the previous accent', async ({page}) => {
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   await page.getByText('Switch to Local').click()
   await expect(page.locator('.badge')).toHaveText('Local')
   await page.evaluate(() => {
     IDBObjectStore.prototype.put = () => { throw new DOMException('Full', 'QuotaExceededError') }
   })
+  await section(page,'appearance')
   await page.getByRole('radio', {name:'Sunset'}).click()
   await expect(page.getByRole('alert')).toBeVisible()
   await expect(page.getByRole('radio', {name:'Horizon',exact:true})).toBeChecked()
@@ -65,9 +74,10 @@ test('a failed write restores the previous accent', async ({page}) => {
 
 test('blocked IndexedDB leaves demo usable', async ({page}) => {
   await page.addInitScript(() => Object.defineProperty(window, 'indexedDB', {value: undefined}))
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   await page.getByText('Switch to Local').click()
   await expect(page.getByRole('alert')).toBeVisible()
+  await section(page,'appearance')
   await page.getByRole('radio', {name:'Ocean'}).check()
   await expect(page.locator('.badge')).toHaveText('Demo')
 })
@@ -85,11 +95,13 @@ for (const width of [320, 768, 1366]) {
       await expect(page.locator('h1')).toHaveText(headings[index])
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     }
+    await section(page,'general')
     await page.getByRole('combobox').selectOption('cs')
     await expect(page.locator('h1')).toHaveText('Nastavení')
     await page.emulateMedia({ colorScheme: 'dark' })
     const shell = page.locator('.shell')
     await expect(shell).toHaveCSS('color-scheme', 'dark')
+    await section(page,'appearance')
     await page.getByRole('radio', { name: 'Horizon',exact:true }).focus()
     await page.keyboard.press('ArrowRight')
     await expect(page.getByRole('radio',{name:'Horizon Extended'})).toBeChecked()
@@ -113,7 +125,8 @@ for (const width of [320, 768, 1366]) {
 }
 
 test('all palette labels meet 4.5:1 on the active background', async ({page}) => {
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
+  await section(page,'appearance')
   const options = page.locator('input[name=palette]')
   await expect(options).toHaveCount(11)
   for (const theme of ['Light', 'Dark']) {

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### M9.1–M9.12
+
+- Organize Settings into four groups with a desktop section menu, mobile drill-down and keyboard focus restoration.
+- Open Dashboard controls directly and give each tracker its own grid preferences.
+- Keep workspace switching in General and separate Local storage, backup and deletion. Preserve existing settings, backups and the widgets link.
+
 ### M8.8
 
 - Wait for Local preferences to finish saving in the Dashboard browser test and verify the active view after reload.

@@ -1,0 +1,37 @@
+.settings-layout {
+  display:grid;
+  grid-template-columns:clamp(210px,22%,260px) minmax(0,1fr);
+  gap:20px;
+  align-items:start;
+}
+.settings-layout .settings-menu {display:grid;gap:18px;padding:16px 12px}
+.settings-menu h2 {font-size:13px;font-weight:650;color:var(--muted);padding:0 12px 5px}
+.settings-menu a,.settings-back {display:flex;align-items:center;gap:10px;min-height:44px;font-weight:550}
+.settings-menu a {font-size:15px;padding:8px 12px;border-radius:10px}
+.settings-menu svg {flex:none;color:var(--accent)}
+.settings-menu svg:last-child {display:none;margin-left:auto}
+.settings-menu a:hover {background:var(--bg)}
+.settings-menu [aria-current] {background:var(--wash);color:var(--accent);font-weight:700}
+.settings-layout .preferences {max-width:none;gap:18px}
+.settings-layout #settings-heading {font-size:21px;margin:0;padding:0;border:0}
+.settings-layout .workspace {background:var(--bg);border-radius:12px;padding:16px}
+.settings-layout .settings-back {display:none;color:var(--accent)}
+.settings-layout .dash-options>.panel {padding:0;border:none;margin:0;width:100%;max-width:none}
+.settings-layout .backup-area>h2:not(:first-child),.settings-layout .erase-zone {
+  margin-top:12px;border-top:1px solid var(--line);padding-top:20px
+}
+.settings-layout .preferences>label {display:grid}
+.settings-layout .preferences select,.settings-layout .startup label {min-height:44px}
+.settings-layout .startup summary {padding-block:10px}
+.settings-layout .backup-area>h2:first-child {padding-top:0;border:0}
+@media(min-width:1101px) and (min-height:680px){
+  .settings-layout .settings-menu {position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto}
+}
+@media(max-width:1100px){
+  .settings-layout {grid-template-columns:minmax(0,1fr)}
+  .settings-layout[data-detail=true] .settings-menu,
+  .settings-layout[data-detail=false] .preferences {display:none}
+  .settings-layout .settings-back,.settings-menu svg:last-child {display:flex}
+  .settings-menu [aria-current] {background:transparent;color:inherit;font-weight:550}
+  .settings-layout .panel.preferences {padding:14px}
+}

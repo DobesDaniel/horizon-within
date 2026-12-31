@@ -115,7 +115,6 @@
 .goal-trend{color:var(--accent);max-width:440px;margin:12px auto}
 .goal-trend figcaption{display:flex;justify-content:space-between;gap:10px;font-size:14px}
 
-.tracker-appearance>summary.period{display:list-item;width:fit-content;padding:10px 14px}
 .tracker-appearance>fieldset{margin:14px 0}
 .tracker-appearance fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;min-width:0}
 .preferences .tracker-appearance legend{float:none;grid-column:1/-1;padding:12px 0 0;font-weight:600}

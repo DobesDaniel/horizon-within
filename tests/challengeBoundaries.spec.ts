@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('local clock threshold survives reload and recalculates strict equality', async ({page}) => {
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   await page.getByText('Switch to Local').click()
   await expect(page.locator('.badge')).toHaveText('Local')
   await page.locator('nav a').nth(2).click()
@@ -37,7 +37,7 @@ test('local clock threshold survives reload and recalculates strict equality', a
 
 test('Czech mobile avoidance has no preselected answer and deletion restores no entry', async ({page}) => {
   await page.setViewportSize({width:320,height:780})
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
   await page.getByRole('combobox').selectOption('cs')
@@ -68,7 +68,7 @@ test('Czech mobile avoidance has no preselected answer and deletion restores no 
 })
 
 test('threshold idea accepts decimal comma and negative readings', async ({page}) => {
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
   await page.locator('nav a[href$="/challenges"]').click()

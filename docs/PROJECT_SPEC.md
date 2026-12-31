@@ -72,7 +72,7 @@ General (language, startup page, week start), Appearance (theme, accents, availa
 
 ### Post-Alpha plans
 
-- M9: Group Settings into Preferences, Workspace, Modules and Information. Review desktop secondary navigation and mobile drill-down designs. Show only sections with usable settings.
+- M9: Group Settings into Preferences, Workspace, Modules and Information. Use desktop secondary navigation and a mobile section list with a return action. Preserve direct section links and keyboard focus. Show only sections with usable settings.
 - M10: Move mode selection out of Settings. Keep Demo temporary and preserve Local records on exit. Never transfer data on a mode change.
 - M11: Restore the account workspace across devices, refresh on return and save, detect stale edits and communicate failures. Defer real-time updates and offline Cloud sync. Account management is Cloud-only.
 

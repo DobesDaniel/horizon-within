@@ -1,0 +1,48 @@
+import {test,expect} from '@playwright/test'
+import {section} from './settings'
+
+test('desktop settings keep the menu beside the current panel and preserve deep links',async({page})=>{
+  await page.setViewportSize({width:1366,height:900})
+  await page.goto('./#/settings')
+  const menu=page.locator('.settings-menu')
+  const heading=page.locator('#settings-heading')
+  await expect(heading).toHaveText('General')
+  await expect(menu.locator('a')).toHaveCount(7)
+  await expect(menu.getByText('Data & backup')).toHaveCount(0)
+  await page.screenshot({path:'test-results/m9-desktop.png'})
+  await menu.getByRole('link',{name:'Dashboard'}).focus()
+  await page.keyboard.press('Enter')
+  await expect(heading).toBeFocused()
+  await expect(page.getByLabel('Default view')).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('Default view')).toBeVisible()
+  await expect(menu).toBeVisible()
+  await section(page,'general')
+  await page.getByText('Switch to Local').click()
+  await expect(menu.locator('a')).toHaveCount(8)
+  await section(page,'data')
+  await expect(page.getByText('Export backup')).toBeVisible()
+  await expect(page.getByText('Delete Local data')).toBeVisible()
+})
+
+test('mobile settings return focus to each section and keep Czech controls inside the viewport',async({page})=>{
+  await page.setViewportSize({width:320,height:740})
+  await page.goto('./#/settings')
+  const menu=page.locator('.settings-menu')
+  await expect(page.locator('.preferences')).toBeHidden()
+  await section(page,'general')
+  await page.getByLabel('Language').selectOption('cs')
+  await page.getByRole('link',{name:'Všechna nastavení'}).click()
+  await expect(menu.getByText('Obecné')).toBeFocused()
+  await page.screenshot({path:'test-results/m9-mobile.png',fullPage:true})
+  for(const item of await menu.locator('a').all()){
+    await item.click()
+    await expect(menu).toBeHidden()
+    await expect(page.locator('#settings-heading')).toBeFocused()
+    await expect(page.locator('.preferences [role=status]')).toHaveCount(0)
+    if(page.url().endsWith('#widgets'))await expect(page.locator('.dash-options')).toBeVisible()
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320)
+    await page.locator('.settings-back').click()
+    await expect(item).toBeFocused()
+  }
+})

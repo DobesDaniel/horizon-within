@@ -1,5 +1,4 @@
-import {useEffect,useRef,useState} from 'react'
-import {useLocation} from 'react-router'
+import {useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import {Settings2,LayoutDashboard,Crosshair,ChartNoAxesCombined,SlidersHorizontal,ArrowUp,ArrowDown} from 'lucide-react'
 import {designOptions,appPalette,type Design,choices,defaults,layouts,quickActions,widths,type View,type ViewConfig,type Settings,type Widget} from '../domain/workspace'
@@ -71,16 +70,12 @@ export function Options({preferences,update,busy}:Pick<Props,'preferences'|'upda
       {options.map(v=><option key={String(v)} value={String(v)}>{typeof v==='number'?(key==='weeks'?v:t('designSwatch')+' '+(v+1)+' · '+swatches[v]):key==='palette'&&v!=='app'?String(v).replace('horizonExtended','Horizon Extended').replace(/^./,c=>c.toUpperCase()):t('dw'+v)}</option>)}
     </select></label>
   }
-  const {hash}=useLocation()
-  const panel=useRef<HTMLDetailsElement>(null)
-  useEffect(()=>{if(hash==='#widgets'&&panel.current){panel.current.open=true;panel.current.scrollIntoView()}},[hash])
   function move(i:number,step:number) {
     const next=[...order]
     next.splice(i+step,0,...next.splice(i,1))
     edit({order:next})
   }
-  return <details ref={panel} className="dash-options">
-    <summary className="period"><SlidersHorizontal size={17}/>{t('customize')}</summary>
+  return <div className="dash-options">
     <fieldset disabled={busy} className="panel">
       <label>{t('dwdashDefault')}<select value={preferences.layout} onChange={e=>{
         const layout=e.target.value as View
@@ -130,6 +125,6 @@ export function Options({preferences,update,busy}:Pick<Props,'preferences'|'upda
         void update(view==='custom'?{views,appearance,order,hidden,widths}:{views,appearance})
       }}>{t('defaultLayout')}</button>
     </fieldset>
-  </details>
+  </div>
 }
 

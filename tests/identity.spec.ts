@@ -1,9 +1,11 @@
+import {section} from './settings'
 import {test,expect} from '@playwright/test'
 
 test('appearance reset preserves language and board content across palettes',async({page})=>{
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   const shell=page.locator('.shell')
   const radio=(name:string)=>page.getByRole('radio',{name,exact:true})
+  await section(page,'appearance')
   await radio('Dark').check()
   await radio('Horizon Extended').check()
   await expect(shell).toHaveAttribute('data-accent','horizonExtended')
@@ -19,10 +21,12 @@ test('appearance reset preserves language and board content across palettes',asy
   await expect(d).toBeHidden()
   await page.locator('nav a').last().click()
   await page.getByRole('combobox',{name:'Language'}).selectOption('cs')
+  await section(page,'appearance')
   await page.getByRole('button',{name:'Obnovit výchozí vzhled'}).click()
   await expect(shell).toHaveAttribute('data-theme','system')
   await expect(radio('Horizon')).toBeChecked()
   await expect(page.locator('h1')).toHaveText('Nastavení')
+  await section(page,'general')
   await page.getByRole('combobox',{name:'Jazyk'}).selectOption('en')
   await page.locator('nav a').nth(4).click()
   await page.getByRole('button',{name:'Board background'}).click()
@@ -32,13 +36,14 @@ test('appearance reset preserves language and board content across palettes',asy
 
 test('signature themes render the same demo at desktop and mobile widths',async({page})=>{
   test.setTimeout(90000)
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   for(const [palette,theme,width] of [
     ['Horizon','Light',1440],['Horizon Extended','Light',1440],
     ['Horizon','Dark',1440],['Horizon Extended','Dark',1440],
     ['Horizon','Light',390],['Horizon Extended','Dark',390]
   ] as const){
     await page.setViewportSize({width,height:width===390?844:1024})
+    await section(page,'appearance')
     await page.getByRole('radio',{name:palette,exact:true}).check()
     await page.getByRole('radio',{name:theme,exact:true}).check()
     await expect(page.locator('.preferences')).toHaveAttribute('aria-busy','false')
@@ -57,10 +62,11 @@ test('signature themes render the same demo at desktop and mobile widths',async(
 test('all themes support Czech mobile Settings and independent Local module colors',async({page})=>{
   test.setTimeout(90000)
   await page.setViewportSize({width:320,height:820})
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
   await page.getByRole('combobox',{name:'Language'}).selectOption('cs')
+  await section(page,'appearance')
   await expect(page.locator('h1')).toHaveText('Nastavení')
   for(const scheme of ['light','dark'] as const){
     await page.emulateMedia({colorScheme:scheme})

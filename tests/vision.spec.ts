@@ -1,7 +1,7 @@
 import {test,expect,type Page} from '@playwright/test'
 
 async function local(page:Page,index=4) {
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   await page.getByText('Switch to Local').click()
   await expect(page.locator('.badge')).toHaveText('Local')
   await page.locator('nav a').nth(index).click()
@@ -155,7 +155,7 @@ test('a stale tab cannot overwrite another tab and can reload the new revision',
 test.describe('touch',()=>{
   test.use({hasTouch:true,viewport:{width:320,height:740}})
   test('Czech mobile editing, touch drag, pinch and temporary Demo',async({page})=>{
-    await page.goto('./#/settings')
+    await page.goto('./#/settings#general')
     await page.getByRole('combobox').selectOption('cs')
     await page.locator('nav a').nth(4).tap()
     await page.locator('.year-menu').click()

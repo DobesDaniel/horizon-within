@@ -1,3 +1,4 @@
+import {section} from './settings'
 import {test,expect} from '@playwright/test'
 import {readFileSync} from 'node:fs'
 
@@ -23,6 +24,7 @@ test('Alpha loads under the Pages project path without external requests',async(
     await expect(page.locator('nav a[aria-current=page]')).toHaveAttribute('href','#/'+name)
     await expect(page.locator('main article,main section,main .vision').first()).toBeVisible()
   }
+  await section(page,'about')
   const about=page.locator('.release-info')
   await expect(about).toContainText('v'+version)
   await expect(about).toContainText('Alpha')
@@ -32,7 +34,9 @@ test('Alpha loads under the Pages project path without external requests',async(
   expect(notices.ok()).toBe(true)
   expect(await notices.text()).toContain('Dexie.js')
   await page.setViewportSize({width:320,height:760})
+  await section(page,'general')
   await page.getByRole('combobox').selectOption('cs')
+  await section(page,'about')
   await expect(about).toContainText('Nahlásit problém')
   await expect(about).toContainText('Přehled změn')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)

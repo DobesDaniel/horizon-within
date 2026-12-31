@@ -1,3 +1,4 @@
+import {section} from './settings'
 import {test,expect} from '@playwright/test'
 
 test('view survives navigation and periods, falls back when hidden',async({page})=>{
@@ -11,7 +12,7 @@ test('view survives navigation and periods, falls back when hidden',async({page}
   await expect(insights).toHaveAttribute('aria-pressed','true')
   await page.locator('header .badge').click()
   const panel=page.locator('.dash-options')
-  await panel.locator('summary').click()
+  await section(page,'widgets')
   await panel.getByRole('button',{name:'Insights',exact:true}).click()
   await panel.getByLabel('Show this view').uncheck()
   await page.locator('nav a').first().click()
@@ -20,9 +21,9 @@ test('view survives navigation and periods, falls back when hidden',async({page}
 })
 
 test('chart ranges, theme binding and fixed accent are independent',async({page})=>{
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   const p=page.locator('.dash-options')
-  await p.locator('summary').click()
+  await section(page,'widgets')
   await p.getByLabel('Default view').selectOption('insights')
   const fields=p.locator('.widget-option .widget-fields')
   await p.getByLabel('Configure Weekly success').click()
@@ -46,6 +47,7 @@ test('chart ranges, theme binding and fixed accent are independent',async({page}
   const accents=()=>page.locator('[data-widget]').evaluateAll(nodes=>nodes.map(n=>n.style.getPropertyValue('--accent')))
   const before=await accents()
   await page.locator('header .badge').click()
+  await section(page,'appearance')
   await page.getByRole('radio',{name:'Sunset',exact:true}).check()
   await page.locator('nav a').first().click()
   await expect(heat).toBeVisible()
@@ -56,9 +58,9 @@ test('chart ranges, theme binding and fixed accent are independent',async({page}
 
 test('mobile horizontal gestures preserve vertical scrolling and skip hidden views',async({page})=>{
   await page.setViewportSize({width:320,height:780})
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   const panel=page.locator('.dash-options')
-  await panel.locator('summary').click()
+  await section(page,'widgets')
   await panel.getByRole('button',{name:'Focus',exact:true}).click()
   await panel.getByLabel('Show this view').uncheck()
   await page.locator('nav a').first().click()

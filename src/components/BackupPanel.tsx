@@ -83,7 +83,9 @@ export default function BackupPanel({refresh,disabled}:{refresh:()=>Promise<void
       e.target.value=''
       if(file)void prepare('restore',file)
     }}/></label>
-    <button className="period danger" disabled={busy||disabled} onClick={()=>prepare('erase')}><Trash2 size={18}/>{t('backupDelete')}</button>
+    <div className="erase-zone">
+      <button className="period danger" disabled={busy||disabled} onClick={()=>prepare('erase')}><Trash2 size={18}/>{t('backupDelete')}</button>
+    </div>
     {error && <p role="alert">{t(error)}</p>}
     <span role="status">{busy?t('backupBusy'):message?t(message):''}</span>
     <dialog className="editor" ref={dialog} aria-labelledby="review-title" onClose={()=>setReview(undefined)}

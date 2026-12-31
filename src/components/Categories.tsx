@@ -45,7 +45,7 @@ export function Categories({ store }: { store: CategoryStore }) {
   const name = (item: Category) => categoryName(item, t)
   const error = failed && <p role="alert">{t('categoryError')}</p>
   return <section className="categories">
-    <h2 className="font-semibold">{t('categories')}</h2>
+
     <p>{t('shared')}</p>
     {!draft && error}
     {[...items].sort((a,b) => name(a).localeCompare(name(b), i18n.language)).map(item => {

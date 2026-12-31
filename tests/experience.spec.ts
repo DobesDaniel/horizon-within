@@ -1,3 +1,4 @@
+import {section} from './settings'
 import {test,expect} from '@playwright/test'
 import {readFile} from 'node:fs/promises'
 
@@ -5,6 +6,7 @@ test('module colors, remembered year and calendar placeholder',async({page})=>{
   await page.goto('./#/settings')
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
+  await section(page,'appearance')
   await page.getByRole('radio',{name:'Custom'}).check()
   await page.locator('.palettes summary').filter({hasText:'Goal Tracker'}).click()
   await page.locator('.palettes details[open]').getByLabel('Crimson').click()

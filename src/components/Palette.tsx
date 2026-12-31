@@ -20,14 +20,17 @@ export function Palette({prefs,update}:{prefs:Preferences,update:(value:Partial<
         <i style={accentStyle(customSwatches[color])}/></button>)}</div>
     </details>)}
     <button className="period" type="button" onClick={()=>update({goalCards:trackerCards(),challengeCards:trackerCards(),theme:'system',palette:'horizon',accent:'teal',custom:{...defaultCustom}})}>{t('resetAppearance')}</button>
+    <p>{t('resetScope')}</p>
   </fieldset>
-  <details className="tracker-appearance">
-    <summary className="period">{t('trackerAppearance')}</summary>
-    {(['goalCards','challengeCards'] as const).map(key=>{
-      const cards=prefs[key]
-      const name=t(key==='goalCards'?'goals':'challenges')
-      return <fieldset key={key}>
-        <legend>{name}</legend>
+  </>
+}
+
+export function TrackerAppearance({prefs,update,field:key}:{prefs:Preferences,update:(value:Partial<Preferences>)=>void,field:'goalCards'|'challengeCards'}) {
+  const {t}=useTranslation()
+  const cards=prefs[key]
+  return <div className="tracker-appearance">
+    <fieldset>
+        <legend>{t('trackerAppearance')}</legend>
         <label>{t('trackerStyle')}
           <select name={key+'Style'} value={cards.style} onChange={event=>{
             const style=cardStyles.find(id=>id===event.target.value)
@@ -44,7 +47,6 @@ export function Palette({prefs,update}:{prefs:Preferences,update:(value:Partial<
           </select>
         </label>
       </fieldset>
-    })}
     <small>{t('trackerFallback')}</small>
-  </details></>
+  </div>
 }

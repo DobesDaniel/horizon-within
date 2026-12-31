@@ -1,7 +1,8 @@
+import {section} from './settings'
 import { expect, test } from '@playwright/test'
 
 test('local idea becomes a single cross-year challenge with editable history', async ({page}) => {
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   await page.getByText('Switch to Local').click()
   await expect(page.locator('.badge')).toHaveText('Local')
   await page.locator('nav a').nth(2).click()
@@ -49,6 +50,7 @@ test('local idea becomes a single cross-year challenge with editable history', a
   await page.locator('.actions-menu summary').click()
   await page.getByText('Restore challenge').click()
   await page.locator('header .badge').click()
+  await section(page,'categories')
   await page.getByLabel('Delete Personal Growth').click()
   await page.locator('.confirm .accept').click()
   await expect(page.locator('.category-row')).toHaveCount(7)
@@ -68,7 +70,7 @@ test('local idea becomes a single cross-year challenge with editable history', a
 
 test('Czech mobile numeric check-in replaces the same date and allows deletion', async ({page}) => {
   await page.setViewportSize({width:320,height:780})
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
   await page.getByRole('combobox').selectOption('cs')
@@ -101,7 +103,7 @@ test('Czech mobile numeric check-in replaces the same date and allows deletion',
 })
 
 test('schema 3 upgrade preserves existing goals and preferences', async ({page}) => {
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   await page.evaluate(() => new Promise<void>((resolve,reject) => {
     const request = indexedDB.open('horizon-within-local',30)
     request.onupgradeneeded = () => {

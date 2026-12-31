@@ -195,11 +195,11 @@ M7 closed at M7.56. See the [release guide](RELEASE.md) for Alpha acceptance and
 
 ## Approved priorities after Alpha
 
-Planning approval covers the sequence and scope below. Implementation has not started. The owner approves implementation separately and manages each temporary branch from current main using the [branch workflow](../CONTRIBUTING.md#branch-workflow). Release versions are independent of these IDs.
+Planning approval covers the sequence and scope below. M9 was approved for implementation. M10 and later phases remain planned. The owner approves implementation separately and manages each temporary branch from current main using the [branch workflow](../CONTRIBUTING.md#branch-workflow). Release versions are independent of these IDs.
 
 ### M9 — Settings redesign
 
-Branch: `feature/m9-settings-redesign`. Preserve existing preferences and workspace access until M10. Review the visual proposals before building the new navigation.
+Branch: `feature/m9-settings-redesign`. M9.1–M9.12 implemented on the feature branch for local review. See the [section map and validation guide](SETTINGS.md). Existing preferences and workspace access remain compatible. Merge and publication are separate steps.
 
 | Milestone | Deliverable | Review criteria |
 | --- | --- | --- |

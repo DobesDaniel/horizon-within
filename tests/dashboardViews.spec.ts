@@ -1,3 +1,4 @@
+import {section} from './settings'
 import {test,expect} from '@playwright/test'
 
 test('view settings are independent, persistent and reset only the edited view',async({page})=>{
@@ -6,7 +7,7 @@ test('view settings are independent, persistent and reset only the edited view',
   await expect(page.locator('header .badge')).toHaveText('Local')
   const panel=page.locator('.dash-options')
   const edit=(name:string)=>panel.getByRole('button',{name,exact:true}).click()
-  await panel.locator('summary').click()
+  await section(page,'widgets')
   await edit('Focus')
   await edit('Configure Welcome')
   await panel.locator('.widget-option .widget-fields').getByRole('combobox',{name:'Appearance',exact:true}).selectOption('branded')
@@ -28,7 +29,7 @@ test('view settings are independent, persistent and reset only the edited view',
   await page.reload()
   await expect(views.getByRole('button',{name:'Balanced'})).toHaveAttribute('aria-pressed','true')
   await page.locator('header .badge').click()
-  await panel.locator('summary').click()
+  await section(page,'widgets')
   await edit('Focus')
   await edit('Restore default layout')
   await expect(panel.locator('fieldset')).toBeEnabled()
@@ -55,7 +56,7 @@ test('dashboard layouts, date sources and charts follow the selected view',async
   await expect(page.locator('.streak-row progress').first()).toBeVisible()
   await page.locator('header .badge').click()
   const panel=page.locator('.dash-options')
-  await panel.locator('summary').click()
+  await section(page,'widgets')
   await panel.getByLabel('Configure Agenda').click()
   await panel.getByLabel('Challenge ends').check()
   await expect(panel.locator('fieldset')).toBeEnabled()

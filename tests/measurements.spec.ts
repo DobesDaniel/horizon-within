@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('Czech local threshold keeps best result until corrected', async ({page}) => {
   await page.setViewportSize({width:320,height:800})
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   await page.getByText('Switch to Local').click()
   await expect(page.locator('.badge')).toHaveText('Local')
   await page.getByRole('combobox').selectOption('cs')
@@ -43,7 +43,7 @@ test('Czech local threshold keeps best result until corrected', async ({page}) =
 })
 
 test('numeric performance in Local is never cumulative', async ({page}) => {
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
   await page.locator('nav a[href$="/goals"]').click()

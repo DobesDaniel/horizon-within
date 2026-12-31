@@ -1,3 +1,4 @@
+import {section} from './settings'
 import {test,expect,type Page} from '@playwright/test'
 
 async function save(page:Page) {
@@ -10,7 +11,7 @@ async function home(page:Page) {
   await expect(page.locator('.dash-grid')).toBeVisible()
 }
 async function local(page:Page) {
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
 }
@@ -28,7 +29,7 @@ test('layout persists in Local, explicit links override startup and Demo is sepa
   const options=page.locator('.dash-options')
   await expect(options).toHaveCount(0)
   await page.locator('header .badge').click()
-  await options.locator('summary').click()
+  await section(page,'widgets')
   await options.getByLabel('Move up Overview numbers').click()
   await options.getByRole('checkbox',{name:'Recent activity'}).uncheck()
   await expect(options.locator('fieldset')).toBeEnabled()
@@ -51,7 +52,7 @@ test('layout persists in Local, explicit links override startup and Demo is sepa
 test('dashboard opens the goal editor once and derives results from saved progress',async({page})=>{
   await local(page)
   const options=page.locator('.dash-options')
-  await options.locator('summary').click()
+  await section(page,'widgets')
   await options.getByRole('checkbox',{name:'Priority goals'}).check()
   await options.getByLabel('Configure Agenda').click()
   await options.getByLabel('Time range').selectOption('0')
@@ -80,7 +81,7 @@ test('dashboard opens the goal editor once and derives results from saved progre
 })
 
 test('idea, challenge check-in and board creation use their existing dialogs',async({page})=>{
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
   await home(page)
@@ -114,11 +115,12 @@ test('idea, challenge check-in and board creation use their existing dialogs',as
 
 test('Czech mobile layout, hiding everything and restoring defaults',async({page})=>{
   await page.setViewportSize({width:320,height:740})
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   await page.getByRole('combobox').selectOption('cs')
+  await section(page,'appearance')
   await page.getByRole('radio',{name:'Tmavý'}).check()
   const options=page.locator('.dash-options')
-  await options.locator('summary').click()
+  await section(page,'widgets')
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320)
   for(const input of await options.locator('.widget-option input[type=checkbox]').all()) await input.uncheck()
   await page.locator('nav a').first().click()
@@ -134,7 +136,7 @@ test('Czech mobile layout, hiding everything and restoring defaults',async({page
 test('settings customization rolls back a failed write and shares layout with the dashboard',async({page})=>{
   await local(page)
   const options=page.locator('.dash-options')
-  await options.locator('summary').click()
+  await section(page,'widgets')
   const toggle=options.getByRole('checkbox',{name:'Recent activity'})
   await page.evaluate(()=>{
     const put=IDBObjectStore.prototype.put
@@ -183,7 +185,7 @@ test('presets keep a named custom layout and inspiration opens an editable draft
     await expect(page.locator('.preferences')).toHaveAttribute('aria-busy','false')
     await expect(control).toHaveValue(view)
   }
-  await options.locator('summary').click()
+  await section(page,'widgets')
   await choose('Custom')
   await options.getByLabel('Configure Welcome').click()
   await options.getByLabel('Greeting name').fill('Alex')
@@ -194,14 +196,14 @@ test('presets keep a named custom layout and inspiration opens an editable draft
   await home(page)
   await expect(page.locator('[data-widget=heatmap] .daily-strip:not(:first-child)')).toHaveCount(8)
   await page.locator('header .badge').click()
-  await options.locator('summary').click()
+  await section(page,'widgets')
   await setDefaultView('focus')
   await home(page)
   await expect(page.locator('[data-widget]').first()).toHaveAttribute('data-widget','welcome')
   await expect(page.locator('[data-widget=welcome]')).toContainText('No daily challenges')
   await expect(page.locator('[data-widget=welcome] .dash-ring')).toHaveCount(0)
   await page.locator('header .badge').click()
-  await options.locator('summary').click()
+  await section(page,'widgets')
   await setDefaultView('custom')
   await page.reload()
   await home(page)
@@ -216,9 +218,9 @@ test('presets keep a named custom layout and inspiration opens an editable draft
 })
 
 test('mobile presets fit and Custom supports drag ordering',async({page})=>{
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   const options=page.locator('.dash-options')
-  await options.locator('summary').click()
+  await section(page,'widgets')
   const rows=options.locator('[draggable=true]')
   await rows.nth(1).dragTo(rows.first())
   await expect(options.getByRole('button',{name:'Balanced',exact:true})).toHaveAttribute('aria-pressed','true')
@@ -233,13 +235,13 @@ test('mobile presets fit and Custom supports drag ordering',async({page})=>{
     await page.setViewportSize({width:1440,height:940})
     await page.screenshot({path:'test-results/dashboard-'+name+'.png',fullPage:true})
     await page.locator('header .badge').click()
-    await options.locator('summary').click()
+    await section(page,'widgets')
   }
 })
 
 test('Focus welcome reflects check-in and undo without a name',async({page})=>{
-  await page.goto('./#/settings')
-  await page.locator('.dash-options summary').click()
+  await page.goto('./#/settings#general')
+  await section(page,'widgets')
   await page.getByLabel('Default view').selectOption('focus')
   await home(page)
   const card=page.locator('[data-widget=welcome]')

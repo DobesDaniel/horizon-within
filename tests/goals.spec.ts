@@ -1,7 +1,8 @@
+import {section} from './settings'
 import { expect, test } from '@playwright/test'
 
 test('local count, edits, reload, category deletion and period isolation', async ({page}) => {
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   await page.getByText('Switch to Local').click()
   await expect(page.locator('.badge')).toHaveText('Local')
   await page.locator('nav a').nth(3).click()
@@ -35,6 +36,7 @@ test('local count, edits, reload, category deletion and period isolation', async
   await page.locator('.track-heading button').nth(1).click()
   await expect(card).toContainText('Personal Growth')
   await page.locator('.badge').first().click()
+  await section(page,'categories')
   await page.getByLabel('Delete Personal Growth').click()
   await page.locator('.confirm .accept').click()
   await expect(page.locator('.category-row')).toHaveCount(7)
@@ -64,7 +66,7 @@ test('local count, edits, reload, category deletion and period isolation', async
 
 test('mobile Czech completion, undo and delete in Local', async ({page}) => {
   await page.setViewportSize({width:320,height:760})
-  await page.goto('./#/settings')
+  await page.goto('./#/settings#general')
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
   await page.getByRole('combobox').selectOption('cs')
