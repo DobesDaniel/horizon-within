@@ -189,6 +189,8 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M8.7 | First deployment | Published v0.1.0 · Alpha on 2026-12-31 |
 | M8.8 | Post-deployment verification | Hosted automation complete. Physical devices and publication of the local fix remain pending |
 
+The M8.8 local regression check verifies that Custom is active after a completed save and reload before checking widget sizes.
+
 M7 closed at M7.56. See the [release guide](RELEASE.md) for Alpha acceptance and outstanding checks.
 
 ## Approved priorities after Alpha

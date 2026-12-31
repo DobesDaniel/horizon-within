@@ -4,6 +4,8 @@
 
 ### M8.8
 
+- Wait for Local preferences to finish saving in the Dashboard browser test and verify the active view after reload.
+- Target the language selector by its accessible name in appearance tests during navigation from the Vision Board.
 - Prevent edits in Settings while switching workspaces so that a theme selection cannot be silently ignored during a slow Local startup.
 - Add an opt-in hosted browser test mode, a database upgrade regression test and direct links to the live app in the README.
 
