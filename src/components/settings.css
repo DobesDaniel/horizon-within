@@ -14,7 +14,6 @@
 .settings-menu [aria-current] {background:var(--wash);color:var(--accent);font-weight:700}
 .settings-layout .preferences {max-width:none;gap:18px}
 .settings-layout #settings-heading {font-size:21px;margin:0;padding:0;border:0}
-.settings-layout .workspace {background:var(--bg);border-radius:12px;padding:16px}
 .settings-layout .settings-back {display:none;color:var(--accent)}
 .settings-layout .dash-options>.panel {padding:0;border:none;margin:0;width:100%;max-width:none}
 .settings-layout .backup-area>h2:not(:first-child),.settings-layout .erase-zone {

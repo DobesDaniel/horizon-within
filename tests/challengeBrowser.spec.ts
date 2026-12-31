@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 test('challenge sorting changes within status groups', async ({page}) => {
   await page.clock.setFixedTime(new Date(2026,3,7,12))
   await page.goto('./#/settings#general')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
   await page.locator('nav a[href$="/challenges"]').click()
@@ -26,6 +27,7 @@ test('challenge sorting changes within status groups', async ({page}) => {
 
 test('calendar crosses leap day, filters combine and deleting the goal preserves local logs', async ({page}) => {
   await page.goto('./#/settings#general')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(page.locator('.badge')).toHaveText('Local')
   const d = page.locator('.goal-editor')
@@ -102,6 +104,7 @@ test('mobile calendar edits one of two cumulative logs and disables future days'
   await page.setViewportSize({width:320,height:780})
   await page.clock.setFixedTime(new Date(2026,3,7,12))
   await page.goto('./#/settings#general')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
   await page.locator('nav a[href$="/challenges"]').click()

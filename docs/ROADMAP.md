@@ -195,11 +195,11 @@ M7 closed at M7.56. See the [release guide](RELEASE.md) for Alpha acceptance and
 
 ## Approved priorities after Alpha
 
-Planning approval covers the sequence and scope below. M9 was approved for implementation. M10 and later phases remain planned. The owner approves implementation separately and manages each temporary branch from current main using the [branch workflow](../CONTRIBUTING.md#branch-workflow). Release versions are independent of these IDs.
+Planning approval covers the sequence and scope below. M9 is merged. M10 was approved for implementation. M11 and later phases remain planned. The owner approves implementation separately and manages each temporary branch from current main using the [branch workflow](../CONTRIBUTING.md#branch-workflow). Release versions are independent of these IDs.
 
 ### M9 — Settings redesign
 
-Branch: `feature/m9-settings-redesign`. M9.1–M9.12 implemented on the feature branch for local review. See the [section map and validation guide](SETTINGS.md). Existing preferences and workspace access remain compatible. Merge and publication are separate steps.
+Branch: `feature/m9-settings-redesign`. M9.1–M9.12 merged into main. See the [section map and validation guide](SETTINGS.md). Existing preferences and workspace access remain compatible. Publication is a separate step.
 
 | Milestone | Deliverable | Review criteria |
 | --- | --- | --- |
@@ -218,7 +218,7 @@ Branch: `feature/m9-settings-redesign`. M9.1–M9.12 implemented on the feature 
 
 ### M10 — Landing page and workspace access
 
-Branch: `feature/m10-landing-page`. Move mode selection out of Settings once the replacement entry and exit paths work.
+Branch: `feature/m10-landing-page`. M10.1–M10.9 implemented for local review. See [entry designs, return rules and validation](WORKSPACE_ACCESS.md). Cloud authentication remains a design proposal for M11.
 
 | Milestone | Deliverable | Review criteria |
 | --- | --- | --- |

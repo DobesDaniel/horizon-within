@@ -168,8 +168,6 @@ header {margin-bottom: 30px}
 .startup summary {cursor:pointer;font-weight:600}
 .startup label {display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer}
 .startup input {accent-color:var(--accent);width:18px;height:18px}
-.workspace {display: grid; gap: 12px}
-.workspace button {padding: 10px 14px; color: var(--accent); background: var(--wash); border: 1px solid currentColor; border-radius: 12px; cursor: pointer}
 .badge {display: inline-flex; align-items: center; min-height: 44px}
 .preferences > label, legend {font-weight: 600}
 .preferences select, .choice {

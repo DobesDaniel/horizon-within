@@ -12,6 +12,7 @@ async function home(page:Page) {
 }
 async function local(page:Page) {
   await page.goto('./#/settings#general')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
 }
@@ -28,7 +29,7 @@ test('layout persists in Local, explicit links override startup and Demo is sepa
   await expect(tiles).toHaveCount(6)
   const options=page.locator('.dash-options')
   await expect(options).toHaveCount(0)
-  await page.locator('header .badge').click()
+  await page.locator('nav a').last().click()
   await section(page,'widgets')
   await options.getByLabel('Move up Overview numbers').click()
   await options.getByRole('checkbox',{name:'Recent activity'}).uncheck()
@@ -82,6 +83,7 @@ test('dashboard opens the goal editor once and derives results from saved progre
 
 test('idea, challenge check-in and board creation use their existing dialogs',async({page})=>{
   await page.goto('./#/settings#general')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
   await home(page)
@@ -195,14 +197,14 @@ test('presets keep a named custom layout and inspiration opens an editable draft
   await setDefaultView('insights')
   await home(page)
   await expect(page.locator('[data-widget=heatmap] .daily-strip:not(:first-child)')).toHaveCount(8)
-  await page.locator('header .badge').click()
+  await page.locator('nav a').last().click()
   await section(page,'widgets')
   await setDefaultView('focus')
   await home(page)
   await expect(page.locator('[data-widget]').first()).toHaveAttribute('data-widget','welcome')
   await expect(page.locator('[data-widget=welcome]')).toContainText('No daily challenges')
   await expect(page.locator('[data-widget=welcome] .dash-ring')).toHaveCount(0)
-  await page.locator('header .badge').click()
+  await page.locator('nav a').last().click()
   await section(page,'widgets')
   await setDefaultView('custom')
   await page.reload()
@@ -234,7 +236,7 @@ test('mobile presets fit and Custom supports drag ordering',async({page})=>{
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320)
     await page.setViewportSize({width:1440,height:940})
     await page.screenshot({path:'test-results/dashboard-'+name+'.png',fullPage:true})
-    await page.locator('header .badge').click()
+    await page.locator('nav a').last().click()
     await section(page,'widgets')
   }
 })

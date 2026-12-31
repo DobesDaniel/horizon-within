@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### M10.1–M10.9
+
+- Introduce a bilingual Horizon entry page for temporary Demo and browser-only Local workspaces.
+- Move switching, Demo reset and exit into a keyboard-accessible header dialog.
+- Resume Local at the chosen startup page, preserve direct links and retain Local data across exit.
+- Cover entry, return, reset, storage failures, workspace isolation and narrow screens in browser tests.
+
 ### M9.1–M9.12
 
 - Organize Settings into four groups with a desktop section menu, mobile drill-down and keyboard focus restoration.

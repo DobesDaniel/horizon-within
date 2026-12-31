@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 test('mobile Czech cumulative logs retain individual identities across reload and edits', async ({page}) => {
   await page.setViewportSize({width:320,height:780})
   await page.goto('./#/settings#general')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(page.locator('.badge')).toHaveText('Local')
   await page.getByRole('combobox').selectOption('cs')
@@ -42,6 +43,7 @@ test('mobile Czech cumulative logs retain individual identities across reload an
 
 test('Local frequency recalculates closed weeks after a correction', async ({page}) => {
   await page.goto('./#/settings#general')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
   await page.locator('nav a[href$="/challenges"]').click()

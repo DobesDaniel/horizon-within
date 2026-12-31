@@ -8,6 +8,7 @@ test('local preferences survive reload, mode changes and demo reset', async ({pa
   await page.getByRole('radio', {name:'Ocean'}).check()
   expect(await page.evaluate(() => indexedDB.databases())).toEqual([])
   await section(page,'general')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(shell).toHaveAttribute('data-accent','horizon')
   await section(page,'appearance')
@@ -21,14 +22,17 @@ test('local preferences survive reload, mode changes and demo reset', async ({pa
   await page.reload()
   await expect(shell).toHaveAttribute('data-theme','dark')
   await expect(shell).toHaveAttribute('data-accent','sunset')
+  await page.locator('header .badge').click()
   await page.getByText('Přejít do dema').click()
   await section(page,'appearance')
   await page.getByRole('radio', {name:'Ocean'}).check()
   await section(page,'general')
+  await page.locator('header .badge').click()
   await page.getByText('Reset Demo').click()
   await page.locator('.confirm .accept').click()
   await expect(shell).toHaveAttribute('data-accent','ocean')
   await page.reload()
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(page.locator('h1')).toHaveText('Nastavení')
   await expect(shell).toHaveAttribute('data-accent','sunset')
@@ -44,6 +48,7 @@ test('settings wait for a pending Local database upgrade before accepting edits'
   }))
   const settings=page.locator('.preferences')
   try{
+    await page.locator('header .badge').click()
     await page.getByText('Switch to Local').click()
     await expect(settings).toHaveAttribute('aria-busy','true')
     await expect(settings).toHaveJSProperty('inert',true)
@@ -61,6 +66,7 @@ test('settings wait for a pending Local database upgrade before accepting edits'
 
 test('a failed write restores the previous accent', async ({page}) => {
   await page.goto('./#/settings#general')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(page.locator('.badge')).toHaveText('Local')
   await page.evaluate(() => {
@@ -75,6 +81,7 @@ test('a failed write restores the previous accent', async ({page}) => {
 test('blocked IndexedDB leaves demo usable', async ({page}) => {
   await page.addInitScript(() => Object.defineProperty(window, 'indexedDB', {value: undefined}))
   await page.goto('./#/settings#general')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(page.getByRole('alert')).toBeVisible()
   await section(page,'appearance')
@@ -85,7 +92,7 @@ test('blocked IndexedDB leaves demo usable', async ({page}) => {
 for (const width of [320, 768, 1366]) {
   test('navigation, settings and reload at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
-    await page.goto('./')
+    await page.goto('./#/dashboard')
     const links = page.locator('nav a')
     await expect(links).toHaveCount(6)
     const headings = ['Dashboard', 'Calendar', 'Challenge Tracker', 'Goal Tracker', 'Vision Board', 'Settings']

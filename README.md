@@ -13,11 +13,11 @@ A free, source-available personal development workspace by Daniel Dobeš.
 
 The first public Alpha is live on GitHub Pages. Try Demo without an account or switch to Local to save your work in this browser. Calendar is a placeholder. Cloud accounts, synchronization and PWA installation are deferred. See [release checks and limitations](docs/RELEASE.md).
 
-The [development roadmap](docs/ROADMAP.md#approved-priorities-after-alpha) tracks the Settings redesign in this source tree. The published Alpha still uses the earlier Settings page. A minimal entry page and invite-only Cloud access are planned.
+The [development roadmap](docs/ROADMAP.md#approved-priorities-after-alpha) covers the redesigned Settings and [workspace entry](docs/WORKSPACE_ACCESS.md) in this source tree. The published Alpha still opens Demo by default and has its mode switch in Settings. Invite-only Cloud access is planned.
 
 ## Workspace preview
 
-Explore the linked sample workspace in English or Czech. Settings → General → Reset Demo regenerates examples relative to today and restores default categories while keeping session preferences. Reloading starts a fresh sample session. Local stays separate.
+Explore the linked sample workspace in English or Czech. Demo → Reset Demo regenerates examples relative to today and restores default categories while keeping session preferences. Reloading starts a fresh sample session. Local stays separate.
 
 Choose Long-term or the remembered year. Open the arrow to browse five years at a time or type a year and press Enter. Selecting this year follows the calendar into January. Other years stay fixed until you change them.
 
@@ -141,7 +141,9 @@ Create a Long-term goal first, then select it when creating or editing an annual
 
 Local goals remain in this browser profile. Demo goals disappear on reload or reset. Use Settings to export a Local backup. Avoid relying on this preview as the only copy of important information.
 
-Open Settings → General or select the mode badge. The first visit starts in Demo. Switch to Local to save language, theme and accent in this browser profile. Each mode has independent settings. Returning to Demo in the same page session restores its temporary preferences. Reloading resets them. The last selected mode is remembered when browser storage is available.
+At the site root choose **Try Demo** for temporary samples or **Use locally** for your own data. Local resumes at your selected startup page. Valid module links open the requested page. Opening the root after Demo shows the entry page again.
+
+Open the workspace button in the header to switch modes on the current page, reset Demo or choose **Exit workspace**. Switching keeps the modes separate. Exit ends the temporary sample session and stops automatic Local return. It does not erase or lock local records. Anyone using this browser profile can select Use locally again.
 
 Use the header to follow the current calendar year, pin a past or future year or select Long-term. This selection applies across screens. In Settings, add, edit or delete categories shared across periods. Eight defaults follow the interface language until renamed. Local stores your selection and categories in IndexedDB. Reset Demo restores the original categories.
 

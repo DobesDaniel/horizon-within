@@ -28,6 +28,7 @@ test('status row ends at the grid edge and neighboring card titles align',async(
 
 test('double click, contextual duplication, keyboard menu and layer changes',async({page})=>{
   await page.goto('./#/settings#general')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
   await page.locator('nav a').nth(4).click()
@@ -100,6 +101,7 @@ test.describe('touch shortcuts',()=>{
   test.use({hasTouch:true,viewport:{width:360,height:800}})
   test('double tap edits and stationary hold opens the menu',async({page})=>{
     await page.goto('./#/settings#general')
+    await page.locator('header .badge').click()
     await page.getByText('Switch to Local').click()
     await expect(page.locator('header .badge')).toHaveText('Local')
     await page.locator('nav a').nth(4).tap()

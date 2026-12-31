@@ -8,7 +8,6 @@ import {SettingsFrame} from './SettingsFrame'
 import {Categories} from './Categories'
 import {ChoiceGroup} from './ChoiceGroup'
 import {TrackerAppearance,Palette} from './Palette'
-import {ask,notify} from './Feedback'
 
 const themeIcons = { system: Monitor, light: Sun, dark: Moon }
 const BackupPanel=lazy(()=>import('./BackupPanel'))
@@ -19,23 +18,11 @@ export function SettingsPage({workspace,pages}:{
   pages:readonly {id:ReturnType<typeof useWorkspace>['preferences']['startup']}[]
 }) {
   const {t}=useTranslation()
-  const {mode,preferences,update,busy,switchMode,resetDemo,categories}=workspace
+  const {mode,preferences,update,busy,switchMode,categories}=workspace
   const {language,theme}=preferences
   return <SettingsFrame busy={busy} switching={workspace.switching} local={mode==='local'}>
     {{
       general: <>
-        <div className="workspace">
-          <h3 className="font-semibold">{t('workspace')} · {t(mode)}</h3>
-          <p>{t(mode === 'demo' ? 'temporary' : 'localInfo')}</p>
-          <div className="flex flex-wrap gap-2">
-            <button disabled={busy} onClick={() => switchMode(mode === 'demo' ? 'local' : 'demo')}>
-              {t(mode === 'demo' ? 'useLocal' : 'useDemo')}
-            </button>
-            {mode === 'demo' && <button disabled={busy} onClick={async() => {
-              if (await ask(t('confirmReset'),'resetDemo')) {resetDemo();notify()}
-            }}>{t('resetDemo')}</button>}
-          </div>
-        </div>
         <label>{t('language')}
           <select value={language} onChange={event => void update({language: event.target.value === 'cs' ? 'cs' : 'en'})}>
             <option value="en">English</option><option value="cs">Čeština</option>

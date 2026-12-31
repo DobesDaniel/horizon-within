@@ -2,7 +2,7 @@ import {section} from './settings'
 import {test,expect} from '@playwright/test'
 
 test('view survives navigation and periods, falls back when hidden',async({page})=>{
-  await page.goto('./')
+  await page.goto('./#/dashboard')
   const insights=page.locator('header').getByRole('button',{name:'Insights'})
   await insights.click()
   await page.locator('nav a').nth(3).click()
@@ -10,7 +10,7 @@ test('view survives navigation and periods, falls back when hidden',async({page}
   await expect(insights).toHaveAttribute('aria-pressed','true')
   await page.locator('.period-switch > button').first().click()
   await expect(insights).toHaveAttribute('aria-pressed','true')
-  await page.locator('header .badge').click()
+  await page.locator('nav a').last().click()
   const panel=page.locator('.dash-options')
   await section(page,'widgets')
   await panel.getByRole('button',{name:'Insights',exact:true}).click()
@@ -46,7 +46,7 @@ test('chart ranges, theme binding and fixed accent are independent',async({page}
   await expect(trend.locator('.history-caption')).toContainText('Week of')
   const accents=()=>page.locator('[data-widget]').evaluateAll(nodes=>nodes.map(n=>n.style.getPropertyValue('--accent')))
   const before=await accents()
-  await page.locator('header .badge').click()
+  await page.locator('nav a').last().click()
   await section(page,'appearance')
   await page.getByRole('radio',{name:'Sunset',exact:true}).check()
   await page.locator('nav a').first().click()

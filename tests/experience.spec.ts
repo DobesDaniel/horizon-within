@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises'
 
 test('module colors, remembered year and calendar placeholder',async({page})=>{
   await page.goto('./#/settings')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
   await section(page,'appearance')
@@ -30,7 +31,7 @@ test('module colors, remembered year and calendar placeholder',async({page})=>{
 })
 
 test('seeded dashboard supports direct completion, frequency, readings and undo',async({page})=>{
-  await page.goto('./')
+  await page.goto('./#/dashboard')
   await page.getByRole('button',{name:'Focus',exact:true}).click()
   const today=page.locator('[data-widget=todayList]')
   await expect(today).toBeVisible({timeout:15000})
@@ -117,6 +118,7 @@ test('board exports actual PNG and single-page A4 PDF, including frame preview',
 test('selecting this year follows January rollover while another year stays fixed',async({page})=>{
   await page.clock.setFixedTime(new Date(2028,11,31,12))
   await page.goto('./#/settings')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
   await page.locator('nav a').first().click()

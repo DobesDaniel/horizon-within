@@ -63,6 +63,7 @@ test('all themes support Czech mobile Settings and independent Local module colo
   test.setTimeout(90000)
   await page.setViewportSize({width:320,height:820})
   await page.goto('./#/settings#general')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
   await page.getByRole('combobox',{name:'Language'}).selectOption('cs')

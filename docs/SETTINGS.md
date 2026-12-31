@@ -4,7 +4,7 @@
 
 The wide layout keeps section links beside the active panel. This makes it easy to compare related options without scrolling past other modules. At 1100 CSS pixels and below, the index occupies the available width. Choose a section to see its controls. **All settings** returns focus to the previous link. A second permanent column would leave too little room for widget controls on these screens.
 
-The Settings icon opens `#/settings`. The workspace badge opens General directly. Opening a section focuses its heading. Browser history and reload preserve the section URL. The URL contains no account or record identifiers. Unknown or unavailable sections fall back to the index on small screens and General on wide screens.
+The Settings icon opens `#/settings`. The header button opens the [workspace menu](WORKSPACE_ACCESS.md). Opening a section focuses its heading. Browser history and reload preserve the section URL. The URL contains no account or record identifiers. Unknown or unavailable sections fall back to the index on small screens and General on wide screens.
 
 ## Section map
 
@@ -12,7 +12,7 @@ Append each fragment below to `#/settings`. Both languages use the same links.
 
 | Group | Section | Fragment | Controls |
 | --- | --- | --- | --- |
-| Preferences | General | `#general` | Switch workspace, reset Demo, choose language, startup page and first day of the week |
+| Preferences | General | `#general` | Choose language, startup page and first day of the week |
 | Preferences | Appearance | `#appearance` | Theme, palette, custom module accents and appearance reset |
 | Workspace | Categories | `#categories` | Create, edit and delete categories shared across periods in the current mode |
 | Workspace | Data & backup | `#data` | Local only. Review usage, refresh estimates, export, restore or delete Local data |
@@ -25,7 +25,7 @@ Reset appearance also resets both tracker grid styles. Restoring a Dashboard lay
 
 ## Compatibility and review
 
-The redesign reuses the existing preferences, IndexedDB schema and backup format. No migration is required. Settings shows the existing workspace switch until M10. Calendar and Vision Board have no standalone settings sections.
+The redesign reuses the existing preferences, IndexedDB schema and backup format. No migration is required. Use the header for switching, exit and Demo reset. Calendar and Vision Board have no standalone settings sections.
 
 Run the [README checks](../README.md) before merging. Review the following flows with synthetic records.
 

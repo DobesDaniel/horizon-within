@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('local checklist retains completed steps after rename, reload and undo', async ({page}) => {
   await page.goto('./#/settings#general')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(page.locator('.badge')).toHaveText('Local')
   await page.locator('nav a').nth(3).click()
@@ -36,6 +37,7 @@ test('local checklist retains completed steps after rename, reload and undo', as
 test('Czech mobile weekly goal recalculates after a historical deletion', async ({page}) => {
   await page.setViewportSize({width:320,height:780})
   await page.goto('./#/settings#general')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
   await page.getByRole('combobox').selectOption('cs')

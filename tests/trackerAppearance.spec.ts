@@ -50,6 +50,7 @@ test('grid styles follow module or category independently and reset together',as
 test('local card preferences survive reload on a narrow dark screen',async({page})=>{
   await page.setViewportSize({width:320,height:800})
   await page.goto('./#/settings#general')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await section(page,'appearance')
   await page.getByRole('radio',{name:'Dark'}).check()

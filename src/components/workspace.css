@@ -1,0 +1,53 @@
+.shell.entry {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto 1fr auto;
+  background:linear-gradient(var(--surface),color-mix(in srgb,var(--wave) 13%,var(--surface)));
+}
+.entry-language {justify-self:end;display:flex;gap:4px;padding:16px}
+.entry-language button,.workspace-dialog button,.workspace-trigger {
+  cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;
+}
+.entry-language button {padding:0 12px;border-radius:20px;font-size:14px}
+.entry-language button[aria-pressed=true] {background:var(--wash);color:var(--accent);font-weight:650}
+.shell.entry main {align-self:center;max-width:740px;text-align:center;padding:28px 22px;outline:none}
+.entry-links {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 18px;font-size:14px;color:var(--muted)}
+.entry-links a,.entry-links summary {padding-block:12px;min-height:44px;cursor:pointer}
+.entry-links a:hover,.entry-links summary:hover {text-decoration:underline}
+.entry-links details[open] {flex-basis:100%}
+.entry-links details p {max-width:54ch;margin:auto}
+.entry main img {margin:auto}
+.entry h1 {color:var(--brand);font-size:clamp(28px,6vw,48px);letter-spacing:-.045em;margin:12px 0 0}
+.entry main>p {font-size:18px;color:var(--muted);margin-top:6px}
+.entry-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:36px 0 12px}
+.entry-actions button {
+  display:grid;grid-template-columns:auto 1fr auto;align-content:start;align-items:center;
+  padding:22px;gap:12px;text-align:left;background:var(--surface);border:1px solid var(--line);
+  border-radius:18px;cursor:pointer;color:var(--brand);box-shadow:0 6px 20px #034f4509;
+}
+.entry-actions strong {font-size:19px}
+.entry-actions span {grid-column:1/-1;color:var(--muted);font-size:15px;line-height:1.55}
+.entry-actions button:hover,.entry-language button:hover {box-shadow:inset 0 0 0 2px var(--accent)}
+.entry-waves {width:100%;height:clamp(50px,15vh,190px)}
+.entry[data-theme=system] button:disabled,.workspace-trigger:disabled {opacity:.65;cursor:progress}
+.shell .workspace-dialog {
+  margin:auto;position:fixed;inset:0;max-height:90dvh;width:min(410px,92vw);
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0;
+}
+.workspace-dialog::backdrop {background:#0b212a85}
+.workspace-dialog>div {display:grid;gap:10px;padding:18px}
+.workspace-dialog h2 {font-size:19px;font-weight:700}
+.workspace-dialog p {font-size:14px;color:var(--muted);margin:0 0 6px}
+.workspace-dialog #exit-info {margin-top:8px;border-top:1px solid var(--line);padding-top:16px}
+.workspace-dialog button {border-radius:10px;padding:8px 12px;color:var(--accent);font-weight:600}
+.workspace-dialog>div>button {border:1px solid var(--line)}
+.workspace-dialog button:hover {background:var(--wash)}
+@media(max-width:620px){
+  .entry-actions {grid-template-columns:1fr;margin-top:24px;gap:12px}
+  .entry-links {font-size:13px;column-gap:12px}
+  .entry-actions button {padding:16px;gap:8px}
+  .shell.entry main {max-width:430px;padding:18px 16px}
+  .entry main img {width:68px}
+  .entry-language {padding:8px}
+  .entry-waves {height:9vh}
+}

@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 
 test('local count, edits, reload, category deletion and period isolation', async ({page}) => {
   await page.goto('./#/settings#general')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(page.locator('.badge')).toHaveText('Local')
   await page.locator('nav a').nth(3).click()
@@ -35,7 +36,7 @@ test('local count, edits, reload, category deletion and period isolation', async
   await page.reload()
   await page.locator('.track-heading button').nth(1).click()
   await expect(card).toContainText('Personal Growth')
-  await page.locator('.badge').first().click()
+  await page.locator('nav a').last().click()
   await section(page,'categories')
   await page.getByLabel('Delete Personal Growth').click()
   await page.locator('.confirm .accept').click()
@@ -58,7 +59,7 @@ test('local count, edits, reload, category deletion and period isolation', async
   await expect(card).toContainText('1 / 2')
   await page.locator('header .badge').click()
   await page.getByText('Switch to Demo').click()
-  await expect(page.locator('.badge')).toHaveText('Demo')
+  await expect(page.locator('header .badge')).toHaveText('Demo')
   await page.locator('nav a').nth(3).click()
   await expect(page.getByText('Read books',{exact:true})).toHaveCount(0)
   await expect(page.getByText('Read 24 books',{exact:true}).first()).toBeVisible()
@@ -67,6 +68,7 @@ test('local count, edits, reload, category deletion and period isolation', async
 test('mobile Czech completion, undo and delete in Local', async ({page}) => {
   await page.setViewportSize({width:320,height:760})
   await page.goto('./#/settings#general')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
   await page.getByRole('combobox').selectOption('cs')

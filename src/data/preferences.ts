@@ -174,6 +174,17 @@ async function load() {
   return saved === undefined ? defaults() : readPreferences(saved)
 }
 
+// Only a new profile inherits the language chosen on the entry page.
+export function openLocalProfile(language:Preferences['language']) {
+  return db.transaction('rw',preferences,async()=>{
+    const saved=await preferences.get('workspace')
+    if(saved!==undefined)return readPreferences(saved)
+    const initial={...defaults(),language}
+    await preferences.add(initial,'workspace')
+    return initial
+  })
+}
+
 export const localStore: PreferenceStore = {
   load,
   update(changes) {

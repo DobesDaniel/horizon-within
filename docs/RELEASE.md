@@ -10,7 +10,7 @@
 | Goals, challenges, boards and Dashboard | Domain tests and browser flows including mobile sizes, Czech and English | Real-device smoke tests |
 | Calendar | Placeholder in navigation | Event management is deferred |
 | Cloud, authentication, RLS and quotas | Outside this Alpha | M11 hosting, design and security review |
-| Landing page, PWA and additional layouts | Outside this Alpha | M10 entry page, tentative M14 and M18 extensions |
+| Landing page, PWA and additional layouts | Outside this Alpha | M10 entry implemented locally, tentative M14 and M18 extensions |
 | Packaging | Hosted HTTPS, hash routes, About links, local assets and notices checked | Repeat on each deployment |
 
 Use the version in package.json and the phase in src/config/branding.ts. Keep the lockfile version aligned. The package and backup format versions are independent. Record a dated changelog entry only when a release is actually published.
@@ -19,7 +19,7 @@ Use the version in package.json and the phase in src/config/branding.ts. Keep th
 
 1. Use Node 24 and a clean checkout. Run npm ci and the [README checks](../README.md#local-development), then npm audit. Investigate advisories without applying automatic upgrades. Audit results describe known advisories at query time.
 2. The production build runs scripts/check-pages.mjs. Review dist for unexpected public files, including images and third-party notices. The path allowlist cannot detect private content inside an allowed file. Never put backups, credentials, private images or real user records into source, public or client environment variables.
-3. Use npm run preview and open /horizon-within/ on the printed origin. Verify each hash route after refresh. Test Settings → About, theme, language, Demo reset, Local reload, backup restoration and board export with synthetic records. Use a disposable profile for destructive checks.
+3. Use npm run preview and open /horizon-within/ on the printed origin. Check the [workspace entry flows](WORKSPACE_ACCESS.md) in a fresh profile and a returning Local profile. Verify each hash route after refresh. Test Settings → About, theme, language, Demo reset, Local reload, backup restoration and board export with synthetic records. Use a disposable profile for destructive checks.
 4. The full suite uses Edge. The workflow smoke test uses Playwright Chromium with PAGES_CHECK=1. It checks all six routes, page errors, unexpected external requests, About and production notices. A smoke test does not replace the full local suite.
 
 ## Privacy and publication gate

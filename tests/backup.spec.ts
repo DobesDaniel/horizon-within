@@ -3,6 +3,7 @@ import {test,expect,type Page} from '@playwright/test'
 
 async function local(page:Page) {
   await page.goto('./#/settings#general')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
 }
@@ -212,6 +213,7 @@ test('Czech mobile backup controls remain accessible and Demo is isolated',async
   expect(await d.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true)
   await d.getByText('Zrušit').click()
   await section(page,'general')
+  await page.locator('header .badge').click()
   await page.getByText('Přejít do dema').click()
   await expect(page.locator('.backup-area')).toHaveCount(0)
 })

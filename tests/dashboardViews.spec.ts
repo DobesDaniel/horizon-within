@@ -3,6 +3,7 @@ import {test,expect} from '@playwright/test'
 
 test('view settings are independent, persistent and reset only the edited view',async({page})=>{
   await page.goto('./#/settings')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(page.locator('header .badge')).toHaveText('Local')
   const panel=page.locator('.dash-options')
@@ -28,7 +29,7 @@ test('view settings are independent, persistent and reset only the edited view',
   await expect(page.locator('.dash-actions')).not.toContainText('Add goal')
   await page.reload()
   await expect(views.getByRole('button',{name:'Balanced'})).toHaveAttribute('aria-pressed','true')
-  await page.locator('header .badge').click()
+  await page.locator('nav a').last().click()
   await section(page,'widgets')
   await edit('Focus')
   await edit('Restore default layout')
@@ -40,7 +41,7 @@ test('view settings are independent, persistent and reset only the edited view',
 })
 
 test('dashboard layouts, date sources and charts follow the selected view',async({page})=>{
-  await page.goto('./')
+  await page.goto('./#/dashboard')
   const tiles=page.locator('[data-widget]')
   await expect(tiles).toHaveCount(6)
   await expect(page.locator('[data-widget=deadlines]')).not.toContainText('Evening reading')
@@ -54,7 +55,7 @@ test('dashboard layouts, date sources and charts follow the selected view',async
   await expect(tiles).toHaveCount(7)
   await expect(page.locator('.month-bars progress')).toHaveCount(12)
   await expect(page.locator('.streak-row progress').first()).toBeVisible()
-  await page.locator('header .badge').click()
+  await page.locator('nav a').last().click()
   const panel=page.locator('.dash-options')
   await section(page,'widgets')
   await panel.getByLabel('Configure Agenda').click()

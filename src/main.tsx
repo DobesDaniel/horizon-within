@@ -1,6 +1,7 @@
 import { StrictMode, lazy, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { HashRouter, Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router'
+import { HashRouter, Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
+import {LandingPage,WorkspaceMenu} from './components/WorkspaceAccess'
 import {SettingsPage} from './components/SettingsPage'
 import {Feedback} from "./components/Feedback"
 import { CalendarDays,Flag, Images, LayoutGrid, Settings, Target } from 'lucide-react'
@@ -51,6 +52,7 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
   const scope = preferences.period === 'current' ? Number(today.slice(0,4)) : preferences.period
   const { theme } = preferences
   const { pathname } = useLocation()
+  const navigate=useNavigate()
   const page = pages.find(p => '/' + p.id === pathname.toLowerCase().replace(/\/+$/, ''))
   useEffect(() => {
     document.documentElement.lang = i18n.language
@@ -61,6 +63,13 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
     document.getElementById('content')?.focus({ preventScroll: true })
   }, [pathname])
   const active=page?.id??'dashboard'
+  if(!page){
+    if(mode==='local')return <Navigate to={'/'+preferences.startup} replace/>
+    return <LandingPage busy={busy} error={error} enter={async target=>{
+      await workspace.enterWorkspace(target,i18n.language==='cs'?'cs':'en')
+      if(target==='demo')navigate('/'+preferences.startup,{replace:true})
+    }}/>
+  }
   const accent=preferences.palette==='custom'?preferences.custom[active]:preferences.palette
   return <div className="shell" data-theme={theme} data-accent={accent} style={moduleStyle(preferences,active)}>
     <Feedback/>
@@ -81,10 +90,15 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
           {active==='dashboard'&&<ViewButtons compact view={view} select={selectView} disabled={preferences.disabledViews}/>}
         </div>
         {page?.id!=='settings'&&<PeriodPicker lastYear={preferences.lastYear} key={mode} period={preferences.period} busy={busy} select={period => update({period,...(period!=='longTerm'&&{lastYear:period})})}/>}
-        <Link className="badge" to="/settings#general">{t(mode)}</Link>
+        <WorkspaceMenu workspace={workspace} exit={()=>{
+          if(workspace.exitWorkspace()){
+            setSelection(undefined)
+            navigate('/',{replace:true})
+          }
+        }}/>
       </header>
       {error && <p role="alert" className="panel mb-4">{t(error)}</p>}
-      <Routes>
+      <Routes key={mode+workspace.revision}>
         <Route path="/calendar" element={<section className="panel empty"><span className="tile"><CalendarDays/></span><h2>{t('soon')}</h2></section>}/>
         <Route path="/dashboard" element={<Suspense fallback={<p role="status">…</p>}><Dashboard view={view} selectView={selectView} today={today} {...workspace} scope={scope} key={mode+scope}/></Suspense>}/>
         <Route path="/goals" element={<Suspense fallback={<p role="status">…</p>}><Goals cards={preferences.goalCards} view={preferences.goalView} changeView={goalView=>update({goalView})} selectScope={period=>update({period})} weekStart={preferences.weekStart} boards={boards} key={mode + scope} scope={scope} store={goals} categories={categories} challenges={challenges}/></Suspense>}/>
@@ -93,8 +107,6 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
           <VisionBoard appColors={appPalette(preferences)} key={mode + scope} scope={scope} store={boards} categories={categories} goals={goals}/>
         </Suspense>}/>
         <Route path="/settings" element={<SettingsPage workspace={workspace} pages={pages}/>}/>
-        <Route path="/" element={<Navigate to={'/'+preferences.startup} replace/>}/>
-        <Route path="*" element={<Navigate to="/dashboard" replace/>}/>
       </Routes>
     </main>
   </div>

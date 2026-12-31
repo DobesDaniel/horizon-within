@@ -18,6 +18,7 @@ test('desktop settings keep the menu beside the current panel and preserve deep 
   await expect(page.getByLabel('Default view')).toBeVisible()
   await expect(menu).toBeVisible()
   await section(page,'general')
+  await page.locator('header .badge').click()
   await page.getByText('Switch to Local').click()
   await expect(menu.locator('a')).toHaveCount(8)
   await section(page,'data')
