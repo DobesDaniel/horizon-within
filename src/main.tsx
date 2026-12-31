@@ -98,7 +98,7 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
         <Route path="/vision-board" element={<Suspense fallback={<p role="status">…</p>}>
           <VisionBoard appColors={appPalette(preferences)} key={mode + scope} scope={scope} store={boards} categories={categories} goals={goals}/>
         </Suspense>}/>
-        <Route path="/settings" element={<section className="panel preferences" aria-busy={busy}>
+        <Route path="/settings" element={<section className="panel preferences" aria-busy={busy} inert={workspace.switching}>
           <div className="workspace">
             <h2 className="font-semibold">{t('workspace')} · {t(mode)}</h2>
             <p>{t(mode === 'demo' ? 'temporary' : 'localInfo')}</p>

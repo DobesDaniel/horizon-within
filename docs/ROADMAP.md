@@ -185,13 +185,13 @@ The [specification](PROJECT_SPEC.md) defines product scope. Each milestone needs
 | M7.56 | Restyle existing annual and long-term Demo Vision Boards | Complete |
 | M8 | First Alpha Release | v0.1.0 · Alpha |
 | M8.1 | Documentation audit | Complete |
-| M8.2 | Release readiness audit | Local review complete. Hosting checks remain open |
+| M8.2 | Release readiness audit | Local review complete. See the M8.8 hosting report |
 | M8.3 | Versioning | Complete |
 | M8.4 | Alpha release preparation | Complete |
-| M8.5 | GitHub Pages preparation | Manual workflow prepared, not dispatched |
+| M8.5 | GitHub Pages preparation | Manual workflow verified during M8.7 |
 | M8.6 | Production validation | Complete locally. Hosted checks belong to M8.8 |
-| M8.7 | First deployment | Pending explicit approval |
-| M8.8 | Post-deployment verification | Requires M8.7 |
+| M8.7 | First deployment | Published v0.1.0 · Alpha on 2026-12-31 |
+| M8.8 | Post-deployment verification | Hosted automation complete. Physical devices and publication of the local fix remain pending |
 | M9 | Cloud and authentication | Future approval, hosting review, email recovery, RLS, quotas and isolation |
 | M10 | Calendar | Tentative |
 | M11 | Idea Pool / Notes | Tentative |

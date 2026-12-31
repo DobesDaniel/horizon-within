@@ -2,9 +2,21 @@
 
 ## Unreleased
 
+### M8.8
+
+- Prevent edits in Settings while switching workspaces so that a theme selection cannot be silently ignored during a slow Local startup.
+- Add an opt-in hosted browser test mode, a database upgrade regression test and direct links to the live app in the README.
+
+## 0.1.0 · Alpha — 2026-12-31
+
+### M8.7
+
+- Published the [first public Alpha](https://dobesdaniel.github.io/horizon-within/) from [0659358](https://github.com/DobesDaniel/horizon-within/commit/06593589b2e940403c5ef4aeaaef6ec28eb0e068) through [Pages run #2](https://github.com/DobesDaniel/horizon-within/actions/runs/52923278303).
+- Includes Demo, Local, Dashboard, both trackers, Vision Board, Settings and manual backups in English and Czech. Calendar remains a placeholder.
+
 ### M8.1–M8.6
 
-- Prepare v0.1.0 · Alpha for review. Publication and hosted verification are pending.
+- Prepare v0.1.0 · Alpha for review.
 - Add the release phase, author, limitations, public issue warning and project links to About in English and Czech.
 - Clarify local storage risks, include distribution notices and split Dexie from the main bundle.
 - Add a manual Pages workflow, output checks, production routing tests and a release guide.

@@ -27,6 +27,30 @@ test('local preferences survive reload, mode changes and demo reset', async ({pa
   await expect(shell).toHaveAttribute('data-accent','sunset')
 })
 
+test('settings wait for a pending Local database upgrade before accepting edits', async ({page}) => {
+  await page.goto('./#/settings')
+  const blocker=await page.evaluateHandle(()=>new Promise<IDBDatabase>((resolve,reject)=>{
+    const request=indexedDB.open('horizon-within-local',10)
+    request.onupgradeneeded=()=>request.result.createObjectStore('preferences')
+    request.onsuccess=()=>resolve(request.result)
+    request.onerror=()=>reject(request.error)
+  }))
+  const settings=page.locator('.preferences')
+  try{
+    await page.getByText('Switch to Local').click()
+    await expect(settings).toHaveAttribute('aria-busy','true')
+    await expect(settings).toHaveJSProperty('inert',true)
+  }finally{
+    await blocker.evaluate(db=>db.close())
+  }
+  await expect(settings).toHaveJSProperty('inert',false)
+  await expect(page.locator('header .badge')).toHaveText('Local')
+  await page.getByRole('radio',{name:'Dark'}).check()
+  await expect(settings).toHaveAttribute('aria-busy','false')
+  await page.reload()
+  await expect(page.locator('.shell')).toHaveAttribute('data-theme','dark')
+})
+
 test('a failed write restores the previous accent', async ({page}) => {
   await page.goto('./#/settings')
   await page.getByText('Switch to Local').click()

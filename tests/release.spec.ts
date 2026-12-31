@@ -3,13 +3,14 @@ import {readFileSync} from 'node:fs'
 
 const {version}=JSON.parse(readFileSync('package.json','utf8'))
 
-test('Alpha loads under the Pages project path without external requests',async({page})=>{
+test('Alpha loads under the Pages project path without external requests',async({page,baseURL})=>{
+  const site=new URL(baseURL!)
   const errors:string[]=[]
   page.on('pageerror',error=>errors.push(error.message))
   page.on('response',response=>{if(response.status()>=400)errors.push(response.url())})
   await page.route('**/*',async route=>{
     const url=new URL(route.request().url())
-    if(url.protocol.startsWith('http')&&(url.origin!=='http://127.0.0.1:4173'||!url.pathname.startsWith('/horizon-within/'))){
+    if(url.protocol.startsWith('http')&&(url.origin!==site.origin||!url.pathname.startsWith('/horizon-within/'))){
       errors.push(url.href)
       return route.abort()
     }

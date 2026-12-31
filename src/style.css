@@ -237,3 +237,4 @@ header {margin-bottom: 30px}
 .release-links {display:flex;flex-wrap:wrap;column-gap:18px}
 .release-links a {display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;color:var(--accent)}
 .release-info small {color:var(--muted)}
+.preferences[inert] {opacity:.7;cursor:progress}

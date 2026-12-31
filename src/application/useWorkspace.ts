@@ -23,11 +23,12 @@ export async function restoreWorkspace() {
 export function useWorkspace(initial: Awaited<ReturnType<typeof restoreWorkspace>>) {
   const [workspace, setWorkspace] = useState(initial.workspace)
   const [error, setError] = useState(initial.error)
-  const [busy, setBusy] = useState(false)
+  const [pending, setPending] = useState<'switch'|'save'|null>(null)
+  const busy = pending !== null
 
   async function apply(mode: Mode, changes?: Partial<Preferences>) {
     if (busy) return
-    setBusy(true)
+    setPending(mode === workspace.mode ? 'save' : 'switch')
     setError('')
     if (changes) {
       setWorkspace({ mode, preferences: { ...workspace.preferences, ...changes } })
@@ -46,7 +47,7 @@ export function useWorkspace(initial: Awaited<ReturnType<typeof restoreWorkspace
       setWorkspace(workspace)
       setError('storageError')
     } finally {
-      setBusy(false)
+      setPending(null)
     }
   }
   function resetDemo() {
@@ -54,7 +55,7 @@ export function useWorkspace(initial: Awaited<ReturnType<typeof restoreWorkspace
     content.demo = createDemoContent(false)
     void apply('demo')
   }
-  return { ...workspace, error, busy, resetDemo, ...content[workspace.mode],
+  return { ...workspace, error, busy, switching:pending==='switch', resetDemo, ...content[workspace.mode],
     switchMode: (mode: Mode) => apply(mode),
     update: (changes: Partial<Preferences>) => apply(workspace.mode, changes) }
 }
