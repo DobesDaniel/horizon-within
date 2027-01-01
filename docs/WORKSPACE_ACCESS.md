@@ -31,7 +31,7 @@ When storage fails, the app reports the problem. A failed Local load does not im
 
 ## Future sign-in proposal
 
-M11 can place an invitation-only sign-in form above the two existing choices on desktop. On mobile, use a single column and keep both alternatives reachable below the form. Recovery should open a separate step with a return to sign-in. An authenticated workspace would show identity, account settings and sign-out in the same card. No credentials, registration, recovery links or inactive account controls are delivered in M10.
+M19 can place an invitation-only sign-in form above the two existing choices on desktop. On mobile, use a single column and keep both alternatives reachable below the form. Recovery should open a separate step with a return to sign-in. An authenticated workspace would show identity, account settings and sign-out in the same card. No credentials, registration, recovery links or inactive account controls are delivered in M10.
 
 ## Validation
 

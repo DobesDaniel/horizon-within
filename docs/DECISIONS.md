@@ -179,7 +179,7 @@ Reuse shared artwork and palette tokens. Keep tracker card presentation in prefe
 
 The package version is the numeric release identifier. The branding configuration supplies the independent Alpha, Beta or Stable phase. Use patch increments for fixes, minor increments for feature sets and 1.0.0 for the first stable version. Milestone numbers never determine versions. Keep changes under Unreleased until publication.
 
-Prepare a static, account-free Alpha before Cloud. Manual dispatch separates publishing from daily commits. Only the deployment job has Pages and OIDC write permissions. Production output is restricted to public assets, notices and compiled files. Reassess shared-origin storage and authentication hosting during M11.1.
+Prepare a static, account-free Alpha before Cloud. Manual dispatch separates publishing from daily commits. Only the deployment job has Pages and OIDC write permissions. Production output is restricted to public assets, notices and compiled files. Reassess shared-origin storage and authentication hosting during M11.1 for BYOS and M19.1 for Cloud.
 
 ## Temporary feature branches after the first Alpha
 
@@ -193,7 +193,7 @@ The owner approved the [roadmap](ROADMAP.md) for planning. Implementation, infra
 
 - M9 groups Settings by purpose so new modules can add controls without extending a single page. Use a persistent secondary menu on wide screens and a list with a return link on smaller screens. Section fragments keep links shareable without writing navigation state into preferences or backups. M10 replaces the mode badge shortcut with workspace actions. See [Settings](SETTINGS.md).
 - M10 moves workspace access to a minimal entry page and a workspace menu. Use the site root for entry and retain explicit module links. M10.11 consolidates workspace actions in Settings, keeping the desktop shortcut and a static mode indicator beside the mobile gear. A future authenticated profile can use the same card. Remember Local through the existing mode key. Exit removes that choice while retaining IndexedDB. See [workspace access](WORKSPACE_ACCESS.md). Defer a tutorial for later review.
-- M11 prioritizes reliable access to the same personal workspace across devices. Refresh on entry, return and save, guard against stale writes and expose failed saves. Avoid real-time infrastructure for the first iteration. Keep transfers explicit and preserve Demo and Local isolation.
+- M11 prioritizes optional Google Drive and OneDrive sync for Local users before operating a hosted service. Evaluate Apple support separately. Defer invite-only Supabase accounts to M19. Both approaches should provide reliable access to the same personal workspace across devices. Refresh on entry, return and save, guard against stale writes and expose failed saves. Avoid real-time infrastructure for the first iteration. Keep transfers explicit and preserve Demo and Local isolation.
 
 ## M10.14
 

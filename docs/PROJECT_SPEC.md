@@ -74,7 +74,8 @@ General (language, startup page, week start), Appearance (theme, accents, availa
 
 - M9: Group Settings into Preferences, Workspace, Modules and Information. Use desktop secondary navigation and a mobile section list with a return action. Preserve direct section links and keyboard focus. Show only sections with usable settings.
 - M10: Choose modes on entry. Use the Settings workspace card for confirmed Demo reset and immediate exit. Keep a desktop header shortcut and a mobile mode label. Keep Demo temporary and preserve Local records on exit. Never transfer data on a mode change.
-- M11: Restore the account workspace across devices, refresh on return and save, detect stale edits and communicate failures. Defer real-time updates and offline Cloud sync. Account management is Cloud-only.
+- M11: Prioritize optional personal storage sync through Google Drive and OneDrive. Evaluate iCloud Drive separately. Preserve standalone Local and Demo access.
+- M19: Restore the account workspace across devices, refresh on return and save, detect stale edits and communicate failures. Defer real-time updates and offline Cloud sync. Account management is Cloud-only.
 
 ## 6. Design and UX
 Combine Minimalist Productivity, Lifestyle & Aesthetic, Modern & Technical and Modern Bento Dashboard as design directions, not four mandatory complete themes. Consistent reusable components, readable typography, subtle borders/shadows, functional motion, accessible contrast, keyboard navigation, touch targets, responsive layouts. Light/Dark/System and preset accent colors. Keep visual preferences independent of domain data. One default layout per module initially; additional variants in visual-polish iterations. Minimal clicks, progressive disclosure, appropriate autosave with visible feedback, confirmations for destructive actions, clear empty/loading/error states. Optimize image loading and avoid unnecessary network requests. Use a minimalist W5.3 entry page for Demo and Local with accessible privacy, license and repository information. Add sign-in and recovery only when Cloud is operational. A workspace menu handles exit or sign-out. PWA installability and offline Local Workspace in a later iteration; plan compatible architecture now. Cloud offline sync and conflict resolution are not MVP requirements.
@@ -87,7 +88,7 @@ Pragmatic presentation/application/domain/data-access separation. Shared typed p
 
 ## 9. Development sequence
 
-The [roadmap](ROADMAP.md) governs current scheduling. The original sequence below records the baseline. Settings and backups shipped in the development build before Cloud. M8 delivered the first public Alpha with Demo and Local. The full product acceptance criteria below remain targets for later phases, including M11 Cloud. Calendar and Notes are proposals outside the Alpha scope.
+The [roadmap](ROADMAP.md) governs current scheduling. The original sequence below records the baseline. Settings and backups shipped in the development build before Cloud. M8 delivered the first public Alpha with Demo and Local. The full product acceptance criteria below remain targets for later phases, including M19 Cloud. Calendar and Notes are proposals outside the Alpha scope.
 
 1. Project foundation: scaffold, docs, navigation, design tokens, i18n, deployment feasibility.
 2. Data foundation: domain model, demo/local adapters, years/categories, test fixtures.

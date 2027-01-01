@@ -17,7 +17,8 @@ Hosted verification in Edge passed 105 of 106 scenarios on the first run, includ
 | Demo and Local | Separate stores, reset, reload, backup and restore passed on Pages | Recheck the switch guard after the next deployment |
 | Goals, challenges, boards and Dashboard | Domain tests and browser flows including mobile sizes, Czech and English | Real-device smoke tests |
 | Calendar | Placeholder in navigation | Event management is deferred |
-| Cloud, authentication, RLS and quotas | Outside this Alpha | M11 hosting, design and security review |
+| Personal storage (BYOS) | Outside this Alpha | M11 provider feasibility and sync review |
+| Cloud, authentication, RLS and quotas | Outside this Alpha | M19 hosting, design and security review |
 | Landing page, PWA and additional layouts | Outside this Alpha | M10 entry implemented locally, tentative M14 and M18 extensions |
 | Packaging | Hosted HTTPS, hash routes, About links, local assets and notices checked | Repeat on each deployment |
 

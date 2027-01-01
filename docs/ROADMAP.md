@@ -218,7 +218,7 @@ Branch: `feature/m9-settings-redesign`. M9.1–M9.12 merged into main. See the [
 
 ### M10 — Landing page and workspace access
 
-M10.1–M10.14 merged from `feature/m10-landing-page`. M10.15–M10.16 merged from `feature/m10-vision-board-refinements`. M9 and M10 shipped on GitHub Pages in v0.2.0 Alpha on 2027-01-01. The subsequent date update uses day-first (English 07/04/2026, Czech 7. 4. 2026) display across the workspace, charts and forms while keeping ISO dates in storage. See [entry designs, return rules and validation](WORKSPACE_ACCESS.md). Cloud authentication remains a design proposal for M11.
+M10.1–M10.14 merged from `feature/m10-landing-page`. M10.15–M10.16 merged from `feature/m10-vision-board-refinements`. M9 and M10 shipped on GitHub Pages in v0.2.0 Alpha on 2027-01-01. The subsequent date update uses day-first (English 07/04/2026, Czech 7. 4. 2026) display across the workspace, charts and forms while keeping ISO dates in storage. See [entry designs, return rules and validation](WORKSPACE_ACCESS.md). Cloud authentication remains a design proposal for M19.
 
 | Milestone | Deliverable | Review criteria |
 | --- | --- | --- |
@@ -232,33 +232,29 @@ M10.1–M10.14 merged from `feature/m10-landing-page`. M10.15–M10.16 merged fr
 | M10.8 | Cloud readiness | Model sign-in and recovery in design proposals only until authentication works. |
 | M10.9 | Validation and documentation | Test first visit, refresh, re-entry, exit, reset, isolation and existing Local profiles. |
 | M10.10 | Workspace menu simplification | Choose modes on entry only. Confirm Demo reset and allow direct exit. M10.11 supersedes the original mobile dropdown. |
-| M10.11 | Account and workspace settings integration | Place actions above the Settings section list. Keep the desktop dropdown and show a static mobile mode label beside Settings. Defer account controls to M11. |
+| M10.11 | Account and workspace settings integration | Place actions above the Settings section list. Keep the desktop dropdown and show a static mobile mode label beside Settings. Defer account controls to M19. |
 | M10.12 | Balanced landing waves | Increase the decorative wave area and soften the background transition on desktop and phones. |
 | M10.13 | Shared Horizon waves | Harmonized B on entry and B+ on Welcome and Year overview. Preserve W5.3 and the responsive sun diameter. |
 | M10.14 | Application background | Four preview choices with Vivid as the default. Module accents, fixed mobile-safe waves and backward-compatible backups. |
 | M10.15 | Vision Board keyboard shortcuts | Copy, cut, paste, duplicate, move and delete selections with lock protection, shortcut help and grouped undo. |
 | M10.16 | Vision Board fit and export margins | Include rotated corners, reserve 5% for the board and 8% for selections, and preserve A4 margins and manual frames. |
 
-### M11 — Cloud, authentication and synchronization
+### M11 — Bring your own storage (BYOS, planned)
 
-Branch: `feature/m11-cloud`. Target about ten invited users and zero recurring cost. Review hosting and security before implementation decisions. Provisioning, billing and deployment require separate explicit approval.
+Keep Demo and Local available without an account. Allow Local users to opt into synchronization with their own Google Drive or Microsoft OneDrive. Keep the invite-only Cloud plan in M19 separate.
 
-| Milestone | Deliverable | Review criteria |
-| --- | --- | --- |
-| M11.1 | Feasibility | Verify hosting suitability for sign-in, origin isolation, email delivery, recovery and current free limits. |
-| M11.2 | Database and permissions | Define ownership, access policies and shared data versus per-device preferences. |
-| M11.3 | Migrations | Version schema changes and test upgrades on synthetic records. |
-| M11.4 | Authentication | Invite-only sign-in, session restoration, sign-out and recovery. No public signup. |
-| M11.5 | Isolation | Enforce row-level security and verify cross-account denial before using real data. |
-| M11.6 | Cloud persistence | Support existing modules and settings through shared contracts. Preserve Demo and Local. |
-| M11.7 | Private assets | Restrict image access by owner and clean up obsolete assets. |
-| M11.8 | Cross-device access | Refresh on sign-in, return and save. Detect stale writes and report failed saves. Defer real-time and offline sync. |
-| M11.9 | Account | Provide Cloud-only profile, password management and confirmed account deletion. |
-| M11.10 | Backup and transfer | Validate backups and preview transfers. No automatic merge. |
-| M11.10.1 | Direct Local-to-Cloud transfer | Let a signed-in owner copy existing Local settings, categories, goals, challenges, logs, board layouts and images directly to the Cloud database and private storage. Preview the target account, counts and quota usage before confirmation. Require M11.11 quota checks. Preserve links and the Local copy, prevent duplicates on retry, and never silently merge or overwrite existing Cloud data. Verify recovery after interruption and access from another device. |
-| M11.11 | Quotas and data safety | Enforce limits outside the client and test failure recovery. |
-| M11.12 | Security and integration | Verify two-account isolation, sessions, private assets, conflicts and deletion. |
-| M11.13 | Release preparation | Document limits, recovery, migration and checks before any release decision. |
+Review provider access, costs and browser support during M11.1. For Apple users, evaluate manual backup and restore through iCloud Drive in Safari. Investigate automatic sync separately, including CloudKit prerequisites and the zero recurring cost constraint.
+
+Before enabling sync, test the initial transfer of existing Local data and images, concurrent edits on two devices, interrupted uploads, quota errors and disconnecting without losing the Local copy.
+
+| Milestone | Proposed scope |
+| --- | --- |
+| M11.1 | Compare provider permissions, sign-in, hosting, browser support and costs. Verify Apple options before committing to automatic sync. |
+| M11.2 | Design explicit Local transfer, conflict handling and recovery across devices. |
+| M11.3 | Connect Google Drive and verify a complete workspace round trip. |
+| M11.4 | Add OneDrive with the same transfer and recovery checks. |
+| M11.5 | Test supported Apple workflows and document limitations. |
+| M11.6 | Verify isolation, revocation, interrupted transfers and cross-device access before release. |
 
 ## Provisional later phases
 
@@ -268,13 +264,14 @@ These are discussion priorities. Scope, timing and release numbers remain open.
 | --- | --- | --- |
 | M12 | Calendar | Scope open. Keep the existing placeholder for now. |
 | M13 | UX/UI audit and refinements | Review consistency, accessibility and mobile use. |
-| M14 | PWA and offline support | Plan installation and offline Local access. |
+| M14 | PWA and offline support | Plan installation, offline Local access. |
 | M15 | Help, tutorial, onboarding and feedback | Consider a skippable guide and a feedback option in Settings. |
 | M16 | Idea Pool and Notes | Discuss plain text versus cards. |
 | M17 | Statistics and insights | Decide between Dashboard integration and a separate module. |
 | M18 | Advanced personalization and layouts | Optional. Review existing customization first. |
-| M19 | Beta and stabilization | Focus on reliability, compatibility and feedback. |
-| M20 | First stable release | Review readiness before scheduling publication. |
+| M19 | HorizonWithin Cloud | Reassess invite-only Supabase hosting after BYOS and before Beta. |
+| M20 | Beta and stabilization | Focus on reliability, compatibility and feedback. |
+| M21 | First stable release | Review readiness before scheduling publication. |
 
 ### M13.1 — Challenge Tracker calendar-month preset (planned)
 
@@ -283,11 +280,36 @@ Add **1 month** / **1 měsíc** to challenge creation alongside the existing 7, 
 - A start on the first covers the entire calendar month (28–31 days). Test 1–28 February 2027, 1–29 February 2028 and 1–31 July 2027.
 - Proposed rule for other starts: end the day before the same day next month (15 July through 14 August). If that day does not exist, include the last day of the next month (31 January through 28 or 29 February). Verify year rollover as well.
 
+### M13.2 — Greeting name in Settings (planned)
+
+Move the optional greeting name out of the Dashboard's Welcome widget settings. Consider Account or another easy-to-find section in Settings that also works for Demo and Local users without an account. Preserve existing names.
+
 ### M15.1 — User feedback and feature requests (planned)
 
 Let users report a bug, suggest a feature or share general feedback from Settings in English or Czech. Make the option available in Demo, Local and Cloud.
 
 Choose a zero-cost submission channel before implementation. Explain who can see the submission and whether an account is required. Let users review the message before sending and never attach workspace data or screenshots automatically.
+
+### M19 — Cloud, authentication and synchronization
+
+Branch: `feature/m19-cloud`. Target about ten invited users and zero recurring cost. Review hosting and security before implementation decisions. Provisioning, billing and deployment require separate explicit approval.
+
+| Milestone | Deliverable | Review criteria |
+| --- | --- | --- |
+| M19.1 | Feasibility | Verify hosting suitability for sign-in, origin isolation, email delivery, recovery and current free limits. |
+| M19.2 | Database and permissions | Define ownership, access policies and shared data versus per-device preferences. |
+| M19.3 | Migrations | Version schema changes and test upgrades on synthetic records. |
+| M19.4 | Authentication | Invite-only sign-in, session restoration, sign-out and recovery. No public signup. |
+| M19.5 | Isolation | Enforce row-level security and verify cross-account denial before using real data. |
+| M19.6 | Cloud persistence | Support existing modules and settings through shared contracts. Preserve Demo and Local. |
+| M19.7 | Private assets | Restrict image access by owner and clean up obsolete assets. |
+| M19.8 | Cross-device access | Refresh on sign-in, return and save. Detect stale writes and report failed saves. Defer real-time and offline sync. |
+| M19.9 | Account | Provide Cloud-only profile, password management and confirmed account deletion. |
+| M19.10 | Backup and transfer | Validate backups and preview transfers. No automatic merge. |
+| M19.10.1 | Direct Local-to-Cloud transfer | Let a signed-in owner copy existing Local settings, categories, goals, challenges, logs, board layouts and images directly to the Cloud database and private storage. Preview the target account, counts and quota usage before confirmation. Require M19.11 quota checks. Preserve links and the Local copy, prevent duplicates on retry, and never silently merge or overwrite existing Cloud data. Verify recovery after interruption and access from another device. |
+| M19.11 | Quotas and data safety | Enforce limits outside the client and test failure recovery. |
+| M19.12 | Security and integration | Verify two-account isolation, sessions, private assets, conflicts and deletion. |
+| M19.13 | Release preparation | Document limits, recovery, migration and checks before any release decision. |
 
 ## Ideas for later review
 
@@ -304,12 +326,14 @@ Choose a zero-cost submission channel before implementation. Explain who can see
 | M16.1 Calendar-month preset | M13.1 |
 | M17 Help and onboarding | M15 |
 | M17.1 User feedback | M15.1 |
-| M8, then M9 Cloud | M11 |
+| M14.1 BYOS | M11 |
+| M8, then M9 and M11 Cloud | M19 |
+| M19 Beta | M20 |
 | M9 Landing and polish | M10 entry and M13 refinements |
-| M10 Release readiness | M8 Alpha checks and M19–M20 stabilization and stable release |
+| M10 Release readiness | M8 Alpha checks and M20–M21 stabilization and stable release |
 | M12 PWA | M14 |
 | M13 Additional layouts | M18 |
-| M14 First stable release | M20 |
+| M14, then M20 First stable release | M21 |
 
 ### Earlier tracker IDs
 
