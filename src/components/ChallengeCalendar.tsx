@@ -1,3 +1,4 @@
+import {calendarDate} from './calendarDate'
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -51,7 +52,7 @@ export function ChallengeCalendar({weekStart,item,today,scope,busy,edit}: Props)
           if (iso < item.start || iso > item.end) return <span key={iso} style={style}>{i+1}</span>
           const entries = item.logs.filter(log => log.date === iso)
           const state = iso > today ? 'futureDay' : multiple && entries.length ? 'recorded' : dayResult(item,entries[0])
-          const label = iso+' · '+t(state)+(multiple && entries.length ? ' '+entries.length : '')
+          const label = calendarDate(iso,i18n.language)+' · '+t(state)+(multiple && entries.length ? ' '+entries.length : '')
           return <button key={iso} style={style} data-day={iso} data-result={state}
             aria-current={iso === today ? 'date' : undefined} aria-label={label} title={label}
             aria-pressed={multiple ? iso === selected : undefined}
@@ -64,7 +65,7 @@ export function ChallengeCalendar({weekStart,item,today,scope,busy,edit}: Props)
       <p className="calendar-key">{multiple ? '+ '+t('recorded') : '✓ '+t('completed')+' · × '+t('missed')}
         {' · – '+t('noEntry')+' · ○ '+t('futureDay')}</p>
       {multiple && selected && !item.cancelled && selected >= item.start && selected <= item.end && <>
-        <strong>{selected}</strong>
+        <strong>{calendarDate(selected,i18n.language)}</strong>
         <div className="flex flex-wrap gap-2 mt-2">
           <button className="period action" disabled={busy} onClick={() => edit(selected)}>
             {t(item.type === 'frequency' ? 'addActivity' : 'addAmount')}</button>

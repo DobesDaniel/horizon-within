@@ -1,3 +1,4 @@
+import {calendarDate} from './calendarDate'
 import {HorizonArt,HistoryChart} from './DashboardCharts'
 import {accentStyle,moduleStyle} from './appearance'
 import {useEffect,useState,useRef} from 'react'
@@ -79,7 +80,7 @@ export default function Dashboard(props:Props) {
   if(!snapshot)return <p role="status">{t('dashLoading')}</p>
   const data=dashboardData(snapshot.goals,snapshot.challenges,scope,today)
   const {board,goals:allGoals}=snapshot
-  const date=(day:string)=>new Date(day+'T12:00:00').toLocaleDateString(i18n.language)
+  const date=(day:string)=>calendarDate(day,i18n.language)
   const layout=resolveLayout(preferences,view)
   const {settings}=layout
   const max=(n:number)=>n||Infinity
@@ -172,7 +173,7 @@ export default function Dashboard(props:Props) {
     switch(id) {
       case 'welcome':return <div className="welcome-card" data-style={settings.welcomeStyle}>
         <div>
-          {settings.showDate&&<time dateTime={today}>{t('welcomeToday')} · {new Date(today+'T12:00').toLocaleDateString(i18n.language,{weekday:'long',day:'numeric',month:'long'})}</time>}
+          {settings.showDate&&<time dateTime={today}>{t('welcomeToday')} · {new Date(today+'T12:00').toLocaleDateString(i18n.language,{weekday:'long'})} {date(today)}</time>}
           <h2>{greeting}{preferences.greetingName&&', '+preferences.greetingName}!</h2>
           {settings.showMessage&&<p aria-live="polite">{t(welcomeMessage(checked,scheduled))}</p>}
         </div>

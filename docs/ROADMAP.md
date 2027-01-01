@@ -218,7 +218,7 @@ Branch: `feature/m9-settings-redesign`. M9.1–M9.12 merged into main. See the [
 
 ### M10 — Landing page and workspace access
 
-M10.1–M10.14 merged from `feature/m10-landing-page`. M10.15–M10.16 merged from `feature/m10-vision-board-refinements`. M9 and M10 shipped on GitHub Pages in v0.2.0 Alpha on 2027-01-01. See [entry designs, return rules and validation](WORKSPACE_ACCESS.md). Cloud authentication remains a design proposal for M11.
+M10.1–M10.14 merged from `feature/m10-landing-page`. M10.15–M10.16 merged from `feature/m10-vision-board-refinements`. M9 and M10 shipped on GitHub Pages in v0.2.0 Alpha on 2027-01-01. The subsequent date update uses day-first (English 07/04/2026, Czech 7. 4. 2026) display across the workspace, charts and forms while keeping ISO dates in storage. See [entry designs, return rules and validation](WORKSPACE_ACCESS.md). Cloud authentication remains a design proposal for M11.
 
 | Milestone | Deliverable | Review criteria |
 | --- | --- | --- |
@@ -254,7 +254,8 @@ Branch: `feature/m11-cloud`. Target about ten invited users and zero recurring c
 | M11.7 | Private assets | Restrict image access by owner and clean up obsolete assets. |
 | M11.8 | Cross-device access | Refresh on sign-in, return and save. Detect stale writes and report failed saves. Defer real-time and offline sync. |
 | M11.9 | Account | Provide Cloud-only profile, password management and confirmed account deletion. |
-| M11.10 | Backup and transfer | Validate backups and require deliberate Local-to-Cloud transfer with preview. No automatic merge. |
+| M11.10 | Backup and transfer | Validate backups and preview transfers. No automatic merge. |
+| M11.10.1 | Direct Local-to-Cloud transfer | Let a signed-in owner copy existing Local settings, categories, goals, challenges, logs, board layouts and images directly to the Cloud database and private storage. Preview the target account, counts and quota usage before confirmation. Require M11.11 quota checks. Preserve links and the Local copy, prevent duplicates on retry, and never silently merge or overwrite existing Cloud data. Verify recovery after interruption and access from another device. |
 | M11.11 | Quotas and data safety | Enforce limits outside the client and test failure recovery. |
 | M11.12 | Security and integration | Verify two-account isolation, sessions, private assets, conflicts and deletion. |
 | M11.13 | Release preparation | Document limits, recovery, migration and checks before any release decision. |
@@ -274,6 +275,13 @@ These are discussion priorities. Scope, timing and release numbers remain open.
 | M18 | Advanced personalization and layouts | Optional. Review existing customization first. |
 | M19 | Beta and stabilization | Focus on reliability, compatibility and feedback. |
 | M20 | First stable release | Review readiness before scheduling publication. |
+
+### M16.1 — Challenge Tracker calendar-month preset (planned)
+
+Add **1 month** / **1 měsíc** to challenge creation alongside the existing 7, 30 and 90 day presets. Keep **30 days** as a separate fixed duration. Recalculate the inclusive end date when the start date changes with the month preset selected.
+
+- A start on the first covers the entire calendar month (28–31 days). Test 1–28 February 2027, 1–29 February 2028 and 1–31 July 2027.
+- Proposed rule for other starts: end the day before the same day next month (15 July through 14 August). If that day does not exist, include the last day of the next month (31 January through 28 or 29 February). Verify year rollover as well.
 
 ## Ideas for later review
 

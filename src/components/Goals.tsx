@@ -1,3 +1,5 @@
+import {DateField} from './DateField'
+import {calendarDate} from './calendarDate'
 import type {TrackerCards} from '../domain/workspace'
 import {categoryStyle} from './appearance'
 import {Detail,SortHeader,Views,type Display} from './Tracker'
@@ -43,7 +45,7 @@ export function Goals({cards,view,changeView,selectScope,weekStart,boards,store,
   const today = localDay()
   const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 6, useGrouping: false })
   const inputValue = (n?: number) => n === undefined ? '' : number.format(n)
-  const format = (date: string) => new Date(date + 'T12:00:00').toLocaleDateString(i18n.language)
+  const format = (date: string) => calendarDate(date,i18n.language)
   useEffect(() => {
     let active = true
     Promise.all([store.list(scope), categories.list(), scope === 'longTerm' ? store.linkedAnnual() : Promise.resolve([]), challenges.list(),store.list("longTerm")]).then(([goals, items, links, daily,life]) => {
@@ -304,7 +306,7 @@ export function Goals({cards,view,changeView,selectScope,weekStart,boards,store,
           <label>{t('priority')}<select name="priority" defaultValue={goal?.priority}>
             <option value="">—</option>{['low','medium','high'].map(p => <option key={p} value={p}>{t(p)}</option>)}
           </select></label>
-          {type !== 'consistency' && <label>{t('deadline')}<input type="date" name="deadline" defaultValue={goal?.deadline}/></label>}
+          {type !== 'consistency' && <DateField label={t('deadline')} name="deadline" defaultValue={goal?.deadline}/>}
           {goal&&<label>{t('goalState')}<select name="state" defaultValue={goal?.state}>
             {['active','paused','cancelled'].map(s => <option key={s} value={s}>{t(s)}</option>)}
           </select></label>}
@@ -315,9 +317,9 @@ export function Goals({cards,view,changeView,selectScope,weekStart,boards,store,
           <strong>{goal?.title}</strong>
           {measured(type) && <label>{t('reading')} {goal?.unit}<input name="amount" inputMode="decimal" required defaultValue={inputValue(entry?.amount)}/></label>}
           {type === 'count' && <label>{t('amount')}<input type="number" min="1" name="amount" required defaultValue={entry?.amount ?? 1}/></label>}
-          <label>{t('entryDate')}<input name="date" type="date" required min={goal?.schedule?.start}
+          <DateField label={t('entryDate')} name="date" required min={goal?.schedule?.start}
             max={goal?.schedule?.end && goal.schedule.end < today ? goal.schedule.end : today}
-            defaultValue={entry?.date ?? (goal?.schedule?.end && goal.schedule.end < today ? goal.schedule.end : today)}/></label>
+            defaultValue={entry?.date ?? (goal?.schedule?.end && goal.schedule.end < today ? goal.schedule.end : today)}/>
           <label>{t('note')}<textarea name="note" defaultValue={entry?.note}/></label>
         </>}
         {problem}

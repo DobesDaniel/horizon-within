@@ -50,6 +50,7 @@ test('dashboard layouts, date sources and charts follow the selected view',async
   // Demo logs end yesterday. Keep that day inside the selected year.
   await page.clock.setFixedTime(new Date(2027,5,15,12))
   await page.goto('./#/dashboard')
+  await expect(page.locator('[data-widget=overview] time')).toHaveText('15/06/2027')
   const tiles=page.locator('[data-widget]')
   await expect(tiles).toHaveCount(6)
   await expect(page.locator('[data-widget=deadlines]')).not.toContainText('Evening reading')

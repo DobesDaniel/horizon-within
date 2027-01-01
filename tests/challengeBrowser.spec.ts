@@ -14,6 +14,7 @@ test('challenge sorting changes within status groups', async ({page}) => {
     await d.getByText('Save').click()
     await expect(d).toBeHidden()
   }
+  await expect(page.locator('article').first()).toContainText('01/04/2026 – 15/04/2026')
   const names = page.locator('article h3')
   await expect(names).toHaveText(['B','C','A'])
   await page.getByText('Filters and sorting').click()
@@ -52,6 +53,7 @@ test('calendar crosses leap day, filters combine and deleting the goal preserves
   await page.locator('.track-controls').getByText('Calendar',{exact:true}).click()
   const day = page.locator('[data-day="2024-02-29"]')
   await expect(day).toHaveAttribute('data-result','noEntry')
+  await expect(day).toHaveAccessibleName(/^29[/]02[/]2024/)
   await day.click()
   await save()
   await expect(day).toHaveAttribute('data-result','completed')

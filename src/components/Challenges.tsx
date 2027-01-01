@@ -1,3 +1,5 @@
+import {DateField} from './DateField'
+import {calendarDate} from './calendarDate'
 import type {TrackerCards} from '../domain/workspace'
 import {categoryStyle} from './appearance'
 import {Detail,SortHeader,type Display} from './Tracker'
@@ -48,8 +50,8 @@ function Dates({item}:{item:Challenge}){
   return <>
     <div className="flex gap-2">{[7,30,90].map(days=><button type="button" key={days} aria-pressed={days===duration} onClick={()=>{setDuration(days);setEnd(endDate(start,days))}}>{days} {t('calendarDays')}</button>)}</div>
     <div className="horizon-row">
-      <label>{t('startDay')}<input type="date" name="start" required value={start} onChange={e=>{setStart(e.target.value);if(duration)setEnd(endDate(e.target.value,duration))}}/></label>
-      <label>{t('challengeEnd')}<input type="date" name="end" required value={end} onChange={e=>{setDuration(0);setEnd(e.target.value)}}/></label>
+      <DateField label={t('startDay')} name="start" required value={start} onChange={day=>{setStart(day);if(duration)setEnd(endDate(day,duration))}}/>
+      <DateField label={t('challengeEnd')} name="end" required value={end} onChange={day=>{setDuration(0);setEnd(day)}}/>
     </div>
   </>
 }
@@ -76,7 +78,7 @@ export function Challenges({cards,view,changeView,weekStart,store,categories,sco
   const close=useDismiss(dialog,busy)
   const today = localDay()
   const start = scope === 'longTerm' || scope === new Date().getFullYear() ? today : String(scope).padStart(4,'0')+'-01-01'
-  const dateText = (date:string) => new Date(date+'T12:00:00').toLocaleDateString(i18n.language)
+  const dateText = (date:string) => calendarDate(date,i18n.language)
   const number = new Intl.NumberFormat(i18n.language,{maximumFractionDigits:6,useGrouping:false})
   const mode = editor?.item
   const original = mode?.revision ? rows.find(row => row.id === mode.id) : undefined
@@ -297,8 +299,8 @@ export function Challenges({cards,view,changeView,weekStart,store,categories,sco
         <h2 id="challenge-title">{t(editor.date !== undefined ? editor.logId ? 'editEntry' : logLabel(mode) : !mode.start ? 'idea' : mode.revision ? 'editChallenge' : 'newChallenge')}{close.button}</h2>
         {editor.date !== undefined ? <>
           <strong>{mode.title}</strong>
-          <label>{t('entryDate')}<input type="date" required min={mode.start} max={mode.end < today ? mode.end : today}
-            value={editor.date} onChange={e => setEditor({...editor,date:e.target.value})}/></label>
+          <DateField label={t('entryDate')} required min={mode.start} max={mode.end < today ? mode.end : today}
+            value={editor.date} onChange={date=>setEditor({...editor,date})}/>
           {individualLogs(mode) ? <>
             {mode.type === 'cumulative' && <label>{t('amount')} {mode.unit}<input name="value" required inputMode="decimal"
               defaultValue={typeof selected?.value === 'number' ? number.format(selected.value) : ''}/></label>}

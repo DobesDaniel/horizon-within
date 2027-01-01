@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show dates day-first (English 07/04/2026, Czech 7. 4. 2026) across Dashboard, charts, trackers and forms. Keep native calendar selection and ISO storage.
+
 - Wait for active module navigation before checking mobile wave colors in the browser test.
 
 ## 0.2.0 · Alpha — 2027-01-01

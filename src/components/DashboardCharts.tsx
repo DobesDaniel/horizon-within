@@ -1,3 +1,4 @@
+import {calendarDate} from './calendarDate'
 import {branding} from '../config/branding'
 import {useState} from 'react'
 import {useTranslation} from 'react-i18next'
@@ -9,8 +10,7 @@ export function HistoryChart({report,count,heat}:{report:Report,count:number,hea
   const [detail,setDetail]=useState('')
   const weeks=report.weeks.slice(-count)
   const rates=report.rates.slice(-count)
-  const date=(day:string,short=false)=>new Date(day+'T12:00').toLocaleDateString(i18n.language,
-    short?{day:'numeric',month:'numeric'}:{day:'numeric',month:'short',year:'numeric'})
+  const date=(day:string,short=false)=>calendarDate(day,i18n.language,short)
   const describe=(text:string)=>({'aria-label':text,onFocus:()=>setDetail(text),onMouseEnter:()=>setDetail(text),onClick:()=>setDetail(text)})
   const x=(i:number)=>100*i/(count-1)
   const end=report.current.date
