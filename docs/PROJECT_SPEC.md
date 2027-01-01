@@ -112,7 +112,10 @@ The [roadmap](ROADMAP.md) governs current scheduling. The original sequence belo
 - RLS/storage tests prove users cannot read/write another account's records; quotas enforced outside client; no secrets exposed.
 - Build, lint/typecheck and automated tests pass; Pages deployment works on repository subpath and refresh; README documents setup and limitations.
 
-## 11. Non-goals
+## 11. Original MVP non-goals
+
+The post-Alpha roadmap moves optional BYOS into M11. Provider consent grants storage access only. It does not create a HorizonWithin account.
+
 Public signup, Google login, BYOS/Drive, paid tiers, custom server/admin panel, social features, sharing, independent habits/journal/statistics/bucket list/calendar, complex goal hierarchies, automatic goal carryover, automated goal/challenge progress linking, reminders, advanced rule engine, cloud offline sync, native apps, full theme editor. PWA and additional layouts are deferred, not rejected.
 
 ## 12. Documentation and workflow

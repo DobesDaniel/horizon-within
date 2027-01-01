@@ -204,3 +204,11 @@ Store appBackground with workspace preferences. Existing preferences and older b
 Keep one in-memory clipboard per mounted Vision Board. Capture image blobs before cutting and assign independent IDs on paste. Never read or overwrite the operating system clipboard. Each cut, paste or duplication goes through the existing board history as one change.
 
 Share rotated bounds between the editor and export renderer. Use proportional insets for automatic fitting, accounting for footer space before centering. Preserve explicit A4 margins and manual crops. Camera changes do not modify card geometry.
+
+## M11.1 — Personal storage feasibility
+
+The [provider review](BYOS.md) recommends a synthetic Google Drive round trip first. Keep standalone Local and Demo access. Defer automatic iCloud sync and require proof of safe concurrent writes before enabling automatic uploads. Live integrations require separate approval.
+
+## M11.2 — Provider-independent workspace transfer
+
+Keep the provider contract limited to revisioned files. Reuse Local snapshot validation and transactional replacement. Separate sync v2 from manual backup v1 to preserve existing exports. Keep period selection on each device. Stop on conflicting edits, unknown modules or missing remote files. See [transfer rules](BYOS.md).

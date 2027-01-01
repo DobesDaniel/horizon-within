@@ -1,4 +1,5 @@
 import {clearHistory} from '../application/boardHistory'
+import type {LocalWorkspace} from '../application/workspaceSync'
 import {localBoards,db,localStore} from './preferences'
 import type {Snapshot} from '../domain/backup'
 import type {Category} from '../domain/categories'
@@ -34,7 +35,7 @@ function stamp({images,...records}:Snapshot) {
   return JSON.stringify([records,[...images.keys()]])
 }
 
-export function replaceLocal(before:Snapshot,next:Snapshot) {
+function replace(before:Snapshot,next:Snapshot,readBack:boolean) {
   return db.transaction('rw',tables,async()=>{
     if(stamp(before)!==stamp(await read()))throw Error('changed')
     for(const table of tables)await table.clear()
@@ -50,5 +51,23 @@ export function replaceLocal(before:Snapshot,next:Snapshot) {
     await challenges.bulkAdd(next.challenges.map(c=>advance(c,oldChallenges.get(c.id))))
     await boards.bulkAdd(next.boards.map(b=>advance(b,oldBoards.get(b.scope))))
     await images.bulkAdd([...next.images.values()],[...next.images.keys()])
-  }).then(()=>clearHistory(localBoards))
+    // Sync needs the assigned revisions. Manual restores already reload the UI.
+    if(readBack)return read()
+  }).then(committed=>{
+    clearHistory(localBoards)
+    return committed
+  })
+}
+
+export function replaceLocal(before:Snapshot,next:Snapshot) {
+  return replace(before,next,false)
+}
+
+export const localWorkspace:LocalWorkspace={
+  snapshot,
+  async replace(before,next) {
+    const committed=await replace(before,next,true)
+    if(!committed)throw Error('Missing committed workspace')
+    return committed
+  },
 }

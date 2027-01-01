@@ -117,7 +117,17 @@ async function checksum(blob:Blob) {
   return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')
 }
 const limit=32*1024*1024
-export async function encodeBackup(data:Snapshot) {
+export function encodeBackup(data:Snapshot) {
+  return encodeArchive(data,false).then(result=>result.file)
+}
+
+export function encodeWorkspace(data:Snapshot) {
+  return encodeArchive(data,true)
+}
+
+// Keep the binary framing and image validation shared with manual backups.
+// The sync manifest has no timestamp so its checksum identifies local content.
+async function encodeArchive(data:Snapshot,sync:boolean) {
   const {images,...records}=data
   const pictures=validateData(records)
   check(images.size===pictures.size)
@@ -129,16 +139,36 @@ export async function encodeBackup(data:Snapshot) {
     hashes.push(await checksum(blob))
     blobs.push(blob)
   }
-  const json=JSON.stringify({format:'horizon-within',version:1,exportedAt:new Date().toISOString(),...records,images:[...pictures.keys()],hashes})
+  const headerFields=sync
+    ? {format:'horizon-within-sync',version:2}
+    : {format:'horizon-within',version:1,exportedAt:new Date().toISOString()}
+  const preferences=sync?sharedPreferences(records.preferences):records.preferences
+  const {categories,goals,challenges,boards}=records
+  const json=JSON.stringify({...headerFields,preferences,categories,goals,challenges,boards,images:[...pictures.keys()],hashes})
   const bytes=new TextEncoder().encode(json)
   check(bytes.length<=limit)
   const header=new DataView(new ArrayBuffer(4))
   header.setUint32(0,bytes.length)
   const hash=await checksum(new Blob([bytes]))
-  return new Blob([header.buffer,bytes,hash,...blobs],{type:'application/octet-stream'})
+  return {file:new Blob([header.buffer,bytes,hash,...blobs],{type:'application/octet-stream'}),hash}
 }
 
-export async function decodeBackup(file:Blob):Promise<Snapshot> {
+function sharedPreferences(value:Preferences) {
+  const shared:Partial<Preferences>=readPreferences(value)
+  delete shared.period
+  delete shared.lastYear
+  return shared
+}
+
+export function decodeBackup(file:Blob) {
+  return decodeArchive(file)
+}
+
+export function decodeWorkspace(file:Blob,device:Preferences) {
+  return decodeArchive(file,device)
+}
+
+async function decodeArchive(file:Blob,device?:Preferences):Promise<Snapshot> {
   const length=new DataView(await file.slice(0,4).arrayBuffer()).getUint32(0)
   check(length<=limit && length+68<=file.size)
   const source=file.slice(4,4+length)
@@ -148,7 +178,23 @@ export async function decodeBackup(file:Blob):Promise<Snapshot> {
     check(!['__proto__','constructor','prototype'].includes(key))
     return value
   })
-  check(manifest.format==='horizon-within'&&manifest.version===1&&text(manifest.exportedAt)&&Number.isFinite(Date.parse(manifest.exportedAt)))
+  const legacy=manifest.format==='horizon-within'&&manifest.version===1
+  if(legacy) {
+    check(text(manifest.exportedAt)&&Number.isFinite(Date.parse(manifest.exportedAt)))
+  } else {
+    check(device && manifest.format==='horizon-within-sync')
+    if(manifest.version>2)throw Error('Update required')
+    check(manifest.version===2)
+    const shared=sharedPreferences(defaults())
+    check(Object.keys(shared).every(key=>Object.hasOwn(manifest.preferences,key)))
+    check(Object.keys(manifest.preferences).every(key=>Object.hasOwn(shared,key)))
+    manifest.preferences={...manifest.preferences,period:device.period,lastYear:device.lastYear}
+  }
+  if(device) {
+    const fields=['format','version','preferences','categories','goals','challenges','boards','images','hashes']
+    if(legacy)fields.push('exportedAt')
+    check(Object.keys(manifest).every(key=>fields.includes(key)))
+  }
   const {preferences,categories,goals,challenges,boards}=manifest
   const data={preferences,categories,goals,challenges,boards}
   const pictures=validateData(data)
@@ -172,5 +218,8 @@ export async function decodeBackup(file:Blob):Promise<Snapshot> {
     images.set(key,blob)
   }
   check(offset===file.size)
-  return {...data,preferences:readPreferences(preferences),images}
+  const normalized=readPreferences(preferences)
+  // Import v1 through its original validators before applying device defaults.
+  if(device)Object.assign(normalized,{period:device.period,lastYear:device.lastYear})
+  return {...data,preferences:normalized,images}
 }

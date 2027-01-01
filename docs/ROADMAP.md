@@ -239,7 +239,7 @@ M10.1–M10.14 merged from `feature/m10-landing-page`. M10.15–M10.16 merged fr
 | M10.15 | Vision Board keyboard shortcuts | Copy, cut, paste, duplicate, move and delete selections with lock protection, shortcut help and grouped undo. |
 | M10.16 | Vision Board fit and export margins | Include rotated corners, reserve 5% for the board and 8% for selections, and preserve A4 margins and manual frames. |
 
-### M11 — Bring your own storage (BYOS, planned)
+### M11 — Bring your own storage (BYOS, in progress)
 
 Keep Demo and Local available without an account. Allow Local users to opt into synchronization with their own Google Drive or Microsoft OneDrive. Keep the invite-only Cloud plan in M19 separate.
 
@@ -249,8 +249,14 @@ Before enabling sync, test the initial transfer of existing Local data and image
 
 | Milestone | Proposed scope |
 | --- | --- |
-| M11.1 | Compare provider permissions, sign-in, hosting, browser support and costs. Verify Apple options before committing to automatic sync. |
-| M11.2 | Design explicit Local transfer, conflict handling and recovery across devices. |
+| M11.1 | [Feasibility review](BYOS.md) documented. Provider registration, hosting acceptance and device tests remain open. |
+| M11.2 | [Local transfer foundation](BYOS.md) implemented against simulated storage. No provider or UI yet. |
+| M11.2.1 | Account-bound storage contract and transactional Local adapter. |
+| M11.2.2 | Versioned workspace archive with validated records and image checksums. |
+| M11.2.3 | Read legacy backups and reject unsupported future versions. |
+| M11.2.4 | Preview transfers, detect conflicting revisions and recover lost acknowledgements. |
+| M11.2.5 | Preserve the device period and remembered year across transfers. |
+| M11.2.6 | Exercise an unknown module without adding Calendar or changing the adapter. |
 | M11.3 | Connect Google Drive and verify a complete workspace round trip. |
 | M11.4 | Add OneDrive with the same transfer and recovery checks. |
 | M11.5 | Test supported Apple workflows and document limitations. |

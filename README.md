@@ -189,6 +189,8 @@ Browser tests require Microsoft Edge and an available port 4173. They serve the 
 
 The preview uses no backend. Local preferences belong to the current browser profile and origin, including the port. Clearing site data can remove them. Backups are manual. There is no cross-device sync. If storage is unavailable, check site permissions and retry. See [storage details](docs/DATABASE.md). Invite-only cloud hosting and authentication require separate approval.
 
+The [M11.2 personal storage foundation](docs/BYOS.md) uses simulated storage in tests. No provider account is connected and no data leaves the device through this code.
+
 Vite builds static files in `dist/` for the GitHub Pages project path with hash routing. The [manual workflow](.github/workflows/pages.yml) only publishes a checked build after a deliberate dispatch from main. A push cannot publish the app. See the [release guide](docs/RELEASE.md) before publishing updates. Client environment variables are public. Never put secrets in them.
 
 See the [specification](docs/PROJECT_SPEC.md), [roadmap](docs/ROADMAP.md), [architecture](docs/ARCHITECTURE.md) and [contribution guide](CONTRIBUTING.md).

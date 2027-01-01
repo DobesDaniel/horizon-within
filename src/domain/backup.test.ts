@@ -1,7 +1,7 @@
 import {resolveLayout} from './dashboard'
 import {previousWidgets,originalWidgets} from './workspace'
-import {test,expect} from 'vitest'
-import {blankSnapshot,decodeBackup,encodeBackup,validateData} from './backup'
+import {test,expect,vi} from 'vitest'
+import {blankSnapshot,decodeBackup,encodeBackup,validateData,encodeWorkspace,decodeWorkspace} from './backup'
 import {emptyBoard,place} from './vision'
 import type {Goal} from './goals'
 import type {Challenge} from './challenges'
@@ -24,6 +24,26 @@ function sample(){
   }
   return data
 }
+
+test('M11.2.2 preserves linked records and checks image bytes before decoding',async()=>{
+  const data=sample()
+  const blob=new Blob([Uint8Array.of(255,216,255,217)],{type:'image/jpeg'})
+  data.goals[0].cover={id:'photo',width:1,height:1,mime:'image/jpeg',bytes:blob.size}
+  data.images.set('photo',blob)
+  const {file}=await encodeWorkspace(data)
+  const close=vi.fn()
+  vi.stubGlobal('createImageBitmap',async()=>({width:1,height:1,close}))
+  try {
+    const restored=await decodeWorkspace(file,data.preferences)
+    expect(restored.goals).toEqual(data.goals)
+    expect(restored.challenges).toEqual(data.challenges)
+    expect(restored.boards).toEqual(data.boards)
+    expect(await restored.images.get('photo')?.arrayBuffer()).toEqual(await blob.arrayBuffer())
+    const damaged=new Blob([file.slice(0,-1),'x'])
+    await expect(decodeWorkspace(damaged,data.preferences)).rejects.toThrow()
+    expect(close).toHaveBeenCalledOnce()
+  } finally {vi.unstubAllGlobals()}
+})
 
 test('round trip preserves Unicode, multiple periods, references and complete preferences',async()=>{
   const data=sample()
