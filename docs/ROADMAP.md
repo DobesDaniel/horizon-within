@@ -267,21 +267,27 @@ These are discussion priorities. Scope, timing and release numbers remain open.
 | Phase | Direction | Status |
 | --- | --- | --- |
 | M12 | Calendar | Scope open. Keep the existing placeholder for now. |
-| M13 | Idea Pool and Notes | Discuss plain text versus cards. |
+| M13 | UX/UI audit and refinements | Review consistency, accessibility and mobile use. |
 | M14 | PWA and offline support | Plan installation and offline Local access. |
-| M15 | Statistics and insights | Decide between Dashboard integration and a separate module. |
-| M16 | UX/UI audit and refinements | Review consistency, accessibility and mobile use. |
-| M17 | Help, tutorial and onboarding | Consider a skippable guide that can be reopened from Settings. |
+| M15 | Help, tutorial, onboarding and feedback | Consider a skippable guide and a feedback option in Settings. |
+| M16 | Idea Pool and Notes | Discuss plain text versus cards. |
+| M17 | Statistics and insights | Decide between Dashboard integration and a separate module. |
 | M18 | Advanced personalization and layouts | Optional. Review existing customization first. |
 | M19 | Beta and stabilization | Focus on reliability, compatibility and feedback. |
 | M20 | First stable release | Review readiness before scheduling publication. |
 
-### M16.1 — Challenge Tracker calendar-month preset (planned)
+### M13.1 — Challenge Tracker calendar-month preset (planned)
 
 Add **1 month** / **1 měsíc** to challenge creation alongside the existing 7, 30 and 90 day presets. Keep **30 days** as a separate fixed duration. Recalculate the inclusive end date when the start date changes with the month preset selected.
 
 - A start on the first covers the entire calendar month (28–31 days). Test 1–28 February 2027, 1–29 February 2028 and 1–31 July 2027.
 - Proposed rule for other starts: end the day before the same day next month (15 July through 14 August). If that day does not exist, include the last day of the next month (31 January through 28 or 29 February). Verify year rollover as well.
+
+### M15.1 — User feedback and feature requests (planned)
+
+Let users report a bug, suggest a feature or share general feedback from Settings in English or Czech. Make the option available in Demo, Local and Cloud.
+
+Choose a zero-cost submission channel before implementation. Explain who can see the submission and whether an account is required. Let users review the message before sending and never attach workspace data or screenshots automatically.
 
 ## Ideas for later review
 
@@ -292,11 +298,14 @@ Add **1 month** / **1 měsíc** to challenge creation alongside the existing 7, 
 | Former proposal | Current destination |
 | --- | --- |
 | M7.46, then M10 Calendar | M12 |
-| M7.48, then M11 Idea Pool | M13 |
-| M7.49 Statistics and insights | M15 |
-| M7.50 UX/UI audit | M16 |
+| M7.48, then M11 and M13 Idea Pool | M16 |
+| M7.49, then M15 Statistics and insights | M17 |
+| M7.50, then M16 UX/UI audit | M13 |
+| M16.1 Calendar-month preset | M13.1 |
+| M17 Help and onboarding | M15 |
+| M17.1 User feedback | M15.1 |
 | M8, then M9 Cloud | M11 |
-| M9 Landing and polish | M10 entry and M16 refinements |
+| M9 Landing and polish | M10 entry and M13 refinements |
 | M10 Release readiness | M8 Alpha checks and M19–M20 stabilization and stable release |
 | M12 PWA | M14 |
 | M13 Additional layouts | M18 |
