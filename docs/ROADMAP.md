@@ -218,7 +218,7 @@ Branch: `feature/m9-settings-redesign`. M9.1–M9.12 merged into main. See the [
 
 ### M10 — Landing page and workspace access
 
-M10.1–M10.14 merged from `feature/m10-landing-page`. M10.15–M10.16 merged from `feature/m10-vision-board-refinements`. M9 and M10 are included in the v0.2.0 Alpha candidate. See [entry designs, return rules and validation](WORKSPACE_ACCESS.md). Cloud authentication remains a design proposal for M11.
+M10.1–M10.14 merged from `feature/m10-landing-page`. M10.15–M10.16 merged from `feature/m10-vision-board-refinements`. M9 and M10 shipped on GitHub Pages in v0.2.0 Alpha on 2027-01-01. See [entry designs, return rules and validation](WORKSPACE_ACCESS.md). Cloud authentication remains a design proposal for M11.
 
 | Milestone | Deliverable | Review criteria |
 | --- | --- | --- |

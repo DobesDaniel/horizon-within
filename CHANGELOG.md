@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-## 0.2.0 · Alpha — pending publication
+- Wait for active module navigation before checking mobile wave colors in the browser test.
+
+## 0.2.0 · Alpha — 2027-01-01
 
 This update introduces a workspace landing page, reorganized Settings, customizable backgrounds and Vision Board editing and export improvements. Cloud accounts remain deferred.
 

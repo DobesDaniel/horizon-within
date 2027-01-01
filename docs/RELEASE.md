@@ -1,8 +1,10 @@
 # Alpha releases
 
-## v0.2.0 · Alpha — pending publication
+## v0.2.0 · Alpha — 2027-01-01
 
-This candidate includes the workspace transition fix, M9 Settings redesign and M10.1–M10.16. Verify fresh entry, returning Local data, Demo exit, appearance preferences, backup import and Vision Board export after deployment. Record the deployed commit, workflow run and UTC date only after success.
+[HorizonWithin v0.2.0 · Alpha](https://dobesdaniel.github.io/horizon-within/) was published from commit 3382f99. [Workflow run #4](https://github.com/DobesDaniel/horizon-within/actions/runs/53058960278) completed at 00:01 UTC. This Pages update includes the workspace transition fix, M9 Settings redesign and M10.1–M10.16.
+
+Hosted verification in Edge passed 105 of 106 scenarios on the first run, including the version check in About. The mobile background test read colors before confirming navigation. After adding an active-route check and comparing wave fill to the module icon, both background tests passed three consecutive times on the same deployment. No application code changed. Physical devices remain unverified.
 
 ## v0.1.0 · Alpha
 

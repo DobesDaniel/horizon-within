@@ -40,7 +40,11 @@ test('M10.14 responsive module waves use the active accent',async({page})=>{
   await page.emulateMedia({colorScheme:'dark'})
   const colors=new Set<string>()
   for(const id of ['goals','challenges']){
-    await page.locator('nav a[href$="/'+id+'"]').first().click()
+    const link=page.locator('nav a[href$="/'+id+'"]').first()
+    await link.click()
+    await expect(link).toHaveAttribute('aria-current','page')
+    const accent=await link.locator('svg').evaluate(e=>getComputedStyle(e).color)
+    await expect(path).toHaveCSS('fill',accent)
     await expect(path).toHaveAttribute('opacity','0.16')
     colors.add(await path.evaluate(e=>getComputedStyle(e).fill))
     await expect(waves).toHaveCSS('position','fixed')

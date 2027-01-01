@@ -5,13 +5,13 @@
   <img alt="HorizonWithin" src="public/brand/logo.svg" width="360">
 </picture></a>
 
-**[Open HorizonWithin ↗](https://dobesdaniel.github.io/horizon-within/)** · GitHub Pages
+**[Open HorizonWithin ↗](https://dobesdaniel.github.io/horizon-within/)** · v0.2.0 · Alpha
 
 *See beyond. Grow within.*
 
 A free, source-available personal development workspace by Daniel Dobeš.
 
-This repository targets **v0.2.0 · Alpha**. The live version is shown in Settings → About. Try Demo without an account or choose Local on the landing page to save your work in this browser. Calendar is a placeholder. Cloud accounts, synchronization and PWA installation are deferred. See [release checks and limitations](docs/RELEASE.md).
+The live version is shown in Settings → About. Try Demo without an account or choose Local on the landing page to save your work in this browser. Calendar is a placeholder. Cloud accounts, synchronization and PWA installation are deferred. See [release checks and limitations](docs/RELEASE.md).
 
 The [development roadmap](docs/ROADMAP.md#approved-priorities-after-alpha) covers the redesigned Settings and [workspace entry](docs/WORKSPACE_ACCESS.md) in this source tree. The published Alpha still opens Demo by default and has its mode switch in Settings. Invite-only Cloud access is planned.
 
