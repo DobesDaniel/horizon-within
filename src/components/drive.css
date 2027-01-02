@@ -1,0 +1,14 @@
+.drive-panel{min-width:0;display:grid;justify-items:start;gap:12px;padding:18px;border:1px solid var(--line);border-radius:16px;margin:0 0 20px;overflow-wrap:anywhere}
+.drive-panel h2,.drive-panel label,.drive-status{display:flex;align-items:center;gap:8px}
+.drive-panel p,.drive-panel small{color:var(--muted);font-size:14px}
+.drive-panel label input{width:20px;height:20px;flex:none}
+.drive-panel a,.drive-status{color:var(--accent);font-size:14px}
+.drive-status{min-height:44px;padding:6px 10px;border-radius:12px;background:var(--wash)}
+.drive-preview{display:grid;gap:8px;width:100%;min-width:0}
+.drive-preview .storage-counts{display:flex;flex-wrap:wrap;gap:12px;font-size:14px}
+.drive-panel button[aria-pressed=true]{background:var(--wash);border-color:var(--accent)}
+.entry .drive-panel{justify-items:center;border:none;padding:0;gap:6px;margin:24px auto 0}
+.entry .drive-panel p{max-width:52ch}
+.entry .drive-panel button{background:var(--deep);color:white;padding:12px 24px;border-radius:14px;cursor:pointer;display:flex;align-items:center;gap:10px}
+.entry .drive-panel+.entry-actions{margin-top:18px}
+@media(max-width:760px){.drive-status span{display:none}.drive-status{width:44px;justify-content:center}}

@@ -249,18 +249,34 @@ Before enabling sync, test the initial transfer of existing Local data and image
 
 | Milestone | Proposed scope |
 | --- | --- |
-| M11.1 | [Feasibility review](BYOS.md) documented. Provider registration, hosting acceptance and device tests remain open. |
-| M11.2 | [Local transfer foundation](BYOS.md) implemented against simulated storage. No provider or UI yet. |
+| M11.1 | [Feasibility review](BYOS.md) documented. Hosting acceptance and device tests remain open. |
+| M11.2 | [Local transfer foundation](BYOS.md) implemented against simulated storage. |
 | M11.2.1 | Account-bound storage contract and transactional Local adapter. |
 | M11.2.2 | Versioned workspace archive with validated records and image checksums. |
 | M11.2.3 | Read legacy backups and reject unsupported future versions. |
 | M11.2.4 | Preview transfers, detect conflicting revisions and recover lost acknowledgements. |
 | M11.2.5 | Preserve the device period and remembered year across transfers. |
 | M11.2.6 | Exercise an unknown module without adding Calendar or changing the adapter. |
-| M11.3 | Connect Google Drive and verify a complete workspace round trip. |
+| M11.3 | Google Drive development integration implemented. Live desktop round trip verified. Public rollout remains gated. |
+| M11.3.1 | Configure the development OAuth client and Drive app data scope. |
+| M11.3.2 | Load Google authorization on request and handle expiry. |
+| M11.3.3 | Bind hidden workspace versions to a Google account. |
+| M11.3.4 | Connect from entry and Local settings in both languages. |
+| M11.3.5 | Preview and confirm Local transfer or restore. |
+| M11.3.6 | Add manual checks and optional foreground uploads. |
+| M11.3.7 | Detect conflicting edits, missing copies and interrupted writes. |
+| M11.3.8 | Disconnect and optionally clear device data. |
+| M11.3.9 | Exercise simulated Google responses and a second browser context. |
+| M11.3.10 | Verified goals, history, boards, appearance, conflict resolution, reconnection and a transfer above 5 MB. See [desktop results](BYOS.md#live-acceptance-progress). |
+| M11.3.11 | Planned — Explain BYOS privacy before connection and in Settings → Data & backup in English and Czech. Explain that workspace data stays in the browser and syncs directly to the user's chosen storage without a HorizonWithin server copy. Describe the limited Google Drive app folder permission, retained versions and lack of app-level encryption. Reuse this explanation for later providers with their specific limits. |
+| M11.3.12 | Planned — Add Delete all HorizonWithin data from Google Drive in Settings → Data & backup, separate from disconnect and clearing Local. Identify the account, offer a backup and require explicit confirmation. Stop sync, remove all app data including historical and conflicting copies, verify removal and prevent automatic re-upload until explicitly linked again. Preserve Local and unrelated files. Test cancellation, partial failure, retry and another connected device. |
+| M11.3.13 | Planned — After connecting from the entry page, open the Dashboard instead of Settings → Data & backup. Show brief sign-in feedback there (a popup is one option, final design open). Distinguish connection from completed sync and keep explicit review for first transfers and conflicts. |
+| M11.3.14 | Planned — Bound Drive storage growth before enabling automatic sync by default. Separate routine sync from backups, reuse unchanged images and evaluate retaining just the current and previous verified versions. Protect unresolved conflicts and offline devices. Test repeated edits, unchanged syncs and interrupted cleanup before removing any older data. |
+| M11.3.15 | Planned — After initial consent and transfer review, prefer automatic sync with an accessible header icon for status, manual sync and retry on desktop and mobile. Keep everyday sync outside Settings. Warn about pending changes before workspace exit and on tab close where supported. Preserve pending work across interruptions and offer recovery on return. |
 | M11.4 | Add OneDrive with the same transfer and recovery checks. |
 | M11.5 | Test supported Apple workflows and document limitations. |
 | M11.6 | Verify isolation, revocation, interrupted transfers and cross-device access before release. |
+| M11.7 | Planned — Final visual and UX cleanup of all BYOS features introduced in M11. Simplify workspace entry, provider connection, sync status and actions, Settings, transfer previews, conflict resolution and recovery. Unify spacing, typography, icons, labels, feedback and confirmations across providers. Keep routine actions easy to reach and details easy to find. Verify desktop and mobile layouts, light and dark themes, English and Czech, keyboard and touch access, then rerun affected flows before release. |
 
 ## Provisional later phases
 

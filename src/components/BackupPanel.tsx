@@ -5,9 +5,10 @@ import {snapshot,replaceLocal} from '../data/backup'
 import {blankSnapshot,decodeBackup,encodeBackup,summary,type Snapshot} from '../domain/backup'
 import {branding} from '../config/branding'
 import {localDay} from '../domain/goals'
+import {driveSync} from '../application/driveSync'
 
 type Review={before:Snapshot,next:Snapshot,erase:boolean}
-function Counts({value}:{value:ReturnType<typeof summary>}) {
+export function Counts({value}:{value:ReturnType<typeof summary>}) {
   const {t}=useTranslation()
   return <dl className="storage-counts">{[
     ['goals',value.goals],['challenges',value.challenges],['backupBoards',value.boards],
@@ -59,6 +60,8 @@ export default function BackupPanel({refresh,disabled}:{refresh:()=>Promise<void
     if(!review||busy||!confirmed)return
     setBusy(true)
     try {
+      // Import and erase start a new local baseline, never an automatic upload.
+      driveSync.forget()
       await replaceLocal(review.before,review.next)
       await refresh()
       setMessage(review.erase?'backupErased':'backupRestored')

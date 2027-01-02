@@ -1,5 +1,15 @@
 import {decodeWorkspace,encodeWorkspace,summary,type Snapshot} from '../domain/backup'
 
+// Restores advance local edit counters. Align only those counters for comparison.
+// The full archive still checks IDs, content, order, image bytes and preferences.
+function comparableCopy(incoming:Snapshot,local:Snapshot):Snapshot {
+  function align<T extends {revision:number}>(rows:T[],current:T[]){
+    return rows.map((row,i)=>({...row,revision:current[i]?.revision??row.revision}))
+  }
+  return {...incoming,goals:align(incoming.goals,local.goals),
+    challenges:align(incoming.challenges,local.challenges),boards:align(incoming.boards,local.boards)}
+}
+
 // One adapter instance is bound to one provider account and workspace.
 // Errors (including revoked access) must reject, never masquerade as absence.
 export interface WorkspaceStorage {
@@ -7,8 +17,7 @@ export interface WorkspaceStorage {
   readonly account:string
   readonly workspace:string
   read():Promise<{revision:string,file:Blob}|null>
-  // Atomic create if expected is null, otherwise replace only that exact revision.
-  // Providers without this guarantee must not expose automatic writes.
+  // Compare-and-swap or append immutable children and surface every fork.
   write(file:Blob,expected:string|null):Promise<string>
 }
 
@@ -47,12 +56,10 @@ export async function previewSync(local:LocalWorkspace,storage:WorkspaceStorage,
   if(base && !remote)return {...details,action:'missing' as const}
   // A write can succeed even when the response never reaches this device.
   if(remote && incoming && remote.revision!==base?.revision &&
-    (await encodeWorkspace(incoming)).hash===outgoing.hash) {
+    (await encodeWorkspace(comparableCopy(incoming,before))).hash===outgoing.hash) {
     return {...details,action:'matched' as const,checkpoint:{target,revision:remote.revision,localHash:outgoing.hash}}
   }
-  if(base && remote && remote.revision!==base.revision && changed) {
-    return {...details,action:'conflict' as const}
-  }
+  const conflict=base && remote && remote.revision!==base.revision && changed
   if(base && remote?.revision===base.revision && !changed) {
     return {...details,action:'current' as const}
   }
@@ -67,7 +74,7 @@ export async function previewSync(local:LocalWorkspace,storage:WorkspaceStorage,
     return {target,revision,localHash:outgoing.hash}
   }
 
-  if(!remote || !incoming || changed)return {...details,action:'upload' as const,upload}
+  if(!remote || !incoming || (changed&&!conflict))return {...details,action:'upload' as const,upload}
 
   // Never overwrite an existing remote workspace on first connection.
   const download=async():Promise<Checkpoint>=>{
@@ -79,5 +86,5 @@ export async function previewSync(local:LocalWorkspace,storage:WorkspaceStorage,
     const {hash}=await encodeWorkspace(committed)
     return {target,revision:remote.revision,localHash:hash}
   }
-  return {...details,action:base?'download' as const:'review' as const,download}
+  return {...details,action:conflict?'conflict' as const:base?'download' as const:'review' as const,download,upload}
 }

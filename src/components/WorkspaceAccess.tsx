@@ -7,6 +7,9 @@ import type {Mode} from '../domain/workspace'
 import {accentStyle} from './appearance'
 import {ask,notify} from './Feedback'
 import './workspace.css'
+import {DrivePanel} from './DrivePanel'
+import {clientId} from '../data/googleAuth'
+import {driveSync} from '../application/driveSync'
 
 const [deep,sea,,wave,foam]=branding.palette
 const colors={...accentStyle(deep),'--deep':deep,'--sea':sea,'--wave':wave,'--foam':foam} as CSSProperties
@@ -26,11 +29,12 @@ export function LandingPage({busy,error,enter}:{
       <img src={branding.symbol} alt="" width="90" height="90"/>
       <h1>{branding.name}</h1>
       <p>{branding.tagline}</p>
+      {clientId&&<DrivePanel disabled={busy} enter={()=>enter('local')}/>}
       <div className="entry-actions">
         {(['demo','local'] as const).map(mode=>{
           const Icon=mode==='demo'?Compass:HardDrive
           return <button key={mode} disabled={busy} aria-labelledby={mode+'-action'}
-            aria-describedby={mode+'-description'} onClick={()=>void enter(mode)}>
+            aria-describedby={mode+'-description'} onClick={()=>{driveSync.close();void enter(mode)}}>
             <Icon size={24} aria-hidden/>
             <strong id={mode+'-action'}>{t(mode==='demo'?'tryDemo':'useBrowser')}</strong>
             <ArrowRight size={19} aria-hidden/>

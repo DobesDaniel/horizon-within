@@ -1,3 +1,4 @@
+import {driveEn,driveCs} from './driveLabels'
 import {creativeEn,creativeCs} from './creativeLabels'
 import {studioEn,studioCs} from './studioLabels'
 import i18n from 'i18next'
@@ -8,6 +9,7 @@ import {backupEn,backupCs} from './backupLabels'
 import {dashEn,dashCs} from './dashboardLabels'
 import {boardEn,boardCs} from './visionLabels'
 const en = {
+  ...driveEn,
   ...creativeEn,...studioEn,...uxEn,...backupEn,...boardEn,...dashEn,
   calendar: 'Calendar', prevMonth: 'Previous month', nextMonth: 'Next month', futureDay: 'Future',
   recorded: 'Entries', linkedGoal: 'Linked goal', linkedChallenges: 'Linked challenges',
@@ -114,6 +116,7 @@ const en = {
   navigation: 'Main navigation', skip: 'Skip to content',
 }
 const cs: typeof en = {
+  ...driveCs,
   ...creativeCs,...studioCs,...uxCs,...backupCs,...boardCs,...dashCs,
   calendar: 'Kalendář', prevMonth: 'Předchozí měsíc', nextMonth: 'Další měsíc', futureDay: 'Budoucí den',
   recorded: 'Počet záznamů', linkedGoal: 'Propojený cíl', linkedChallenges: 'Propojené výzvy',

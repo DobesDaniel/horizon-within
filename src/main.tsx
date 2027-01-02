@@ -2,6 +2,8 @@ import { StrictMode, lazy, Suspense, useEffect, useState, useSyncExternalStore }
 import { createRoot } from 'react-dom/client'
 import { HashRouter, Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import {LandingPage,WorkspaceMenu} from './components/WorkspaceAccess'
+import {driveSync} from './application/driveSync'
+import {DriveStatus} from './components/DrivePanel'
 import {SettingsPage} from './components/SettingsPage'
 import {Feedback} from "./components/Feedback"
 import { CalendarDays,Flag, Images, LayoutGrid, Settings, Target } from 'lucide-react'
@@ -45,6 +47,7 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
   const { t } = useTranslation()
   const workspace=useWorkspace(initial)
   const { mode, preferences, update, error, busy, boards, categories, goals, challenges } = workspace
+  useEffect(()=>mode==='local'?driveSync.watch():undefined,[mode])
   const [selection,setSelection]=useState<{mode:typeof mode,view:View}>()
   if(selection&&(selection.mode!==mode||preferences.disabledViews.includes(selection.view)))setSelection(undefined)
   const view=selection?.view??preferences.layout
@@ -72,7 +75,7 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
   }, [pathname])
   const active=page?.id??'dashboard'
   if(!page){
-    if(mode==='local')return <Navigate to={'/'+preferences.startup} replace/>
+    if(mode==='local')return <Navigate to={driveSync.get().label?'/settings#data':'/'+preferences.startup} replace/>
     return <LandingPage busy={busy} error={error} enter={async target=>{
       await workspace.enterWorkspace(target,i18n.language==='cs'?'cs':'en')
       if(target==='demo')navigate('/'+preferences.startup,{replace:true})
@@ -80,6 +83,7 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
   }
   function exit(){
     if(workspace.exitWorkspace()){
+      driveSync.close()
       setSelection(undefined)
       navigate('/',{replace:true})
     }
@@ -106,6 +110,7 @@ function Shell({ initial }: { initial: Awaited<ReturnType<typeof restoreWorkspac
           {active==='dashboard'&&<ViewButtons compact view={view} select={selectView} disabled={preferences.disabledViews}/>}
         </div>
         {page?.id!=='settings'&&<PeriodPicker lastYear={preferences.lastYear} key={mode} period={preferences.period} busy={busy} select={period => update({period,...(period!=='longTerm'&&{lastYear:period})})}/>}
+        {mode==='local'&&<DriveStatus/>}
         {!mobile&&<WorkspaceMenu key={pathname} workspace={workspace} exit={exit}/>}
       </header>
       {error && <p role="alert" className="panel mb-4">{t(error)}</p>}

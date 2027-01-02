@@ -2,7 +2,43 @@
 
 ## M11.1 — Feasibility
 
-No provider registration, consent flow, mobile device test or live transfer has been completed. No billing is authorized. Public rollout depends on the checks below.
+The Google development client is registered. Live desktop tests have started. No billing is authorized. Public rollout depends on the checks below.
+
+## M11.3 — Google Drive development preview
+
+Use the development project's web client with Drive API enabled, an approved test account and the drive.appdata scope. Set VITE_GOOGLE_CLIENT_ID in the ignored .env.development.local and restart Vite at http://localhost:5173/horizon-within/. Register the origin without the path. Never put a client secret or token in the frontend. Leave the client ID unset for release builds.
+
+1. Use a clean browser profile with synthetic Local data. Export a safety backup before replacement. Choose Connect Google Drive and then Choose Google account on entry or in Local settings under Data & backup. The first click contacts Google. Access expires and must be renewed after reload.
+2. Compare record counts and image sizes. Use local copy uploads the complete workspace. Use Drive copy replaces Local after confirmation. The app adds no encryption to the archive. Keep independent backups.
+3. Sync now checks for changes. Optional automatic uploads wait four seconds after edits while the app is running and connected. Remote replacements still require confirmation. Offline edits stay local. After errors, check again before retrying. Wait after rate limits and check available storage after quota errors.
+4. Each upload adds a full workspace.hws in the hidden app folder. Reported usage covers retained workspace files. No old versions are pruned. Above 5 MB the app starts a [resumable upload session](https://developers.google.com/workspace/drive/api/guides/manage-uploads) and sends one PUT. Interrupted transfers restart after review.
+5. On simultaneous edits, review the copies and choose the version to keep. Selecting a Drive sibling creates a new revision before comparing with Local again. There is no field-level merge. If the remote copy disappeared, investigate before disconnecting and linking again.
+6. Disconnect clears the device checkpoint. Keep Local unless intentionally clearing it. Manage authorization separately in [Google account connections](https://myaccount.google.com/connections).
+
+### Live acceptance progress
+
+After the owner revoked Google access, Chrome prompted for reconnection and retained four goals, one board, eight categories and one image locally. The header now also offers reconnection when access expires.
+
+The test account's Google permissions page listed only access to the app's own Drive configuration data (drive.appdata). Drive reported 27 kB of hidden app data, consistent with the app's 27.2 kB reading. This check covers the Google grant. It does not verify how the app handles workspace content.
+
+Using isolated Edge and Chrome sessions on one computer, the owner verified a goal upload and restore. After the stale preview fix, Chrome automatically uploaded a third goal and Edge restored all three. Chrome also restored an Edge board with its image, styled note and relative card placement intact.
+
+Chrome detected conflicting edits even with four goals on each side. Choosing the Drive copy restored the Edge goal and discarded the Chrome-only edit as intended. The owner confirmed the final Synced status.
+
+After manual conflict resolution in Edge and restoring the Drive copy in Chrome, the palette changed from Horizon to Pastel. Chrome showed Dark, Vivid and Pastel with Synced status. Chrome also showed the completed test goal with a dated Completed entry in Progress history.
+
+Disconnect preserved Local and reconnect found the Drive copy with the same counts. A restore increments local edit counters, which could trigger unnecessary review after reconnect. Content matching now ignores these counters while keeping transaction and remote version checks. After the fix, Chrome reconnected to the live account and showed Synced with unchanged reported usage of 59.7 kB. Reauthorization after revocation also returned to Synced at 59.7 kB. A separate synthetic archive of 6,746,040 bytes passed a live resumable upload, download, size check and content checksum comparison in Chrome. This test did not simulate an interrupted connection.
+
+### Future automatic sync experience (discussion only)
+
+Ask once for explicit automatic sync consent. After the initial copy decision, handle routine uploads and safe incoming changes without repeated prompts. Keep a quiet status indicator and offer optional details in Settings including last success, pending changes, errors, storage use, synced preferences and granted access. Explain how to inspect Google permissions and export a readable summary of the stored data. Ask for intervention when access must be renewed or changes cannot be reconciled safely.
+
+### Future conflict handling ideas (discussion only)
+
+- Compare stable IDs and content fingerprints against the last shared version. Keep independent additions with different IDs. Check for deletion before treating a missing record as new.
+- For the same ID, compare revisions and content. Consider modification times as context. Review divergent edits and edit-versus-delete cases explicitly. Show differences, device and time when available.
+- Consider temporary deletion markers (deleted flag, ID and deletion revision or time). Omit deleted content from active records and new devices while sharing enough metadata to prevent stale copies from restoring it.
+- Evaluate periodic cleanup, acknowledgement by other devices and a fresh comparison for devices returning after retention expires. Leave the retention period and merge policy open.
 
 ## Provider decision
 

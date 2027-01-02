@@ -1,5 +1,9 @@
 # Workspace access
 
+## M11.3 optional Drive entry
+
+When configured, Connect Google Drive loads Google's sign-in library. Choose Google account opens consent and routes to Local → Settings → Data & backup for review. Existing Local users can start there directly. Demo stays isolated. Exiting ends the session. Disconnect removes the device link and offers a separate option to clear Local. Neither action removes Drive files. See [Drive setup and recovery](BYOS.md).
+
 ## Entry design
 
 M10.13 applies Harmonized B curves to the Balanced layout from M10.12. The logo remains the only sun on the landing page. The four decorative Horizon layers occupy 26% of the small viewport height, or 18% at widths up to 620px. The content stays centered above the waves. Check the collapsed privacy section at 1440 × 900 and 390 × 844 without scrolling.

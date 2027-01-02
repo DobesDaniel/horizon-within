@@ -13,7 +13,7 @@ A free, source-available personal development workspace by Daniel Dobeš.
 
 The live version is shown in Settings → About. Try Demo without an account or choose Local on the landing page to save your work in this browser. Calendar is a placeholder. Cloud accounts, synchronization and PWA installation are deferred. See [release checks and limitations](docs/RELEASE.md).
 
-The [development roadmap](docs/ROADMAP.md#approved-priorities-after-alpha) covers the redesigned Settings and [workspace entry](docs/WORKSPACE_ACCESS.md) in this source tree. The published Alpha still opens Demo by default and has its mode switch in Settings. Invite-only Cloud access is planned.
+Choose Demo or Local on the [entry page](docs/WORKSPACE_ACCESS.md). Development builds can optionally connect Local to [Google Drive](docs/BYOS.md). Desktop transfers were verified in Edge and Chrome. See the [roadmap](docs/ROADMAP.md#approved-priorities-after-alpha) for later providers.
 
 ## Workspace preview
 
@@ -181,15 +181,16 @@ npm run typecheck
 npm test
 npm run build
 npm run test:e2e
+npm run test:drive
 ~~~
 
-Browser tests require Microsoft Edge and an available port 4173. They serve the existing production build. Use `npm run preview` separately to inspect it manually.
+Browser tests require Microsoft Edge. The standard suite serves the production build on port 4173. The Drive suite uses port 4236. Use `npm run preview` separately to inspect production manually.
 
 ## Privacy and deployment
 
 The preview uses no backend. Local preferences belong to the current browser profile and origin, including the port. Clearing site data can remove them. Backups are manual. There is no cross-device sync. If storage is unavailable, check site permissions and retry. See [storage details](docs/DATABASE.md). Invite-only cloud hosting and authentication require separate approval.
 
-The [M11.2 personal storage foundation](docs/BYOS.md) uses simulated storage in tests. No provider account is connected and no data leaves the device through this code.
+The separate Drive suite builds with a synthetic client ID and simulates Google authorization and storage. It needs no Google account. Leave VITE_GOOGLE_CLIENT_ID unset for the standard build.
 
 Vite builds static files in `dist/` for the GitHub Pages project path with hash routing. The [manual workflow](.github/workflows/pages.yml) only publishes a checked build after a deliberate dispatch from main. A push cannot publish the app. See the [release guide](docs/RELEASE.md) before publishing updates. Client environment variables are public. Never put secrets in them.
 

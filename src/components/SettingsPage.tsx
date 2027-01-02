@@ -1,5 +1,7 @@
 import {WorkspaceCard} from './WorkspaceAccess'
-import {lazy,Suspense} from 'react'
+import {DrivePanel} from './DrivePanel'
+import {clientId} from '../data/googleAuth'
+import {lazy,Suspense,useState} from 'react'
 import {useTranslation} from 'react-i18next'
 import {Monitor,Moon,Sun} from 'lucide-react'
 import type {useWorkspace} from '../application/useWorkspace'
@@ -11,7 +13,7 @@ import {ChoiceGroup} from './ChoiceGroup'
 import {TrackerAppearance,Palette} from './Palette'
 
 const themeIcons = { system: Monitor, light: Sun, dark: Moon }
-const BackupPanel=lazy(()=>import('./BackupPanel'))
+import BackupPanel from './BackupPanel'
 const DashboardOptions=lazy(async()=>({default:(await import('./Dashboard')).Options}))
 
 export function SettingsPage({workspace,pages,exit}:{
@@ -22,6 +24,7 @@ export function SettingsPage({workspace,pages,exit}:{
   const {t}=useTranslation()
   const {mode,preferences,update,busy,refreshLocal,categories}=workspace
   const {language,theme}=preferences
+  const [restoreVersion,setRestoreVersion]=useState(0)
   return <SettingsFrame workspaceCard={<WorkspaceCard workspace={workspace} exit={exit}/>} busy={busy} switching={workspace.switching} local={mode==='local'}>
     {{
       general: <>
@@ -55,7 +58,11 @@ export function SettingsPage({workspace,pages,exit}:{
       </>,
       categories: <Categories key={mode} store={categories}/>,
       data: <Suspense fallback={<p role="status">…</p>}>
-        <BackupPanel disabled={busy} refresh={async()=>{await refreshLocal()}}/>
+        {clientId&&mode==='local'&&<DrivePanel disabled={busy} refresh={async()=>{
+          setRestoreVersion(version=>version+1)
+          await refreshLocal()
+        }}/>}
+        <BackupPanel key={restoreVersion} disabled={busy} refresh={async()=>{await refreshLocal()}}/>
       </Suspense>,
       widgets: <div className="dash"><Suspense fallback={<p role="status">…</p>}><DashboardOptions {...workspace}/></Suspense></div>,
       goals: <TrackerAppearance prefs={preferences} update={update} field="goalCards"/>,

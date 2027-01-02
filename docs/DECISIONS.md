@@ -1,5 +1,11 @@
 # Decisions
 
+## M11.3 Google Drive
+
+Keep Local as the working copy. A development client enables explicit Google consent with drive.appdata only. Keep access tokens in memory and bind the device checkpoint to the Google permission ID. Make automatic uploads opt-in and require review for replacements.
+
+Drive writes create immutable snapshots with parent references. Check the latest versions before and after each upload. Concurrent writes can produce siblings, so pause for a user choice. This avoids destructive overwrites at the cost of accumulating full archives. Review retention before public rollout.
+
 ## M7.5–M7.12
 
 - Reserve the second navigation position for Calendar without storing events. Defer Idea Pool.

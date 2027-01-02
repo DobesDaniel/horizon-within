@@ -2,7 +2,15 @@
 
 ## Unreleased
 
-- Add the M11.2 workspace transfer foundation and simulated storage tests. Provider connections are not available yet.
+- Show Reconnect Google Drive in the header when Drive access expires.
+
+- Avoid redundant transfer prompts when reconnecting Google Drive after a restore that only changed local edit counters.
+
+- Refresh Storage counts and browser usage after restoring a Google Drive copy without requiring a manual refresh.
+
+- Refresh stale Google Drive transfer previews after local edits and resume eligible automatic uploads.
+
+- Add the M11.2 workspace transfer foundation and optional M11.3 Google Drive connection for development. Review Local and Drive before transferring, opt into foreground uploads and resolve conflicting versions manually. Verified desktop transfers with a Google test account.
 
 - Show dates day-first (English 07/04/2026, Czech 7. 4. 2026) across Dashboard, charts, trackers and forms. Keep native calendar selection and ISO storage.
 
